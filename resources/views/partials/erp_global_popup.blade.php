@@ -51,16 +51,16 @@
 
         if (session('error')) {
             $erpFlashQueue[] = [
-                'variant' => 'warning',
-                'title' => 'Warning',
+                'variant' => 'error',
+                'title' => 'Error',
                 'message' => (string) session('error'),
                 'confirmText' => 'OK',
             ];
         } elseif (isset($errors) && $errors->any()) {
             $errList = array_values(array_unique($errors->all()));
             $erpFlashQueue[] = [
-                'variant' => 'warning',
-                'title' => 'Warning',
+                'variant' => $errors->has('duplicate_token') ? 'error' : 'warning',
+                'title' => $errors->has('duplicate_token') ? 'Duplicate Token Error' : 'Warning',
                 'message' => count($errList) === 1
                     ? (string) $errList[0]
                     : 'Please review the following validation issues before continuing:',
@@ -138,7 +138,8 @@
         box-shadow: 0 22px 46px rgba(15, 23, 42, 0.28), 0 8px 24px rgba(234, 88, 12, 0.24) !important;
     }
 
-    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="delete"] {
+    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="delete"],
+    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="error"] {
         border: 1.5px solid #FCA5A5 !important;
         box-shadow: 0 22px 46px rgba(15, 23, 42, 0.28), 0 8px 24px rgba(220, 38, 38, 0.26) !important;
     }
@@ -172,7 +173,8 @@
         background: linear-gradient(180deg, #FFB800 0%, #E56B00 100%) !important;
     }
 
-    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="delete"] .erp-popup-head {
+    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="delete"] .erp-popup-head,
+    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="error"] .erp-popup-head {
         background: linear-gradient(180deg, #F02028 0%, #BD0606 100%) !important;
     }
 
@@ -261,8 +263,15 @@
         color: #C2410C;
     }
 
-    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="delete"] .erp-popup-hl {
+    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="delete"] .erp-popup-hl,
+    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="error"] .erp-popup-hl {
         color: #B91C1C;
+    }
+
+    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="error"] .erp-popup-details {
+        background: #FFF1F2;
+        border-color: #FDA4AF;
+        color: #9F1239;
     }
 
     #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-details {
@@ -375,7 +384,8 @@
         box-shadow: 0 4px 12px rgba(222, 82, 0, 0.34) !important;
     }
 
-    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="delete"] #globalConfirmDeleteOk {
+    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="delete"] #globalConfirmDeleteOk,
+    #globalConfirmDeleteBackdrop[data-erp-global-popup="1"] .erp-popup-card[data-variant="error"] #globalConfirmDeleteOk {
         border: 1.5px solid #A30505 !important;
         background: linear-gradient(180deg, #ED2222 0%, #BD0606 100%) !important;
         color: #FFFFFF !important;
@@ -461,6 +471,7 @@
             success: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#fff" stroke-width="2"/><path d="M8.3 12.2l2.6 2.6 5-5.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
             warning: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3.4L2.6 19.8a1.1 1.1 0 00.96 1.65h16.88a1.1 1.1 0 00.96-1.65L12 3.4z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.4v5.1" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.2" fill="#fff"/></svg>',
             delete: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 6.5h16M9.5 6.5V4.5a1 1 0 011-1h3a1 1 0 011 1v2M6.5 6.5l.8 12.8a1.5 1.5 0 001.5 1.4h6.4a1.5 1.5 0 001.5-1.4l.8-12.8M10 10.6v6M14 10.6v6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            error: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#fff" stroke-width="2"/><path d="M12 7.6v5.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.25" fill="#fff"/></svg>',
             confirm: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#fff" stroke-width="2"/><path d="M9.7 9.4a2.4 2.4 0 014.6.8c0 1.6-2.3 2-2.3 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.2" fill="#fff"/></svg>',
             reminder: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 14.5v-3.7a6 6 0 10-12 0v3.7l-1.7 2.2a.7.7 0 00.55 1.13h14.3a.7.7 0 00.55-1.13L18 14.5zM9.8 18a2.2 2.2 0 004.4 0" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         };
@@ -470,6 +481,7 @@
             success: '<svg width="64" height="64" viewBox="0 0 68 68" style="filter:drop-shadow(0 6px 12px rgba(10,138,24,0.34));"><defs><linearGradient id="erpBgSuccess" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4BE84B"/><stop offset="100%" stop-color="#0BA00B"/></linearGradient></defs><circle cx="34" cy="34" r="31" fill="url(#erpBgSuccess)"/><ellipse cx="34" cy="16" rx="18" ry="8" fill="#ffffff" opacity="0.24"/><path d="M21.5 34.8l8.6 8.6 17-17.8" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
             warning: '<svg width="68" height="64" viewBox="0 0 72 68" style="filter:drop-shadow(0 6px 12px rgba(230,90,0,0.34));"><defs><linearGradient id="erpBgWarn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFB21A"/><stop offset="100%" stop-color="#E65800"/></linearGradient></defs><path d="M36 5.5c2.2 0 4.2 1.15 5.35 3.1l25.1 44.2c2.25 3.96-.6 8.9-5.15 8.9H10.7c-4.55 0-7.4-4.94-5.15-8.9l25.1-44.2C31.8 6.65 33.8 5.5 36 5.5z" fill="url(#erpBgWarn)"/><rect x="32.6" y="23.5" width="6.8" height="19.5" rx="3.4" fill="#ffffff"/><circle cx="36" cy="50.5" r="3.9" fill="#ffffff"/></svg>',
             delete: '<svg width="64" height="64" viewBox="0 0 68 68" style="filter:drop-shadow(0 6px 12px rgba(220,38,38,0.34));"><defs><linearGradient id="erpBgDel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF5963"/><stop offset="100%" stop-color="#DE1421"/></linearGradient></defs><circle cx="34" cy="34" r="31" fill="url(#erpBgDel)"/><ellipse cx="34" cy="16" rx="18" ry="8" fill="#ffffff" opacity="0.22"/><path d="M21 23h26M29 23v-3.5a2 2 0 012-2h6a2 2 0 012 2V23M24.2 26.5l1.3 21.8a2.5 2.5 0 002.5 2.35h12a2.5 2.5 0 002.5-2.35l1.3-21.8H24.2z" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="30" y1="31.5" x2="30" y2="44.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/><line x1="34" y1="31.5" x2="34" y2="44.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/><line x1="38" y1="31.5" x2="38" y2="44.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/></svg>',
+            error: '<svg width="64" height="64" viewBox="0 0 68 68" style="filter:drop-shadow(0 6px 12px rgba(220,38,38,0.34));"><defs><linearGradient id="erpBgErr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF5963"/><stop offset="100%" stop-color="#DE1421"/></linearGradient></defs><circle cx="34" cy="34" r="31" fill="url(#erpBgErr)"/><ellipse cx="34" cy="16" rx="18" ry="8" fill="#ffffff" opacity="0.22"/><rect x="30.6" y="18" width="6.8" height="22" rx="3.4" fill="#ffffff"/><circle cx="34" cy="48.2" r="4" fill="#ffffff"/></svg>',
             confirm: '<svg width="64" height="64" viewBox="0 0 68 68" style="filter:drop-shadow(0 6px 12px rgba(104,15,224,0.34));"><defs><linearGradient id="erpBgConf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A84DFF"/><stop offset="100%" stop-color="#650BD8"/></linearGradient></defs><circle cx="34" cy="34" r="31" fill="url(#erpBgConf)"/><ellipse cx="34" cy="16" rx="18" ry="8" fill="#ffffff" opacity="0.22"/><path d="M26.5 26.2c0-4.4 3.4-7.7 7.8-7.7 4.4 0 7.6 3 7.6 7 0 4.6-5 5.8-5.5 9.6v1.2" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/><circle cx="35.9" cy="46.8" r="3.6" fill="#ffffff"/></svg>',
             reminder: '<svg width="86" height="64" viewBox="0 0 92 68" style="filter:drop-shadow(0 6px 10px rgba(217,119,6,0.28));"><defs><linearGradient id="erpBellBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE666"/><stop offset="45%" stop-color="#FFB319"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><path d="M18 22c-3.5 5-3.5 14 0 19M11.5 18c-5 7-5 20 0 27" fill="none" stroke="#FBBF24" stroke-width="2.6" stroke-linecap="round"/><path d="M74 22c3.5 5 3.5 14 0 19M80.5 18c5 7 5 20 0 27" fill="none" stroke="#FBBF24" stroke-width="2.6" stroke-linecap="round"/><circle cx="46" cy="54.5" r="5.5" fill="#D97706"/><circle cx="46" cy="10.5" r="3.8" fill="#F59E0B"/><path d="M46 12.5c-9.8 0-16.5 7-16.5 17.5v9.8l-5.2 6.8c-1.1 1.45-.05 3.6 1.78 3.6h39.84c1.83 0 2.88-2.15 1.78-3.6l-5.2-6.8V30c0-10.5-6.7-17.5-16.5-17.5z" fill="url(#erpBellBody)"/><path d="M36 22c1.6-4.2 5.2-6.5 9.5-6.5" fill="none" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round" opacity="0.72"/></svg>'
         };
@@ -478,6 +490,7 @@
             info: { title: 'Information', confirmText: 'OK', cancelText: 'Cancel', showCancel: false },
             success: { title: 'Success', confirmText: 'OK', cancelText: 'Cancel', showCancel: false },
             warning: { title: 'Warning', confirmText: 'OK', cancelText: 'Cancel', showCancel: false },
+            error: { title: 'Error', confirmText: 'OK', cancelText: 'Cancel', showCancel: false },
             delete: { title: 'Confirm Delete', confirmText: 'Delete', cancelText: 'Cancel', showCancel: true },
             confirm: { title: 'Confirmation', confirmText: 'Yes, Submit', cancelText: 'No', showCancel: true },
             reminder: { title: 'Reminder', confirmText: 'View Task', cancelText: 'Snooze', showCancel: true, heading: 'Upcoming Task', secondaryIcon: 'fa-solid fa-clock' }
@@ -685,6 +698,7 @@
             info: (message, opts = {}) => showPopup(Object.assign({ variant: 'info', message }, opts)),
             success: (message, opts = {}) => showPopup(Object.assign({ variant: 'success', message }, opts)),
             warning: (message, opts = {}) => showPopup(Object.assign({ variant: 'warning', message }, opts)),
+            error: (message, opts = {}) => showPopup(Object.assign({ variant: 'error', message }, opts)),
             delete: (message, onConfirm, opts = {}) => showPopup(Object.assign({ variant: 'delete', message, onConfirm, showCancel: true }, opts)),
             confirm: (message, onConfirm, opts = {}) => showPopup(Object.assign({ variant: 'confirm', message, onConfirm, showCancel: true }, opts)),
             reminder: (opts = {}) => showPopup(Object.assign({ variant: 'reminder', showCancel: true }, opts)),

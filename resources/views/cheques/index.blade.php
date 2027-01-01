@@ -141,27 +141,16 @@
             font-size: 15px;
             flex-shrink: 0;
         }
+        .chq-dash-kpi-5 .chq-wave-kpi { padding: 15px 14px 23px; gap: 11px; border-radius: 18px; }
+        .chq-dash-kpi-5 .chq-wave-kpi-icon { width: 46px; height: 46px; border-radius: 13px; font-size: 20px; }
+        .chq-dash-kpi-5 .chq-wave-kpi-label { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+        .chq-dash-kpi-5 .chq-wave-kpi-val { font-size: 20px; }
+        .chq-dash-kpi-5 .chq-wave-kpi-sub { font-size: 11px; line-height: 1.25; }
     </style>
 
-    <!-- Lock PDF Gradient-Wave KPI Cards (All 7 in ONE Single Horizontal Row) -->
-    <div class="chq-kpi-grid-7">
-            <!-- 1. Total Batches -->
-            <div class="chq-wave-kpi" style="border-color:#1565C0;background:linear-gradient(180deg,#FFFFFF 0%,#EAF2FD 100%);">
-                <div class="chq-wave-kpi-body">
-                    <div class="chq-wave-kpi-label" style="color:#173870;">Total Batches</div>
-                    <div class="chq-wave-kpi-val" style="color:#0B2863;">{{ str_pad((string) $kpis['total_batches'], 2, '0', STR_PAD_LEFT) }}</div>
-                    <div class="chq-wave-kpi-sub">Registered Cheque Batches</div>
-                </div>
-                <div class="chq-wave-kpi-icon" style="background:#1565C0;border-bottom-color:#07255e;box-shadow:0 8px 18px rgba(21,101,192,0.35);">
-                    <i class="fa-solid fa-layer-group"></i>
-                </div>
-                <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.65"/>
-                    <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.95"/>
-                </svg>
-            </div>
-
-            <!-- 2. Total Cheques -->
+    <!-- Lock PDF Gradient-Wave KPI Cards (5 Cards in ONE Single Horizontal Row) -->
+    <div class="chq-kpi-grid-5 chq-dash-kpi-5">
+            <!-- 1. Total Cheques -->
             <div class="chq-wave-kpi" style="border-color:#0284C7;background:linear-gradient(180deg,#FFFFFF 0%,#E8F6FE 100%);">
                 <div class="chq-wave-kpi-body">
                     <div class="chq-wave-kpi-label" style="color:#0369A1;">Total Cheques</div>
@@ -225,23 +214,7 @@
                 </svg>
             </div>
 
-            <!-- 6. Advance Payment -->
-            <div class="chq-wave-kpi" style="border-color:#7C3AED;background:linear-gradient(180deg,#FFFFFF 0%,#F3EEFF 100%);">
-                <div class="chq-wave-kpi-body">
-                    <div class="chq-wave-kpi-label" style="color:#5B21B6;">Advance Payment</div>
-                    <div class="chq-wave-kpi-val" style="color:#4C1D95;">Rs. {{ number_format($kpis['advance_payment'], 0) }}</div>
-                    <div class="chq-wave-kpi-sub">Cumulative Advance Ledger</div>
-                </div>
-                <div class="chq-wave-kpi-icon" style="background:#7C3AED;border-bottom-color:#4c1d95;box-shadow:0 8px 18px rgba(124,58,237,0.35);">
-                    <i class="fa-solid fa-wallet"></i>
-                </div>
-                <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#DDD6FE" fill-opacity="0.65"/>
-                    <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#DDD6FE" fill-opacity="0.95"/>
-                </svg>
-            </div>
-
-            <!-- 7. Balance Amount -->
+            <!-- 5. Balance Amount -->
             <div class="chq-wave-kpi" style="border-color:#DC2626;background:linear-gradient(180deg,#FFFFFF 0%,#FEF0F0 100%);">
                 <div class="chq-wave-kpi-body">
                     <div class="chq-wave-kpi-label" style="color:#991B1B;">Balance Amount</div>

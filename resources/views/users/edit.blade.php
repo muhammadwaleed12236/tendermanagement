@@ -250,8 +250,8 @@
                         <div class="usrf-strip-right">
                             <label style="font-size:12px;font-weight:800;color:#0B2863;">Account Status:</label>
                             <select name="status" class="usrf-select" style="width:auto;height:34px;">
-                                <option value="active" {{ old('status', $user->status ?? 'active') === 'active' ? 'selected' : '' }}>Active</option>
-                                <option value="inactive" {{ old('status', $user->status) === 'inactive' ? 'selected' : '' }}>Inactive / Suspended</option>
+                                <option value="active" {{ old('status', $user->status ?? 'active') === 'active' ? 'selected' : '' }}>Active (Activated)</option>
+                                <option value="inactive" {{ old('status', $user->status) === 'inactive' ? 'selected' : '' }}>Deactivated</option>
                             </select>
                             @error('status')<span style="font-size:11.5px;color:#DC2626;font-weight:700;">{{ $message }}</span>@enderror
                         </div>

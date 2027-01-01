@@ -539,6 +539,11 @@
                             </div>
 
                             <div class="lh-strip-right">
+                                @if($comp->trashed())
+                                    <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-size:11px;font-weight:700;">
+                                        <i class="fa-solid fa-box-archive" style="font-size:10px;"></i> Archived Company
+                                    </span>
+                                @endif
                                 @if($comp->is_default)
                                     <span class="lh-default-badge">
                                         <i class="fa-solid fa-star" style="font-size:10px;"></i> Primary Default

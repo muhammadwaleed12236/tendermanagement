@@ -2131,7 +2131,7 @@
                               x-model="rawText"
                               @input="parsePasted()"
                               rows="2"
-                              placeholder="Paste strictly 9 Excel columns for {{ $department->code }}: Year, Quarter, Cost Center, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Balance..."
+                              placeholder="Paste strictly 8 Excel columns for {{ $department->code }} (no Cost Center): Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Balance..."
                               style="width: 100%; padding: 8px 11px; border: 1.5px solid #9DC0EC; border-radius: 9px; background: #FFFFFF; font-size: 12px; color: #0F172A; outline: none; line-height: 1.35;"></textarea>
                 </div>
 
@@ -2169,7 +2169,6 @@
                                     <tr>
                                         <th>Year</th>
                                         <th>Quarter</th>
-                                        <th>Cost Center</th>
                                         <th>Account Head</th>
                                         <th>Head Description</th>
                                         <th>Original Budget</th>
@@ -2182,12 +2181,12 @@
                                 <tbody>
                                     <template x-if="rows.length === 0">
                                         <tr>
-                                            <td colspan="10" style="padding: 14px 12px; color: #64748B;">
+                                            <td colspan="9" style="padding: 14px 12px; color: #64748B;">
                                                 <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
                                                     <span style="width: 34px; height: 34px; border-radius: 9px; background: #EFF6FF; color: #0052B4; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
                                                         <i class="fa-solid fa-file-arrow-up"></i>
                                                     </span>
-                                                    <span style="font-weight: 600;">Upload an Excel workbook (.xlsx/.csv) or paste rows above to preview &amp; validate updates before saving.</span>
+                                                    <span style="font-weight: 600;">Upload an Excel workbook (.xlsx/.csv) or paste 8 columns above (no Cost Center) to preview &amp; validate updates before saving.</span>
                                                 </div>
                                             </td>
                                         </tr>
@@ -2198,7 +2197,6 @@
                                             <td :style="row.error ? 'background:#FFF1F2;' : ''">
                                                 <span class="ds-qtr-pill" x-text="row.quarter"></span>
                                             </td>
-                                            <td :style="row.error ? 'background:#FFF1F2;font-weight:700;' : 'font-weight:700;'" x-text="row.cost_center"></td>
                                             <td :style="row.error ? 'background:#FFF1F2;' : ''" style="font-weight: 700;" x-text="row.account_head"></td>
                                             <td :style="row.error ? 'background:#FFF1F2;' : ''" style="text-align: left !important; padding-left: 12px;">
                                                 <div style="font-weight: 700; color: #0B2863;" x-text="row.head_description"></div>
@@ -2781,7 +2779,7 @@
                             released_budget_balance: Number(r.released_budget_balance) || 0,
                             has_explicit_balance: Boolean(r.has_explicit_balance),
                             _rawInvalidNum: Boolean(r._raw_invalid_num),
-                            _rawColCount: Number(r._raw_col_count || 10),
+                            _rawColCount: Number(r._raw_col_count || 8),
                             error: '',
                         }));
                         this.revalidateAll();
@@ -2797,40 +2795,36 @@
                     this.parseError = '';
                     this.rows = [];
                     const lines = this.rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
-                    let hasDeptNameCol = false;
                     for (let idx = 0; idx < lines.length; idx++) {
                         const line = lines[idx];
                         const cols = line.split('\t').map(c => c.trim());
-                        if (idx === 0 && (/^(year|fy)$/i.test(cols[0] || '') || /cost\s*cent/i.test(cols[2] || '') || /account\s*head/i.test(cols.join(' ')))) {
-                            hasDeptNameCol = cols.some(c => /department/i.test(c));
-                            const expHdrCount = hasDeptNameCol ? 10 : 9;
-                            if (cols.length !== expHdrCount) {
-                                this.parseError = `Column mismatch: Preview table requires strictly 9 columns (Year, Quarter, Cost Center, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Balance). Found ${cols.length} header columns.`;
+                        if (idx === 0 && (/^(year|fy)$/i.test(cols[0] || '') || /account\s*head/i.test(cols.join(' ')) || /original\s*budget/i.test(cols.join(' ')))) {
+                            const hasDisallowedCol = cols.some(c => /cost\s*cent|department/i.test(c));
+                            if (cols.length !== 8 || hasDisallowedCol) {
+                                this.parseError = `Column mismatch: Preview table requires strictly 8 columns without Cost Center (Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Balance). Found ${cols.length} header columns.`;
                                 this.rows = [];
                                 return;
                             }
                             continue;
                         }
-                        const joined = cols.slice(0, 6).join(' ').toLowerCase();
+                        const joined = cols.slice(0, 5).join(' ').toLowerCase();
                         if (/\b(total|grand total|sub total)\b/.test(joined) && (!cols[2] || !cols[3])) {
                             continue;
                         }
-                        const expectedCols = hasDeptNameCol ? 10 : 9;
-                        if (cols.length !== expectedCols) {
-                            this.parseError = `Column mismatch on row ${idx + 1}: This table expects strictly ${expectedCols} columns (${hasDeptNameCol ? 'Year, Quarter, Cost Center, Department Name, ' : 'Year, Quarter, Cost Center, '}Account Head, Head Description, Original Budget, Expenditure, Released Budget, Balance). Found ${cols.length} columns.`;
+                        if (cols.length !== 8) {
+                            this.parseError = `Column mismatch on row ${idx + 1}: Expected strictly 8 columns without Cost Center (Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Balance). Found ${cols.length} columns.`;
                             this.rows = [];
                             return;
                         }
-                        const offset = hasDeptNameCol ? 1 : 0;
-                        const orig = this.parseNumber(cols[5 + offset]);
-                        const exp = this.parseNumber(cols[6 + offset] === '' ? '0' : cols[6 + offset]);
-                        const rel = this.parseNumber(cols[7 + offset]);
-                        const hasExplicitBal = cols[8 + offset] !== undefined && cols[8 + offset].trim() !== '';
-                        const bal = hasExplicitBal ? this.parseNumber(cols[8 + offset]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
-                        const headDesc = cols[4 + offset] || '';
+                        const orig = this.parseNumber(cols[4]);
+                        const exp = this.parseNumber(cols[5] === '' ? '0' : cols[5]);
+                        const rel = this.parseNumber(cols[6]);
+                        const hasExplicitBal = cols[7] !== undefined && cols[7].trim() !== '';
+                        const bal = hasExplicitBal ? this.parseNumber(cols[7]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
+                        const headDesc = cols[3] || '';
 
                         if (/^[\d,\.\s\-]+$/.test(headDesc)) {
-                            this.parseError = `Column alignment mismatch on row ${idx + 1}: Head Description cannot be numeric ('${headDesc}'). Remove extra/mismatched columns.`;
+                            this.parseError = `Column alignment mismatch on row ${idx + 1}: Head Description cannot be numeric ('${headDesc}'). Remove Cost Center/extra columns so only 8 columns remain.`;
                             this.rows = [];
                             return;
                         }
@@ -2839,9 +2833,9 @@
                             _id: this.nextId++,
                             year: String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear,
                             quarter: cols[1] || this.quarter,
-                            cost_center: (cols[2] || '').toUpperCase(),
-                            department_name: hasDeptNameCol ? (cols[3] || lockedName) : lockedName,
-                            account_head: (cols[3 + offset] || '').toUpperCase(),
+                            cost_center: lockedCode,
+                            department_name: lockedName,
+                            account_head: (cols[2] || '').toUpperCase(),
                             head_description: headDesc,
                             original_budget: Number.isFinite(orig) ? orig : 0,
                             expenditure: Number.isFinite(exp) ? exp : 0,
@@ -2862,11 +2856,11 @@
                     const seenHeads = new Set();
 
                     this.rows.forEach(row => {
-                        row.cost_center = (row.cost_center || '').toUpperCase().trim();
+                        row.cost_center = (row.cost_center || lockedCode).toUpperCase().trim();
                         row.account_head = (row.account_head || '').toUpperCase().trim();
 
-                        if (row._rawColCount < 9) {
-                            row.error = 'Incomplete column structure (expected at least 9 columns).';
+                        if (row._rawColCount !== 8) {
+                            row.error = 'Incomplete column structure (expected strictly 8 columns without Cost Center).';
                             return;
                         }
                         if (row.cost_center !== '' && row.cost_center !== lockedCode) {

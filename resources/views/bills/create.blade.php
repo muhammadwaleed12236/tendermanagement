@@ -401,7 +401,13 @@
 
         @media (min-width: 640px) {
             .bill-row-split-grid {
-                grid-template-columns: minmax(105px, 0.9fr) minmax(0, 1.9fr);
+                grid-template-columns: 112px minmax(0, 1fr);
+                column-gap: 10px;
+            }
+        }
+        @media (min-width: 1381px) {
+            .bill-row-split-grid {
+                grid-template-columns: 120px minmax(0, 1fr);
                 column-gap: 12px;
             }
         }
@@ -419,7 +425,7 @@
 
         @media (min-width: 640px) {
             .bill-row-c-grid {
-                grid-template-columns: minmax(86px, 0.8fr) 118px minmax(156px, 1.3fr);
+                grid-template-columns: 112px 104px minmax(140px, 1fr);
                 gap: 6px;
             }
             .bill-row-c-grid > div {
@@ -432,7 +438,7 @@
         }
         @media (min-width: 1381px) {
             .bill-row-c-grid {
-                grid-template-columns: minmax(96px, 0.8fr) 128px minmax(170px, 1.3fr);
+                grid-template-columns: 120px 124px minmax(152px, 1fr);
                 gap: 8px;
             }
         }
@@ -1323,7 +1329,7 @@
                                 </div>
                                 <div>
                                     <label class="bill-field-label" for="budget_head_select">Head of Account / Description <span class="bill-req">*</span></label>
-                                    <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="bill-select">
+                                    <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="bill-select" style="font-size: 12px; padding-right: 22px;">
                                         <option value="">-- Select Head of Account / Description --</option>
                                     </select>
                                     <div class="bill-inline-meta whitespace-nowrap">
@@ -2044,32 +2050,50 @@
             }, 0);
         }
 
-        function getSelectedQuarterNumber() {
-            const qVal = (document.getElementById('quarter_select')?.value || '').toLowerCase();
-            if (qVal.includes('1st') || qVal.includes('q1')) return 1;
-            if (qVal.includes('2nd') || qVal.includes('q2')) return 2;
-            if (qVal.includes('3rd') || qVal.includes('q3')) return 3;
-            if (qVal.includes('4th') || qVal.includes('q4')) return 4;
+        function parseQuarterNumFromLabel(raw) {
+            const qVal = String(raw || '').toLowerCase().trim();
+            if (!qVal) return null;
+            if (qVal.includes('1st') || qVal.includes('q1') || qVal === '1') return 1;
+            if (qVal.includes('2nd') || qVal.includes('q2') || qVal === '2') return 2;
+            if (qVal.includes('3rd') || qVal.includes('q3') || qVal === '3') return 3;
+            if (qVal.includes('4th') || qVal.includes('q4') || qVal === '4') return 4;
             return null;
+        }
+
+        function getSelectedQuarterNumber() {
+            return parseQuarterNumFromLabel(document.getElementById('quarter_select')?.value || '');
         }
 
         function getHeadQuarterMetrics(h) {
             const qNum = getSelectedQuarterNumber();
             const qMap = h && h.quarters ? h.quarters : null;
+            const hasQuarterMap = Boolean(qMap && Object.keys(qMap).length > 0);
             const annualRel = parseFloat(h.released_budget ?? h.allocated_budget ?? 0) || 0;
             const annualSpent = parseFloat(h.spent ?? h.expenditure ?? 0) || 0;
             const annualBal = (h.released_balance !== undefined && h.released_balance !== null)
                 ? Math.max(0, parseFloat(h.released_balance) || 0)
                 : Math.max(0, annualRel - annualSpent);
 
-            if (qNum !== null && qMap && Object.prototype.hasOwnProperty.call(qMap, qNum)) {
-                const qData = qMap[qNum];
-                const qRel = parseFloat(qData.released_budget ?? 0) || 0;
-                const qSpent = parseFloat(qData.spent ?? 0) || 0;
-                const qBal = Math.min(annualBal, Math.max(0, parseFloat(qData.released_balance ?? (qRel - qSpent)) || 0));
-                return { rel: qRel, spent: qSpent, bal: qBal };
+            if (qNum !== null) {
+                if (hasQuarterMap) {
+                    const qData = qMap[qNum] ?? qMap[String(qNum)] ?? null;
+                    if (qData) {
+                        const qRel = parseFloat(qData.released_budget ?? 0) || 0;
+                        const qSpent = parseFloat(qData.spent ?? 0) || 0;
+                        const qBal = Math.min(annualBal, Math.max(0, parseFloat(qData.released_balance ?? (qRel - qSpent)) || 0));
+                        return { rel: qRel, spent: qSpent, bal: qBal, hasQuarterEntry: qRel > 0.009 || qBal > 0.009 };
+                    }
+                    // Head has budgets recorded in OTHER quarter(s), not the currently selected quarter
+                    return { rel: 0, spent: 0, bal: 0, hasQuarterEntry: false };
+                }
+
+                // Legacy head without per-quarter table rows: scope to its primary quarter only
+                const pqNum = parseQuarterNumFromLabel(h.primary_quarter);
+                if (pqNum !== null && pqNum !== qNum) {
+                    return { rel: 0, spent: 0, bal: 0, hasQuarterEntry: false };
+                }
             }
-            return { rel: annualRel, spent: annualSpent, bal: annualBal };
+            return { rel: annualRel, spent: annualSpent, bal: annualBal, hasQuarterEntry: annualRel > 0.009 || annualBal > 0.009 };
         }
 
         function erpBillRound(v) {
@@ -2155,8 +2179,13 @@
 
             const headMetrics = currentDeptHeads.map(h => {
                 const m = getHeadQuarterMetrics(h);
-                return { head: h, rel: m.rel, spent: m.spent, bal: m.bal };
+                return { head: h, rel: m.rel, spent: m.spent, bal: m.bal, hasQuarterEntry: m.hasQuarterEntry };
             });
+
+            const activeQtrLabel = document.getElementById('quarter_select')?.value || 'Selected Quarter';
+            window.selectedQuarterTotalPool = deptSelected
+                ? (headMetrics.length > 0 ? headMetrics.reduce((s, x) => s + Math.max(0, x.bal), 0) : null)
+                : null;
 
             const activeHeadEntries = headMetrics.filter(x => x.bal > 0.009);
             const frozenHeadEntries = headMetrics.filter(x => x.bal <= 0.009);
@@ -2172,6 +2201,7 @@
                     o.setAttribute('data-released', rel);
                     o.setAttribute('data-spent', spent);
                     o.setAttribute('data-balance', bal);
+                    o.setAttribute('data-frozen', '0');
                     o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
                     if (prevHeadId && String(h.id) === String(prevHeadId)) {
                         o.selected = true;
@@ -2182,14 +2212,19 @@
                 frozenHeadEntries.forEach(({ head: h, rel, spent, bal }) => {
                     const o = document.createElement('option');
                     o.value = h.id;
-                    o.disabled = true;
-                    o.style.color = '#94A3B8';
-                    o.textContent = `🔒 ` + (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` (Frozen — PKR 0.00)`;
+                    o.style.color = '#DC2626';
+                    o.textContent = `🔒 ` + (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` (No Budget in ${activeQtrLabel} — PKR 0)`;
                     o.setAttribute('data-code', h.code || '');
                     o.setAttribute('data-name', h.name || '');
+                    o.setAttribute('data-quarter', h.primary_quarter || '');
                     o.setAttribute('data-released', rel);
                     o.setAttribute('data-spent', spent);
                     o.setAttribute('data-balance', bal);
+                    o.setAttribute('data-frozen', '1');
+                    o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
+                    if (prevHeadId && String(h.id) === String(prevHeadId)) {
+                        o.selected = true;
+                    }
                     headSel.appendChild(o);
                 });
             }
@@ -2201,7 +2236,7 @@
                 if (!deptSelected) {
                     descSelect.appendChild(new Option('-- Select Department First --', ''));
                 } else if (activeHeadEntries.length === 0) {
-                    descSelect.appendChild(new Option('-- No Budgeted Head Available (All Frozen) --', ''));
+                    descSelect.appendChild(new Option(`-- No Budget Available in ${activeQtrLabel} (PKR 0) --`, ''));
                 } else {
                     descSelect.appendChild(new Option('-- Select Active Account Head --', ''));
                     activeHeadEntries.forEach(({ head: h, bal }) => {
@@ -2220,16 +2255,16 @@
                     });
                 }
 
-                // Append department's exhausted heads first, then unbudgeted master descriptions — ALL Frozen/Disabled
+                // Append department's zero-budget heads for the selected quarter
                 frozenHeadEntries.forEach(({ head: h }) => {
                     const labelName = (h.name || '').trim();
                     if (!labelName || activeNamesSet.has(labelName.toLowerCase())) return;
                     activeNamesSet.add(labelName.toLowerCase());
                     const o = document.createElement('option');
                     o.value = labelName;
-                    o.disabled = true;
-                    o.style.color = '#94A3B8';
-                    o.textContent = `🔒 ${labelName} (Frozen — Budget PKR 0.00)`;
+                    o.style.color = '#DC2626';
+                    o.setAttribute('data-head-id', h.id);
+                    o.textContent = `🔒 ${labelName} (No Budget in ${activeQtrLabel} — PKR 0)`;
                     descSelect.appendChild(o);
                 });
 
@@ -2246,7 +2281,7 @@
                 });
             }
 
-            // Auto-select single active budgeted head if nothing active is selected yet
+            // Auto-select single active budgeted head if nothing is selected yet
             if (headSel && !headSel.value && activeHeadEntries.length === 1) {
                 headSel.value = String(activeHeadEntries[0].head.id);
             }
@@ -2332,20 +2367,14 @@
             const codeInput = document.getElementById('head_code_input');
             const descSelect = document.getElementById('head_desc_select');
             const banner = document.getElementById('head-active-banner');
+            const remSpan = document.getElementById('banner-head-rem');
             const quarterSel = document.getElementById('quarter_select');
+            const activeQtrLabel = quarterSel?.value || 'this quarter';
             const opt = headSel?.options[headSel.selectedIndex];
 
-            if (opt && opt.value && !opt.disabled) {
+            if (opt && opt.value) {
                 const hCode = opt.getAttribute('data-code') || '';
                 const hName = opt.getAttribute('data-name') || '';
-                const hQuarter = opt.getAttribute('data-quarter') || '';
-                if (autoSyncQuarter && hQuarter && quarterSel && quarterSel.value !== hQuarter) {
-                    const hasMatchingOpt = Array.from(quarterSel.options || []).some(qo => qo.value === hQuarter);
-                    if (hasMatchingOpt) {
-                        quarterSel.value = hQuarter;
-                        populateHeadAndDescriptionSelectors(true, false);
-                    }
-                }
                 const balAttr = opt.getAttribute('data-balance');
                 const rel = parseFloat(opt.getAttribute('data-released') || '0') || 0;
                 const spent = parseFloat(opt.getAttribute('data-spent') || '0') || 0;
@@ -2354,7 +2383,7 @@
                 if (codeInput) codeInput.value = hCode;
                 if (descSelect && hName) {
                     if (descSelect.tagName === 'SELECT') {
-                        const matchOpt = Array.from(descSelect.options).find(o => !o.disabled && (o.getAttribute('data-head-id') === String(opt.value) || o.value.toLowerCase() === hName.toLowerCase()));
+                        const matchOpt = Array.from(descSelect.options).find(o => o.getAttribute('data-head-id') === String(opt.value) || o.value.toLowerCase() === hName.toLowerCase());
                         if (matchOpt) {
                             descSelect.value = matchOpt.value;
                         }
@@ -2365,7 +2394,19 @@
                 if (banner) {
                     const displayLabel = [hCode, hName].filter(Boolean).join(' - ') || 'Budget Head';
                     document.getElementById('banner-head-name').textContent = displayLabel;
-                    document.getElementById('banner-head-rem').textContent = 'PKR ' + fmtMoney(activeHeadBalance);
+                    if (remSpan) {
+                        if (activeHeadBalance <= 0.009) {
+                            remSpan.textContent = `PKR 0 (Is quarter (${activeQtrLabel}) mein koi bhi budget available nahi hai)`;
+                            remSpan.className = 'text-rose-600';
+                            banner.style.borderColor = '#FDA4AF';
+                            banner.style.background = 'rgba(255, 241, 242, 0.9)';
+                        } else {
+                            remSpan.textContent = 'PKR ' + fmtMoney(activeHeadBalance);
+                            remSpan.className = 'text-emerald-700';
+                            banner.style.borderColor = '#BFDBFE';
+                            banner.style.background = 'rgba(239, 246, 255, 0.82)';
+                        }
+                    }
                     banner.classList.remove('hidden');
                 }
             } else {
@@ -2626,7 +2667,13 @@
 
             const deptAvail = parseFloat(opt.getAttribute('data-available') || '0') || 0;
             const netVal = parseFloat(netBill) || 0;
-            const releasedPool = activeHeadBalance !== null ? Math.min(activeHeadBalance, deptAvail) : deptAvail;
+            const activeQtrLabel = document.getElementById('quarter_select')?.value || 'Selected Quarter';
+            const qtrTotalPool = (window.selectedQuarterTotalPool !== undefined && window.selectedQuarterTotalPool !== null)
+                ? window.selectedQuarterTotalPool
+                : null;
+            const releasedPool = activeHeadBalance !== null
+                ? Math.min(activeHeadBalance, deptAvail)
+                : (qtrTotalPool !== null ? Math.min(qtrTotalPool, deptAvail) : deptAvail);
             const remaining = releasedPool - netVal;
             window.currentBillNetPayable = netVal;
             window.currentBillReleasedPool = releasedPool;
@@ -2642,15 +2689,15 @@
                 if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.95"/>';
                 alertBanner.className = 'bill-comp-alert-box is-error';
                 alertText.textContent = releasedPool <= 0.009
-                    ? 'Zero Available Released Budget (PKR 0.00): Cannot create a bill until budget funds are released for this department / head.'
-                    : 'Budget Exceeded: Net Payable exceeds available Released Budget. Reduce items or release more budget.';
+                    ? `No Budget in ${activeQtrLabel} (PKR 0): Is quarter (${activeQtrLabel}) mein selected department / head ke liye koi bhi budget available nahi hai.`
+                    : `Budget Exceeded (${activeQtrLabel}): Net Payable exceeds available Released Budget. Reduce items or release more budget.`;
             } else {
                 remTile.className = 'bill-comp-tile bill-comp-green';
                 remLabel.className = 'bill-comp-k text-[#315D32]';
                 remEl.className = 'bill-comp-v text-[#1B4332] tabular-nums';
                 if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>';
                 alertBanner.className = 'bill-comp-alert-box is-ok';
-                alertText.textContent = 'Within Budget: Sufficient Released Budget Balance available for this invoice.';
+                alertText.textContent = `Within Budget (${activeQtrLabel}): Sufficient Released Budget Balance available for this invoice.`;
             }
 
             if (typeof window.erpEvalCommissionAndLimit === 'function') {
@@ -3254,9 +3301,15 @@
 
             const netBill = parseFloat(window.currentBillNetPayable || 0) || 0;
             const pool = parseFloat(window.currentBillReleasedPool || 0) || 0;
-            if (pool <= 0.009 || netBill > (pool + 0.009)) {
+            const selQtrLabel = document.getElementById('quarter_select')?.value || 'Selected Quarter';
+            if (pool <= 0.009) {
                 e.preventDefault();
-                window.erpPopup.warning(`Account Head Budget Exceeded: Bill payable (PKR ${fmtMoney(netBill)}) exceeds available Released Budget Balance (PKR ${fmtMoney(pool)}).`);
+                window.erpPopup.warning(`Is quarter (${selQtrLabel}) mein selected head / department ke liye koi bhi budget available nahi hai (PKR 0).`);
+                return false;
+            }
+            if (netBill > (pool + 0.009)) {
+                e.preventDefault();
+                window.erpPopup.warning(`Account Head Budget Exceeded (${selQtrLabel}): Bill payable (PKR ${fmtMoney(netBill)}) exceeds available Released Budget Balance (PKR ${fmtMoney(pool)}).`);
                 return false;
             }
 

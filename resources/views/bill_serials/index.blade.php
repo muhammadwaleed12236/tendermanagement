@@ -478,7 +478,7 @@
             padding: 10px 12px;
             border: 1.5px solid #9DC0EC;
             border-radius: 9px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
             font-size: 13px;
             font-weight: 600;
             color: #0B2863;
@@ -972,8 +972,8 @@
                                         </td>
                                         <td style="color:#475569;font-weight:700;">{{ str_pad((string) $rowNum, 2, '0', STR_PAD_LEFT) }}</td>
                                         <td style="font-weight:700;color:#0B2863;">{{ $rec->company?->company_name ?? '-' }}</td>
-                                        <td style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:800;">{{ $rec->bill_no }}</td>
-                                        <td style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:700;">{{ $rec->serial_no ?: '-' }}</td>
+                                        <td style="font-weight:800;">{{ $rec->bill_no }}</td>
+                                        <td style="font-weight:700;">{{ $rec->serial_no ?: '-' }}</td>
                                         <td>
                                             @if($isFrozen)
                                                 <span class="bsn-pill bsn-pill-frozen">
@@ -986,7 +986,7 @@
                                             @endif
                                         </td>
                                         <td style="white-space:nowrap;">{{ $rec->freeze_date ? $rec->freeze_date->format('d-m-Y h:i A') : '-' }}</td>
-                                        <td style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:700; color:#0052B4;">
+                                        <td style="font-weight:700; color:#0052B4;">
                                             {{ $rec->used_in_bill ?: '-' }}
                                         </td>
                                         <td style="color:{{ $isFrozen ? '#15803D' : '#0284C7' }};font-weight:700;">

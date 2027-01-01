@@ -463,12 +463,13 @@
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
         }
         .dash-welcome-sub {
-            font-size: clamp(12px, 0.96vw, 16px);
+            font-size: clamp(11.5px, 0.86vw, 14.5px);
             font-weight: 500;
             color: #DCEEFF;
             margin: 10px 0 0;
             line-height: 1.35;
-            white-space: nowrap;
+            white-space: normal;
+            max-width: 100%;
             text-shadow: 0 1px 3px rgba(0, 12, 42, 0.5);
         }
         .dash-company-btn {
@@ -553,19 +554,19 @@
             left: 2px;
         }
 
-        /* Right Welcome Stage: Centered-Right 3D Desk Lamp SVG + Fixed Icon Tiles */
+        /* Right Welcome Stage: Centered Under Top Pills + Fixed Icon Tiles with Login-Style Hover */
         .dash-welcome-stage {
             position: relative;
             z-index: 4;
-            width: clamp(196px, 16.5vw, 246px);
+            width: clamp(190px, 15.6vw, 234px);
             height: clamp(158px, 13.5vw, 186px);
             flex-shrink: 0;
             display: flex;
             align-items: flex-end;
             justify-content: center;
             margin-top: 55px;
-            margin-right: clamp(0px, 0.6vw, 8px);
-        }
+            margin-right: clamp(16px, 2vw, 30px);
+            }
         @media (max-width: 680px) {
             .dash-welcome-stage {
                 display: none;
@@ -601,9 +602,35 @@
             align-items: center;
             justify-content: center;
             box-shadow: 0 0 18px rgba(56, 189, 248, 0.56), 0 8px 16px rgba(1, 10, 32, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.58);
+            cursor: pointer;
             animation: none !important;
-            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, color 0.35s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
             z-index: 5;
+        }
+        .dash-float-badge::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 5px;
+            right: 5px;
+            height: 11px;
+            border-radius: 8px 8px 18px 18px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+        }
+        .dash-float-badge:hover {
+            transform: translateY(-4px) scale(1.06);
+            border-color: rgba(186, 230, 253, 0.98);
+            box-shadow:
+                0 0 28px rgba(56, 189, 248, 0.85),
+                0 14px 26px rgba(0, 10, 35, 0.72),
+                inset 0 2px 3px rgba(255, 255, 255, 0.80);
+        }
+        .dash-float-badge.is-mid {
+            transform: translateY(-50%);
+        }
+        .dash-float-badge.is-mid:hover {
+            transform: translateY(calc(-50% - 4px)) scale(1.06);
         }
         .dash-float-badge svg {
             width: clamp(18px, 1.5vw, 21px);
@@ -622,6 +649,14 @@
             border-color: rgba(56, 189, 248, 0.32);
             box-shadow: 0 0 8px rgba(14, 165, 233, 0.22);
             color: #7DD3FC;
+        }
+        .erp-dash-shell.lights-off .dash-float-badge:hover {
+            border-color: rgba(125, 211, 252, 0.75);
+            color: #FFFFFF;
+            box-shadow:
+                0 0 22px rgba(56, 189, 248, 0.65),
+                0 12px 22px rgba(0, 8, 28, 0.72),
+                inset 0 1px 2px rgba(255, 255, 255, 0.45);
         }
         .erp-dash-shell.lights-off #dLampWarmCone,
         .erp-dash-shell.lights-off #dLampBasePool,
@@ -1567,7 +1602,7 @@
                         <span class="dash-float-badge" style="top:4px;left:10px;" title="Procurement">
                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zM7.16 14.26l.04-.12L8.1 12h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 3H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.45C4.52 14.37 5.48 16 7 16h12v-2H7.42c-.14 0-.25-.11-.26-.24z"/></svg>
                         </span>
-                        <span class="dash-float-badge" style="top:50%;transform:translateY(-50%);left:0px;" title="Inventory & Supply">
+                        <span class="dash-float-badge is-mid" style="top:50%;left:0px;" title="Inventory & Supply">
                             <svg viewBox="0 0 24 24" fill="none">
                                 <polygon points="12,2 16.5,4.4 12,6.8 7.5,4.4" fill="#FFFFFF"/>
                                 <polygon points="7.5,4.4 12,6.8 12,11.6 7.5,9.2" fill="#E2E8F0"/>
@@ -1591,7 +1626,7 @@
                         <span class="dash-float-badge" style="top:4px;right:10px;" title="System Settings">
                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
                         </span>
-                        <span class="dash-float-badge" style="top:50%;transform:translateY(-50%);right:0px;" title="Departments & Staff">
+                        <span class="dash-float-badge is-mid" style="top:50%;right:0px;" title="Departments & Staff">
                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
                         </span>
                         <span class="dash-float-badge" style="bottom:8px;right:10px;" title="Accounts & Finance">

@@ -167,12 +167,14 @@
         </div>
     </div>
 
-    <!-- Bottom 5 Even Buttons -->
-    <div class="no-print chq-bottom-5">
-        <button type="button" onclick="window.print()" class="chq-btn chq-btn-blue">Print Summary</button>
-        <a href="{{ route('cheques.reports.summary.export', request()->query()) }}" class="chq-btn chq-btn-green">Export to Excel</a>
-        <button type="button" onclick="window.print()" class="chq-btn chq-btn-red">Export to PDF</button>
-        <a href="{{ route('cheques.reports.summary', array_merge(request()->query(), ['group_by' => 'cost_center'])) }}" class="chq-btn chq-btn-emerald">Cost Centre Report</a>
-        <a href="{{ route('cheques.reports.summary', array_merge(request()->query(), ['group_by' => 'department'])) }}" class="chq-btn chq-btn-purple">Department Report</a>
+    <!-- Bottom 5 Even Buttons Inside Software Action Card -->
+    <div class="no-print chq-bottom-bar-card">
+        <div class="chq-bottom-5">
+            <button type="button" onclick="window.print()" class="chq-btn chq-btn-blue"><i class="fa-solid fa-print"></i> Print Summary</button>
+            <a href="{{ route('cheques.reports.summary.export', request()->query()) }}" class="chq-btn chq-btn-green"><i class="fa-solid fa-file-excel"></i> Export to Excel</a>
+            <button type="button" onclick="window.print()" class="chq-btn chq-btn-red"><i class="fa-solid fa-file-pdf"></i> Export to PDF</button>
+            <a href="{{ route('cheques.reports.summary', array_merge(request()->query(), ['group_by' => 'cost_center'])) }}" class="chq-btn chq-btn-emerald"><i class="fa-solid fa-layer-group"></i> Cost Centre Report</a>
+            <a href="{{ route('cheques.reports.summary', array_merge(request()->query(), ['group_by' => 'department'])) }}" class="chq-btn chq-btn-navy"><i class="fa-solid fa-building"></i> Department Report</a>
+        </div>
     </div>
 @endcomponent

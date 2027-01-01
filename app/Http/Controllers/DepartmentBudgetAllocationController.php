@@ -547,6 +547,10 @@ class DepartmentBudgetAllocationController extends Controller
                 ]);
             }
 
+            $priorQuartersRel = (float) $head->quarters()->where('quarter_number', '<', $qNum)->sum('released_budget');
+            $priorQuartersExp = (float) $head->quarters()->where('quarter_number', '<', $qNum)->sum('expenditure');
+            $useCumulativeDelta = $head->import_mode === 'cumulative_ytd' || $priorQuartersRel > 0 || $priorQuartersExp > 0;
+
             DepartmentBudgetHeadQuarter::updateOrCreate(
                 [
                     'department_budget_head_id' => $head->id,
@@ -556,10 +560,10 @@ class DepartmentBudgetAllocationController extends Controller
                     'department_id' => $department->id,
                     'financial_year' => $year,
                     'quarter_label' => $canonicalQuarter,
-                    'released_budget' => $releasedBudget,
-                    'ytd_released_budget' => $head->import_mode === 'cumulative_ytd' ? $releasedBudget : null,
-                    'expenditure' => $expenditure,
-                    'ytd_expenditure' => $head->import_mode === 'cumulative_ytd' ? $expenditure : null,
+                    'released_budget' => $useCumulativeDelta ? max(0, $releasedBudget - $priorQuartersRel) : $releasedBudget,
+                    'ytd_released_budget' => $useCumulativeDelta ? $releasedBudget : null,
+                    'expenditure' => $useCumulativeDelta ? max(0, $expenditure - $priorQuartersExp) : $expenditure,
+                    'ytd_expenditure' => $useCumulativeDelta ? $expenditure : null,
                     'released_budget_balance' => max(0, $releasedBudget - $expenditure),
                     'remarks' => $validated['remarks'] ?? null,
                 ]

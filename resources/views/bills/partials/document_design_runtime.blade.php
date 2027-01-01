@@ -171,17 +171,51 @@
             .map((x) => x.th);
     }
 
+    function captureOrigTableCols(table, leafHeaders) {
+        if (!table) return;
+        if (table.dataset.erpOrigTblSaved !== '1') {
+            table.dataset.erpOrigTblSaved = '1';
+            table.dataset.erpOrigTblLayout = table.style.getPropertyValue('table-layout') || '';
+            table.dataset.erpOrigTblLayoutPri = table.style.getPropertyPriority('table-layout') || '';
+            table.dataset.erpOrigTblWidth = table.style.getPropertyValue('width') || '';
+            table.dataset.erpOrigTblWidthPri = table.style.getPropertyPriority('width') || '';
+            const directColgroups = Array.from(table.children).filter((el) => el.tagName === 'COLGROUP');
+            const nativeCg = directColgroups.find((c) => c.getAttribute('data-erp-colgroup') !== '1');
+            if (nativeCg) {
+                const origStyles = Array.from(nativeCg.querySelectorAll('col')).map((c) => c.getAttribute('style') || '');
+                table.dataset.erpOrigColStyles = JSON.stringify(origStyles);
+            }
+        }
+        (leafHeaders || []).forEach((th) => {
+            if (th.dataset.erpOrigStyleSaved === '1') return;
+            th.dataset.erpOrigStyleSaved = '1';
+            th.dataset.erpOrigWidth = th.style.getPropertyValue('width') || '';
+            th.dataset.erpOrigWidthPri = th.style.getPropertyPriority('width') || '';
+            th.dataset.erpOrigMinWidth = th.style.getPropertyValue('min-width') || '';
+            th.dataset.erpOrigMinWidthPri = th.style.getPropertyPriority('min-width') || '';
+        });
+    }
+
     function applyColWidthsToTable(table, widths) {
         if (!table || !Array.isArray(widths) || widths.length === 0) return;
         const leafHeaders = getLeafHeaders(table);
         const colCount = leafHeaders.length || widths.length;
         if (colCount <= 0) return;
 
+        captureOrigTableCols(table, leafHeaders);
+        table.dataset.erpColsModified = '1';
+
         table.style.setProperty('table-layout', 'fixed', 'important');
         table.style.setProperty('width', '100%', 'important');
 
-        let cg = table.querySelector('colgroup[data-erp-colgroup="1"]');
-        if (!cg) {
+        // Keep strictly one <colgroup> so templates with an existing native <colgroup>
+        // (such as Rizwan Autoes) never accumulate duplicate colgroups and halve column widths.
+        const directColgroups = Array.from(table.children).filter((el) => el.tagName === 'COLGROUP');
+        let cg = directColgroups[0] || null;
+        if (cg) {
+            cg.setAttribute('data-erp-colgroup', '1');
+            directColgroups.slice(1).forEach((extra) => extra.remove());
+        } else {
             cg = document.createElement('colgroup');
             cg.setAttribute('data-erp-colgroup', '1');
             table.insertBefore(cg, table.firstChild);
@@ -200,6 +234,67 @@
                 leafHeaders[i].style.setProperty('min-width', w + '%', 'important');
             }
         }
+    }
+
+    function resetTableColWidths(table) {
+        if (!table) return;
+        delete table.dataset.erpColsModified;
+
+        if (table.dataset.erpOrigTblSaved === '1') {
+            if (table.dataset.erpOrigTblLayout) {
+                table.style.setProperty('table-layout', table.dataset.erpOrigTblLayout, table.dataset.erpOrigTblLayoutPri || '');
+            } else {
+                table.style.removeProperty('table-layout');
+            }
+            if (table.dataset.erpOrigTblWidth) {
+                table.style.setProperty('width', table.dataset.erpOrigTblWidth, table.dataset.erpOrigTblWidthPri || '');
+            } else {
+                table.style.removeProperty('width');
+            }
+        } else {
+            table.style.removeProperty('table-layout');
+        }
+
+        const directColgroups = Array.from(table.children).filter((el) => el.tagName === 'COLGROUP');
+        if (table.dataset.erpOrigColStyles) {
+            let origStyles = [];
+            try {
+                origStyles = JSON.parse(table.dataset.erpOrigColStyles) || [];
+            } catch (e) {
+                origStyles = [];
+            }
+            let cg = directColgroups[0] || document.createElement('colgroup');
+            if (!cg.parentElement) {
+                table.insertBefore(cg, table.firstChild);
+            }
+            directColgroups.slice(1).forEach((extra) => extra.remove());
+            cg.removeAttribute('data-erp-colgroup');
+            cg.innerHTML = '';
+            origStyles.forEach((st) => {
+                const col = document.createElement('col');
+                if (st) col.setAttribute('style', st);
+                cg.appendChild(col);
+            });
+        } else {
+            table.querySelectorAll('colgroup[data-erp-colgroup="1"]').forEach((c) => c.remove());
+        }
+
+        getLeafHeaders(table).forEach((th) => {
+            if (th.dataset.erpOrigStyleSaved === '1') {
+                if (th.dataset.erpOrigWidth) {
+                    th.style.setProperty('width', th.dataset.erpOrigWidth, th.dataset.erpOrigWidthPri || '');
+                } else {
+                    th.style.removeProperty('width');
+                }
+                if (th.dataset.erpOrigMinWidth) {
+                    th.style.setProperty('min-width', th.dataset.erpOrigMinWidth, th.dataset.erpOrigMinWidthPri || '');
+                } else {
+                    th.style.removeProperty('min-width');
+                }
+            } else {
+                th.style.removeProperty('min-width');
+            }
+        });
     }
 
     function findPrimaryTable(scope) {
@@ -744,8 +839,12 @@
             applyTermsOverride(scopeEl, config?.blocks?.terms);
 
             const tbl = findPrimaryTable(scopeEl);
-            if (tbl && Array.isArray(config?.table?.col_widths) && config.table.col_widths.length > 0) {
-                applyColWidthsToTable(tbl, config.table.col_widths);
+            if (tbl) {
+                if (Array.isArray(config?.table?.col_widths) && config.table.col_widths.length > 0) {
+                    applyColWidthsToTable(tbl, config.table.col_widths);
+                } else if (tbl.dataset.erpColsModified === '1') {
+                    resetTableColWidths(tbl);
+                }
             }
 
             if (options.injectDynamicCss) {
@@ -767,6 +866,12 @@
                 if (target) target.classList.add('erp-block-selected');
             }
         }
+    };
+
+    window.erpResetTableColumnWidths = function (scopeEl) {
+        if (!scopeEl) return;
+        const tbl = scopeEl.tagName === 'TABLE' ? scopeEl : findPrimaryTable(scopeEl);
+        if (tbl) resetTableColWidths(tbl);
     };
 
     window.erpReadTableColumnWidths = function (scopeEl) {

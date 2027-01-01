@@ -1770,13 +1770,17 @@
                     this.designs[this.activeDoc].table.col_widths = [];
                     const scope = this.getActiveScope();
                     if (scope) {
-                        const tbl = scope.querySelector('table.orig-items-table, table.cs-table');
-                        if (tbl) {
-                            tbl.style.removeProperty('table-layout');
-                            tbl.querySelectorAll('colgroup[data-erp-colgroup="1"]').forEach((c) => c.remove());
-                            tbl.querySelectorAll('th').forEach((th) => {
-                                th.style.removeProperty('min-width');
-                            });
+                        if (window.erpResetTableColumnWidths) {
+                            window.erpResetTableColumnWidths(scope);
+                        } else {
+                            const tbl = scope.querySelector('table.orig-items-table, table.cs-table');
+                            if (tbl) {
+                                tbl.style.removeProperty('table-layout');
+                                tbl.querySelectorAll('colgroup[data-erp-colgroup="1"]').forEach((c) => c.remove());
+                                tbl.querySelectorAll('th').forEach((th) => {
+                                    th.style.removeProperty('min-width');
+                                });
+                            }
                         }
                     }
                     this.applyLive();

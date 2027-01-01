@@ -22,6 +22,7 @@ Route::get('/', function () {
 
 // Authenticated Routes
 Route::middleware(['auth'])->group(function () {
+    Route::get('/auth/session-status', fn () => response()->json(['active' => true]))->name('auth.session-status');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Departments & Budget Management
@@ -220,6 +221,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/cheques/advance-summary', [\App\Http\Controllers\ChequeController::class, 'advanceByDeptJson'])->name('cheques.advance-summary');
         Route::get('/cheques/agpr-template', [\App\Http\Controllers\ChequeController::class, 'downloadAgprTemplate'])->name('cheques.agpr.template');
         Route::get('/cheques/reconcile-data', [\App\Http\Controllers\ChequeController::class, 'reconcileDepartmentJson'])->name('cheques.reconcile-data');
+        Route::get('/cheques/lookup-token', [\App\Http\Controllers\ChequeController::class, 'lookupTokenJson'])->name('cheques.lookup-token');
         Route::post('/cheques/find-closest-matches', [\App\Http\Controllers\ChequeController::class, 'findClosestMatchesJson'])->name('cheques.find-closest-matches');
         Route::get('/cheques/reports/details', [\App\Http\Controllers\ChequeController::class, 'detailsReport'])->name('cheques.reports.details');
         Route::get('/cheques/reports/details/export', [\App\Http\Controllers\ChequeController::class, 'exportDetailsReport'])->name('cheques.reports.details.export');
@@ -288,12 +290,12 @@ Route::middleware(['auth'])->group(function () {
     });
     Route::middleware(['permission:letterheads.manage|companies.manage'])->group(function () {
         Route::get('/companies/letterheads', [\App\Http\Controllers\CompanyController::class, 'allLetterheads'])->name('companies.letterheads');
-        Route::get('/companies/{company}/letterhead', [\App\Http\Controllers\CompanyController::class, 'letterheadDesigner'])->name('companies.letterhead');
-        Route::get('/companies/{company}/letterhead/preview', [\App\Http\Controllers\CompanyController::class, 'previewLetterheadDocument'])->name('companies.letterhead.preview');
-        Route::post('/companies/{company}/letterhead', [\App\Http\Controllers\CompanyController::class, 'updateLetterhead'])->name('companies.letterhead.update');
-        Route::post('/companies/{company}/letterhead/design', [\App\Http\Controllers\CompanyController::class, 'saveDocumentDesign'])->name('companies.letterhead.design.save');
-        Route::post('/companies/{company}/letterhead/design/reset', [\App\Http\Controllers\CompanyController::class, 'resetDocumentDesign'])->name('companies.letterhead.design.reset');
-        Route::post('/companies/{company}/letterhead/remove-image', [\App\Http\Controllers\CompanyController::class, 'removeLetterheadImage'])->name('companies.letterhead.remove-image');
+        Route::get('/companies/{company}/letterhead', [\App\Http\Controllers\CompanyController::class, 'letterheadDesigner'])->withTrashed()->name('companies.letterhead');
+        Route::get('/companies/{company}/letterhead/preview', [\App\Http\Controllers\CompanyController::class, 'previewLetterheadDocument'])->withTrashed()->name('companies.letterhead.preview');
+        Route::post('/companies/{company}/letterhead', [\App\Http\Controllers\CompanyController::class, 'updateLetterhead'])->withTrashed()->name('companies.letterhead.update');
+        Route::post('/companies/{company}/letterhead/design', [\App\Http\Controllers\CompanyController::class, 'saveDocumentDesign'])->withTrashed()->name('companies.letterhead.design.save');
+        Route::post('/companies/{company}/letterhead/design/reset', [\App\Http\Controllers\CompanyController::class, 'resetDocumentDesign'])->withTrashed()->name('companies.letterhead.design.reset');
+        Route::post('/companies/{company}/letterhead/remove-image', [\App\Http\Controllers\CompanyController::class, 'removeLetterheadImage'])->withTrashed()->name('companies.letterhead.remove-image');
     });
     Route::post('/companies/verify-admin-password', [\App\Http\Controllers\CompanyController::class, 'verifyAdminPassword'])->middleware(['permission:companies.manage'])->name('companies.verify-admin-password');
     Route::post('/companies/assign-template', [\App\Http\Controllers\CompanyController::class, 'assignTemplate'])->middleware(['permission:companies.manage'])->name('companies.assign-template');
@@ -327,6 +329,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/users', [\App\Http\Controllers\UserController::class, 'store'])->name('users.store');
         Route::get('/users/{user}/edit', [\App\Http\Controllers\UserController::class, 'edit'])->name('users.edit');
         Route::put('/users/{user}', [\App\Http\Controllers\UserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{user}/toggle-status', [\App\Http\Controllers\UserController::class, 'toggleStatus'])->name('users.toggle-status');
         Route::delete('/users/{user}', [\App\Http\Controllers\UserController::class, 'destroy'])->name('users.destroy');
     });
 

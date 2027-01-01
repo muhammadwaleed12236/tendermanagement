@@ -450,7 +450,7 @@ class DocumentDesignOverrideService
             foreach ($t['col_widths'] as $idx => $pct) {
                 $colIdx = $idx + 1;
                 if ((float) $pct > 0) {
-                    $css[] = $tblScope(" thead th:nth-child({$colIdx})") . ', ' . $tblScope(" tbody tr.orig-item-row td:nth-child({$colIdx})") . " { width: {$pct}% !important; min-width: {$pct}% !important; max-width: {$pct}% !important; }";
+                    $css[] = $tblScope(" colgroup col:nth-child({$colIdx})") . ', ' . $tblScope(" thead th:nth-child({$colIdx})") . ', ' . $tblScope(" tbody tr.orig-item-row td:nth-child({$colIdx})") . " { width: {$pct}% !important; min-width: {$pct}% !important; max-width: {$pct}% !important; }";
                 }
             }
         }

@@ -10,20 +10,20 @@
             display: block;
             width: 100%;
         }
-        .chq-det-panels-4 {
+        .chq-det-panels-3 {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
             gap: 14px;
             align-items: stretch;
         }
         @media (min-width: 768px) {
-            .chq-det-panels-4 {
+            .chq-det-panels-3 {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
-        @media (min-width: 1220px) {
-            .chq-det-panels-4 {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+        @media (min-width: 1120px) {
+            .chq-det-panels-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }
         }
         .chq-det-actions-grid {
@@ -192,18 +192,25 @@
             </div>
         </div>
 
-        <!-- Centered Lock PDF Title Banner + Right Report Period Pill (Original Layout) -->
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-            <div style="flex:1;min-width:260px;background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#ffffff;padding:11px 22px;border-radius:10px;text-align:center;box-shadow:0 4px 12px rgba(9,50,112,0.14);">
-                <h2 style="margin:0;font-size:16px;font-weight:800;letter-spacing:0.03em;"
-                    x-text="activeTab === 'office_record' ? 'Cheque Details – Office Record (Sheet-2)' : (activeTab === 'department_copy' ? 'Cheque Details – Department Copy (Sheet-1)' : 'Cheque Details – Combined (Sheet-1 & Sheet-2)')">
-                    Cheque Details &ndash; Two-Sheet Report
-                </h2>
-            </div>
+        <!-- Curved Blue Section Tab Heading Bar + Report Period Pill -->
+        <div class="chq-section-card" style="overflow:hidden;">
+            <div class="chq-section-bar" style="padding-right:12px;">
+                <div class="chq-tab-wrap">
+                    <div class="chq-tab-pill is-blue">
+                        <span class="chq-tab-ico"><i class="fa-solid fa-layer-group"></i></span>
+                        <span x-text="activeTab === 'office_record' ? 'Cheque Details – Office Record (Sheet-2)' : (activeTab === 'department_copy' ? 'Cheque Details – Department Copy (Sheet-1)' : 'Cheque Details – Combined (Sheet-1 & Sheet-2)')">
+                            Cheque Details &ndash; Combined (Sheet-1 &amp; Sheet-2)
+                        </span>
+                    </div>
+                    <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                    </svg>
+                </div>
 
-            <div style="background:#ffffff;border:1.5px solid #93C5FD;border-radius:10px;padding:9px 16px;font-size:12px;font-weight:700;color:#334155;">
-                <span style="color:#64748b;">Report Period:</span>
-                <span style="color:#0052B4;font-weight:800;">{{ $reportPeriod }}</span>
+                <div style="background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:9px;padding:6px 14px;font-size:12px;font-weight:700;color:#334155;">
+                    <span style="color:#64748b;">Report Period:</span>
+                    <span style="color:#0052B4;font-weight:800;">{{ $reportPeriod }}</span>
+                </div>
             </div>
         </div>
 
@@ -276,8 +283,8 @@
                                             <tr>
                                                 <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                                 <td style="font-weight:700;color:#0f172a;">{{ $c->company_name }}</td>
-                                                <td style="font-family:monospace;font-weight:700;">{{ $c->token_number }}</td>
-                                                <td style="font-family:monospace;font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
+                                                <td style="font-weight:700;">{{ $c->token_number }}</td>
+                                                <td style="font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
                                                 <td>{{ $c->cheque_date?->format('d-m-Y') }}</td>
                                                 <td>{{ number_format((float) round($c->cheque_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
                                                 <td style="font-weight:700;">{{ number_format((float) round($c->bill_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
@@ -356,8 +363,8 @@
                                                 <td style="font-weight:800;color:#0866D9;">{{ $c->cost_center ?: ($c->batch?->cost_center ?: '-') }}</td>
                                                 <td style="font-weight:700;">{{ $c->department_name ?: ($c->batch?->department_name ?: '-') }}</td>
                                                 <td style="font-weight:700;color:#0f172a;">{{ $c->company_name }}</td>
-                                                <td style="font-family:monospace;font-weight:700;">{{ $c->token_number }}</td>
-                                                <td style="font-family:monospace;font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
+                                                <td style="font-weight:700;">{{ $c->token_number }}</td>
+                                                <td style="font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
                                                 <td>{{ $c->cheque_date?->format('d-m-Y') }}</td>
                                                 <td style="font-weight:800;">{{ number_format((float) round($c->cheque_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
                                                 <td style="font-weight:800;">{{ number_format((float) round($c->bill_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
@@ -397,9 +404,68 @@
             </div>
         </div>
 
-        <!-- Bottom 4 Equal Panels: Payment Summary | Advance Payment Details | Key Logic (Applied) | Report Information -->
-        <div class="chq-det-panels-4">
-            <!-- Payment Summary -->
+        <!-- Bottom 3 Equal Panels: 1. Report Information | 2. Payment Summary | 3. Advance Payment Details -->
+        <div class="chq-det-panels-3">
+            <!-- 1. Report Information (Blue Curved Section Tab) -->
+            <div class="chq-section-card" style="display:flex;flex-direction:column;">
+                <div class="chq-section-bar">
+                    <div class="chq-tab-wrap">
+                        <div class="chq-tab-pill is-blue">
+                            <span class="chq-tab-ico"><i class="fa-solid fa-info"></i></span>
+                            <span>Report Information</span>
+                        </div>
+                        <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:space-between;flex:1 1 auto;gap:7px;font-size:12px;">
+                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                        <span style="color:#475569;font-weight:700;">Batch No.</span>
+                        <span style="font-weight:700;color:#64748b;">:</span>
+                        <span style="font-weight:800;color:#0d62d9;word-break:break-word;">{{ $selectedBatch?->batch_no ?? 'Combined' }}</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                        <span style="color:#475569;font-weight:700;">Cost Centre</span>
+                        <span style="font-weight:700;color:#64748b;">:</span>
+                        <span style="font-weight:800;color:#0B2863;word-break:break-word;">{{ $selectedBatch?->cost_center ?? (request('cost_center') ?: 'All') }}</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                        <span style="color:#475569;font-weight:700;">Department</span>
+                        <span style="font-weight:700;color:#64748b;">:</span>
+                        <span style="font-weight:800;color:#0B2863;word-break:break-word;">{{ $selectedBatch?->department_name ?? ($selectedBatch?->department?->name ?? 'All Departments') }}</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                        <span style="color:#475569;font-weight:700;">Entry Date</span>
+                        <span style="font-weight:700;color:#64748b;">:</span>
+                        <span style="font-weight:800;color:#0B2863;">{{ $selectedBatch?->entry_date?->format('d-m-Y') ?? now()->format('d-m-Y') }}</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                        <span style="color:#475569;font-weight:700;">Total Cheques</span>
+                        <span style="font-weight:700;color:#64748b;">:</span>
+                        <span style="font-weight:900;color:#0B2863;" x-text="activeTab === 'office_record' ? '{{ str_pad((string) $summaryS2['count'], 2, '0', STR_PAD_LEFT) }}' : '{{ str_pad((string) $summaryS1['count'], 2, '0', STR_PAD_LEFT) }}'">
+                            {{ str_pad((string) $summaryS1['count'], 2, '0', STR_PAD_LEFT) }}
+                        </span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                        <span style="color:#475569;font-weight:700;">Online Fee</span>
+                        <span style="font-weight:700;color:#64748b;">:</span>
+                        <span style="font-weight:800;color:#047857;">{{ $summaryS1['count'] > 0 ? 'Yes (Rs. ' . number_format($summaryS1['online_fee'], 0) . ')' : 'Rs. 0' }}</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                        <span style="color:#475569;font-weight:700;">Advance</span>
+                        <span style="font-weight:700;color:#64748b;">:</span>
+                        <span style="font-weight:800;color:#0052B4;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;">
+                        <span style="color:#475569;font-weight:700;">Period</span>
+                        <span style="font-weight:700;color:#64748b;">:</span>
+                        <span style="font-weight:800;color:#0052B4;font-size:11.5px;word-break:break-word;">{{ $reportPeriod }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Payment Summary (Blue Curved Section Tab) -->
             <div class="chq-section-card" style="display:flex;flex-direction:column;">
                 <div class="chq-section-bar">
                     <div class="chq-tab-wrap">
@@ -436,12 +502,12 @@
                             </span>
                             <span style="font-weight:900;color:#0F766E;">Rs. {{ number_format($summaryS2['sst_difference'] + $summaryS2['vendor_gst_difference'], 0) }}</span>
                         </div>
-                        <div class="chq-ps-row" style="background:#F5F3FF;border-color:#DDD6FE;">
+                        <div class="chq-ps-row" style="background:#F0F9FF;border-color:#BAE6FD;">
                             <span class="chq-ps-left">
-                                <span class="chq-ps-ico" style="background:#EDE9FE;color:#7C3AED;"><i class="fa-solid fa-coins"></i></span>
+                                <span class="chq-ps-ico" style="background:#E0F2FE;color:#0369A1;"><i class="fa-solid fa-coins"></i></span>
                                 <span>Other Comm + AO 1%</span>
                             </span>
-                            <span style="font-weight:900;color:#5B21B6;">Rs. {{ number_format($summaryS2['other_commission'] + $summaryS2['ao_commission'], 0) }}</span>
+                            <span style="font-weight:900;color:#0369A1;">Rs. {{ number_format($summaryS2['other_commission'] + $summaryS2['ao_commission'], 0) }}</span>
                         </div>
                         <div class="chq-ps-row" style="background:#FFF7ED;border-color:#FED7AA;">
                             <span class="chq-ps-left">
@@ -497,12 +563,12 @@
                             <span style="font-weight:900;color:#065F46;">Rs. {{ number_format($summaryS1['amount_to_paid_department'], 0) }}</span>
                         </div>
 
-                        <div class="chq-ps-row" style="background:#F5F3FF;border-color:#DDD6FE;">
+                        <div class="chq-ps-row" style="background:#F0F9FF;border-color:#BAE6FD;">
                             <span class="chq-ps-left">
-                                <span class="chq-ps-ico" style="background:#EDE9FE;color:#7C3AED;"><i class="fa-solid fa-laptop-file"></i></span>
+                                <span class="chq-ps-ico" style="background:#E0F2FE;color:#0369A1;"><i class="fa-solid fa-laptop-file"></i></span>
                                 <span>Online Payment</span>
                             </span>
-                            <span style="font-weight:900;color:#5B21B6;">Rs. {{ number_format($summaryS1['online_fee'], 0) }}</span>
+                            <span style="font-weight:900;color:#0369A1;">Rs. {{ number_format($summaryS1['online_fee'], 0) }}</span>
                         </div>
 
                         @if($prevOs > 0)
@@ -568,27 +634,27 @@
                 </div>
             </div>
 
-            <!-- Advance Payment Details (Purple Curved Tab + Ledger Rows Table) -->
-            <div class="chq-section-card is-purple" style="display:flex;flex-direction:column;">
-                <div class="chq-section-bar-purple">
+            <!-- 3. Advance Payment Details (Blue Curved Section Tab) -->
+            <div class="chq-section-card" style="display:flex;flex-direction:column;">
+                <div class="chq-section-bar">
                     <div class="chq-tab-wrap">
-                        <div class="chq-tab-pill is-purple">
+                        <div class="chq-tab-pill is-blue">
                             <span class="chq-tab-ico"><i class="fa-solid fa-link"></i></span>
                             <span>Advance Payment Details</span>
                         </div>
                         <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#7C3AED" />
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                         </svg>
                     </div>
                 </div>
                 <div class="chq-card-body" style="display:flex;flex-direction:column;flex:1 1 auto;gap:10px;">
-                    <div class="tr-table-wrap chq-adv-table-wrap">
+                    <div class="tr-table-wrap chq-adv-table-wrap" style="border-color:#93C5FD;">
                         <table class="chq-table-navy" style="font-size:12px;">
                             <thead>
                                 <tr>
-                                    <th style="background:#EDE9FE;color:#5B21B6;border-color:#C4B5FD;">Date</th>
-                                    <th style="background:#EDE9FE;color:#5B21B6;border-color:#C4B5FD;">Advance Description</th>
-                                    <th style="background:#EDE9FE;color:#5B21B6;border-color:#C4B5FD;">Amount</th>
+                                    <th style="background:#E3F2FD;color:#0B2863;border-color:#BFDBFE;">Date</th>
+                                    <th style="background:#E3F2FD;color:#0B2863;border-color:#BFDBFE;">Advance Description</th>
+                                    <th style="background:#E3F2FD;color:#0B2863;border-color:#BFDBFE;">Amount</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -612,123 +678,30 @@
                             </tfoot>
                         </table>
                     </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:#FAF5FF;border:1.5px solid #DDD6FE;font-size:11.5px;font-weight:700;color:#5B21B6;">
-                        <span><i class="fa-solid fa-wallet mr-1"></i>Remaining Advance</span>
-                        <strong style="font-size:12.5px;white-space:nowrap;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</strong>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Key Logic (Applied) -->
-            <div class="chq-section-card" style="display:flex;flex-direction:column;">
-                <div class="chq-section-bar">
-                    <div class="chq-tab-wrap">
-                        <div class="chq-tab-pill is-navy">
-                            <span class="chq-tab-ico"><i class="fa-solid fa-gear"></i></span>
-                            <span>Key Logic (Applied)</span>
-                        </div>
-                        <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#1565C0" />
-                        </svg>
-                    </div>
-                </div>
-                <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:space-between;flex:1 1 auto;gap:10px;">
-                    <div class="chq-logic-item">
-                        <i class="fa-solid fa-circle-check text-emerald-600 text-base shrink-0"></i>
-                        <span><strong>Online Payment (Cheque Fee)</strong> is calculated at Rs. 100 per cheque ({{ $summaryS1['count'] }} &times; 100 = Rs. {{ number_format($summaryS1['online_fee'], 0) }}).</span>
-                    </div>
-                    <div class="chq-logic-item">
-                        <i class="fa-solid fa-circle-check text-emerald-600 text-base shrink-0"></i>
-                        <span><strong>Advance Payment</strong> is auto-fetched from Advance Payment Module (Department-wise).</span>
-                    </div>
-                    <div class="chq-logic-item">
-                        <i class="fa-solid fa-circle-check text-emerald-600 text-base shrink-0"></i>
-                        <span><strong>Sheet-1 &amp; Sheet-2 Separated:</strong> Department Copy shows Net Payable after deductions; Office Record tracks SST/GST difference &amp; Vendor Profit (Pending Bills stay isolated in their own report).</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card 4: Report Information (Shifted cleanly to bottom 4-card grid) -->
-            <div class="chq-section-card" style="display:flex;flex-direction:column;">
-                <div class="chq-section-bar">
-                    <div class="chq-tab-wrap">
-                        <div class="chq-tab-pill is-blue">
-                            <span class="chq-tab-ico"><i class="fa-solid fa-info"></i></span>
-                            <span>Report Information</span>
-                        </div>
-                        <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
-                        </svg>
-                    </div>
-                </div>
-                <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:space-between;flex:1 1 auto;gap:7px;font-size:12px;">
-                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
-                        <span style="color:#475569;font-weight:700;">Batch No.</span>
-                        <span style="font-weight:700;color:#64748b;">:</span>
-                        <span style="font-weight:800;color:#0d62d9;word-break:break-word;">{{ $selectedBatch?->batch_no ?? 'Combined' }}</span>
-                    </div>
-                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
-                        <span style="color:#475569;font-weight:700;">Cost Centre</span>
-                        <span style="font-weight:700;color:#64748b;">:</span>
-                        <span style="font-weight:800;color:#0B2863;word-break:break-word;">{{ $selectedBatch?->cost_center ?? (request('cost_center') ?: 'All') }}</span>
-                    </div>
-                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
-                        <span style="color:#475569;font-weight:700;">Department</span>
-                        <span style="font-weight:700;color:#64748b;">:</span>
-                        <span style="font-weight:800;color:#0B2863;word-break:break-word;">{{ $selectedBatch?->department_name ?? ($selectedBatch?->department?->name ?? 'All Departments') }}</span>
-                    </div>
-                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
-                        <span style="color:#475569;font-weight:700;">Entry Date</span>
-                        <span style="font-weight:700;color:#64748b;">:</span>
-                        <span style="font-weight:800;color:#0B2863;">{{ $selectedBatch?->entry_date?->format('d-m-Y') ?? now()->format('d-m-Y') }}</span>
-                    </div>
-                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
-                        <span style="color:#475569;font-weight:700;">Total Cheques</span>
-                        <span style="font-weight:700;color:#64748b;">:</span>
-                        <span style="font-weight:900;color:#0B2863;" x-text="activeTab === 'office_record' ? '{{ str_pad((string) $summaryS2['count'], 2, '0', STR_PAD_LEFT) }}' : '{{ str_pad((string) $summaryS1['count'], 2, '0', STR_PAD_LEFT) }}'">
-                            {{ str_pad((string) $summaryS1['count'], 2, '0', STR_PAD_LEFT) }}
-                        </span>
-                    </div>
-                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
-                        <span style="color:#475569;font-weight:700;">Online Fee</span>
-                        <span style="font-weight:700;color:#64748b;">:</span>
-                        <span style="font-weight:800;color:#047857;">{{ $summaryS1['count'] > 0 ? 'Yes (Rs. ' . number_format($summaryS1['online_fee'], 0) . ')' : 'Rs. 0' }}</span>
-                    </div>
-                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
-                        <span style="color:#475569;font-weight:700;">Advance</span>
-                        <span style="font-weight:700;color:#64748b;">:</span>
-                        <span style="font-weight:800;color:#6D28D9;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</span>
-                    </div>
-                    <div style="display:grid;grid-template-columns:96px 10px minmax(0,1fr);align-items:start;">
-                        <span style="color:#475569;font-weight:700;">Period</span>
-                        <span style="font-weight:700;color:#64748b;">:</span>
-                        <span style="font-weight:800;color:#0052B4;font-size:11.5px;word-break:break-word;">{{ $reportPeriod }}</span>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:#EFF6FF;border:1.5px solid #BFDBFE;font-size:11.5px;font-weight:700;color:#0B2863;">
+                        <span><i class="fa-solid fa-wallet mr-1" style="color:#0866D9;"></i>Remaining Advance</span>
+                        <strong style="font-size:12.5px;white-space:nowrap;color:#0052B4;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</strong>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 4 Exact Reference Excel Exports (Combined / Dept Copy / Company Sheet / Cheque Details) -->
-        <div class="no-print chq-det-actions-grid cols-4">
-            <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'combined'])) }}" class="chq-btn chq-btn-navy" style="justify-content:center;">
-                <i class="fa-solid fa-file-excel"></i> Export Combined Excel (.xlsx)
-            </a>
-            <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'department_copy'])) }}" class="chq-btn chq-btn-green" style="justify-content:center;">
-                <i class="fa-solid fa-file-excel"></i> Export Dept Copy (.xlsx)
-            </a>
-            <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'company_sheet'])) }}" class="chq-btn chq-btn-blue" style="justify-content:center;">
-                <i class="fa-solid fa-file-excel"></i> Export Company Sheet (.xlsx)
-            </a>
-            <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'office_record'])) }}" class="chq-btn chq-btn-purple" style="justify-content:center;">
-                <i class="fa-solid fa-file-excel"></i> Export Cheque Details (.xlsx)
-            </a>
-        </div>
-
-        <!-- Print & PDF Action Buttons -->
-        <div class="no-print chq-det-actions-grid cols-3">
-            <a href="{{ route('cheques.reports.details', array_merge(request()->query(), ['report_type' => 'department_copy', 'print' => 1])) }}" class="chq-btn chq-btn-green" style="justify-content:center;"><i class="fa-solid fa-print"></i> Print Department Report</a>
-            <a href="{{ route('cheques.reports.details', array_merge(request()->query(), ['report_type' => 'office_record', 'print' => 1])) }}" class="chq-btn chq-btn-blue" style="justify-content:center;"><i class="fa-solid fa-print"></i> Print Profit Report</a>
-            <button type="button" onclick="window.print()" class="chq-btn chq-btn-red" style="justify-content:center;"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+        <!-- 4 Excel Exports Inside Software Action Container Card -->
+        <div class="no-print chq-bottom-bar-card">
+            <div class="chq-det-actions-grid cols-4">
+                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'combined'])) }}" class="chq-btn chq-btn-navy" style="justify-content:center;">
+                    <i class="fa-solid fa-file-excel"></i> Export Combined Excel (.xlsx)
+                </a>
+                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'department_copy'])) }}" class="chq-btn chq-btn-green" style="justify-content:center;">
+                    <i class="fa-solid fa-file-excel"></i> Export Dept Copy (.xlsx)
+                </a>
+                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'company_sheet'])) }}" class="chq-btn chq-btn-blue" style="justify-content:center;">
+                    <i class="fa-solid fa-file-excel"></i> Export Company Sheet (.xlsx)
+                </a>
+                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'office_record'])) }}" class="chq-btn chq-btn-emerald" style="justify-content:center;">
+                    <i class="fa-solid fa-file-excel"></i> Export Cheque Details (.xlsx)
+                </a>
+            </div>
         </div>
     </div>
 

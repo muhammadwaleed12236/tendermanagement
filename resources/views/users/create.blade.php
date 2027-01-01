@@ -272,8 +272,8 @@
                         <div class="usrf-strip-right">
                             <label style="font-size:12px;font-weight:800;color:#0B2863;">Account Status:</label>
                             <select name="status" class="usrf-select" style="width:auto;height:34px;">
-                                <option value="active" {{ old('status', 'active') === 'active' ? 'selected' : '' }}>Active</option>
-                                <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Inactive / Suspended</option>
+                                <option value="active" {{ old('status', 'active') === 'active' ? 'selected' : '' }}>Active (Activated)</option>
+                                <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Deactivated</option>
                             </select>
                         </div>
                     </div>

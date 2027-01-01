@@ -59,7 +59,7 @@
                                   @paste="setTimeout(() => parseRawText(), 60)"
                                   rows="6"
                                   placeholder="Copy rows from Excel sheet 'Data from AGPR' and paste here (Ctrl+V)...&#10;Columns: Company Name | Token Number | Document #. | Cheque Date | Cheque Amount | Bill Amount | Cost Ctr | Department Name | STATUS"
-                                  style="width:100%;border:1.5px solid #93C5FD;border-radius:9px;padding:10px;font-size:12px;font-family:monospace;line-height:1.45;background:#F8FBFF;color:#0F172A;resize:vertical;"></textarea>
+                                  style="width:100%;border:1.5px solid #93C5FD;border-radius:9px;padding:10px;font-size:12px;font-family:'Inter',system-ui,sans-serif;line-height:1.45;background:#F8FBFF;color:#0F172A;resize:vertical;"></textarea>
                         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:8px;padding-top:8px;border-top:1px solid #E2E8F0;font-size:11.5px;font-weight:700;color:#0F172A;">
                             <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
                                 <input type="checkbox" x-model="autoCreateDepts" style="width:15px;height:15px;accent-color:#0866D9;">
@@ -126,9 +126,9 @@
                                             <td style="font-weight:800;" x-text="String(idx + 1).padStart(2, '0')"></td>
                                             <td><input type="text" x-model="r.cost_center" class="chq-grid-input" style="min-width:74px;font-weight:800;text-transform:uppercase;"></td>
                                             <td><input type="text" x-model="r.department_name" class="chq-grid-input" style="min-width:155px;"></td>
-                                            <td><input type="text" x-model="r.company_name" class="chq-grid-input" style="min-width:140px;font-weight:700;"></td>
-                                            <td><input type="text" x-model="r.token_number" class="chq-grid-input" style="min-width:70px;font-family:monospace;"></td>
-                                            <td><input type="text" x-model="r.document_number" class="chq-grid-input" style="min-width:95px;font-family:monospace;font-weight:800;"></td>
+                                            <td><input type="text" x-model="r.company_name" @input="recheckDuplicateTokens()" class="chq-grid-input" style="min-width:140px;font-weight:700;"></td>
+                                            <td><input type="text" x-model="r.token_number" @input="recheckDuplicateTokens()" class="chq-grid-input" style="min-width:70px;font-weight:700;"></td>
+                                            <td><input type="text" x-model="r.document_number" class="chq-grid-input" style="min-width:95px;font-weight:800;"></td>
                                             <td><input type="date" x-model="r.cheque_date" class="chq-grid-input" style="min-width:112px;"></td>
                                             <td><input type="number" step="1" x-model.number="r.cheque_amount" class="chq-grid-input" style="min-width:88px;text-align:right;font-weight:800;"></td>
                                             <td>
@@ -173,7 +173,7 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
                         <button type="button" @click="closeModal()" class="chq-btn chq-btn-light" style="padding:8px 16px;">Cancel</button>
-                        <button type="button" @click="submitImport()" :disabled="saving || validRows.length === 0" class="chq-btn chq-btn-green" style="padding:8px 20px;">
+                        <button type="button" @click="submitImport()" :disabled="saving || rows.length === 0" class="chq-btn chq-btn-green" style="padding:8px 20px;">
                             <i class="fa-solid fa-check-double"></i>
                             <span x-text="saving ? 'Importing & Grouping...' : 'Import & Separate by Department'"></span>
                         </button>
@@ -227,7 +227,71 @@
             },
             removeRow(idx) {
                 this.rows.splice(idx, 1);
+                this.recheckDuplicateTokens();
+            },
+            normCompanyKey(name) {
+                const s = String(name || '').toLowerCase().trim()
+                    .replace(/\bm\s*\/\s*s\b/gi, ' ')
+                    .replace(/[^a-z0-9\s]/g, ' ');
+                const stop = new Set(['m', 's', 'ms', 'enterprises', 'enterprise', 'traders', 'trader', 'services', 'service', 'petroleum', 'petrolium', 'and', 'co', 'company', 'pvt', 'ltd', 'corporation', 'corp', 'inc']);
+                const tokens = s.split(/\s+/).filter(Boolean);
+                const filtered = tokens.filter(t => !stop.has(t));
+                return (filtered.length > 0 ? filtered : tokens).join('');
+            },
+            normTokenKey(token) {
+                const t = String(token || '').trim();
+                if (!t || t === '-') return '';
+                const compact = t.toLowerCase().replace(/\s+/g, '');
+                if (/^\d+$/.test(compact)) {
+                    return compact.replace(/^0+/, '') || '0';
+                }
+                return compact;
+            },
+            recheckDuplicateTokens() {
+                const seen = {};
+                this.rows.forEach((r, idx) => {
+                    const tk = this.normTokenKey(r.token_number);
+                    const ck = this.normCompanyKey(r.company_name);
+                    if (r.error && String(r.error).startsWith('Duplicate Token #') && r.source_db_duplicate_token !== true) {
+                        r.error = null;
+                        r.is_duplicate_token = false;
+                        r.duplicate_reason = null;
+                        r.is_duplicate = !!r.source_db_duplicate_doc;
+                    }
+                    if (!tk || !ck) return;
+                    if (!seen[tk]) seen[tk] = [];
+                    const prevMatch = seen[tk].find(p => p.ck === ck || (p.ck.length >= 4 && ck.includes(p.ck)) || (ck.length >= 4 && p.ck.includes(ck)));
+                    if (prevMatch) {
+                        r.is_duplicate = true;
+                        r.is_duplicate_token = true;
+                        r.duplicate_reason = `Duplicate Token #${r.token_number} for vendor "${r.company_name}" (same as Row #${prevMatch.idx + 1}).`;
+                        r.error = `Duplicate Token #${r.token_number}`;
+                    }
+                    seen[tk].push({ idx, ck });
+                });
                 this.rebuildGroups();
+            },
+            annotateInitialRowFlags(rawRows) {
+                return (rawRows || []).map(r => {
+                    const isDbTokDup = r.duplicate_source === 'agpr_entries' || r.duplicate_source === 'cheques';
+                    return Object.assign({}, r, {
+                        source_db_duplicate_token: isDbTokDup,
+                        source_db_duplicate_doc: !!r.is_duplicate && !r.is_duplicate_token,
+                    });
+                });
+            },
+            async notifyDuplicateTokens(dupItems, fallbackMsg = '') {
+                const details = (dupItems || []).map(d => d.message || d.duplicate_reason || `Duplicate Token #${d.token_number || ''} (${d.company_name || ''})`).filter(Boolean);
+                if (details.length === 0 && !fallbackMsg) return;
+                const leadMsg = details.length === 1
+                    ? details[0]
+                    : (fallbackMsg || `Duplicate token found on ${details.length} row(s). Same vendor cannot have a duplicate Token #:`);
+                this.errorMsg = leadMsg;
+                await window.erpPopup.error(leadMsg, {
+                    title: 'Duplicate Token Error',
+                    details: details.length > 1 ? details : [],
+                    confirmText: 'OK',
+                });
             },
             rebuildGroups() {
                 const map = {};
@@ -265,10 +329,14 @@
                     if (!res.ok || !data.ok) {
                         throw new Error(data.message || 'Unable to parse pasted AGPR data.');
                     }
-                    this.rows = data.rows || [];
-                    this.deptGroups = data.department_groups || [];
+                    this.rows = this.annotateInitialRowFlags(data.rows || []);
+                    this.rebuildGroups();
+                    if (Array.isArray(data.duplicate_tokens) && data.duplicate_tokens.length > 0) {
+                        await this.notifyDuplicateTokens(data.duplicate_tokens);
+                    }
                 } catch (e) {
                     this.errorMsg = e.message || 'Parse error.';
+                    await window.erpPopup.error(this.errorMsg, { title: 'Parse Error', confirmText: 'OK' });
                 } finally {
                     this.parsing = false;
                 }
@@ -293,17 +361,30 @@
                     if (!res.ok || !data.ok) {
                         throw new Error(data.message || 'Unable to read uploaded file.');
                     }
-                    this.rows = data.rows || [];
-                    this.deptGroups = data.department_groups || [];
+                    this.rows = this.annotateInitialRowFlags(data.rows || []);
+                    this.rebuildGroups();
+                    if (Array.isArray(data.duplicate_tokens) && data.duplicate_tokens.length > 0) {
+                        await this.notifyDuplicateTokens(data.duplicate_tokens);
+                    }
                 } catch (e) {
                     this.errorMsg = e.message || 'Upload parse failed.';
+                    await window.erpPopup.error(this.errorMsg, { title: 'Upload Error', confirmText: 'OK' });
                 } finally {
                     this.parsing = false;
                     event.target.value = '';
                 }
             },
             async submitImport() {
-                if (this.validRows.length === 0) return;
+                this.recheckDuplicateTokens();
+                const dupRows = this.rows.filter(r => r.is_duplicate_token);
+                if (dupRows.length > 0) {
+                    await this.notifyDuplicateTokens(dupRows, `Duplicate token found on ${dupRows.length} row(s). Remove duplicate token rows before importing.`);
+                    return;
+                }
+                if (this.validRows.length === 0) {
+                    await window.erpPopup.error('No valid cheque rows to import. Please fix or remove rows marked with errors.', { title: 'Cannot Import', confirmText: 'OK' });
+                    return;
+                }
                 this.saving = true;
                 this.errorMsg = '';
                 try {
@@ -322,6 +403,10 @@
                     });
                     const data = await res.json();
                     if (!res.ok || !data.ok) {
+                        if (data.duplicate_token) {
+                            await this.notifyDuplicateTokens(data.duplicates || [], data.message);
+                            return;
+                        }
                         throw new Error(data.message || 'Failed to save AGPR cheques.');
                     }
                     this.noticeMsg = data.message;
@@ -329,6 +414,7 @@
                     window.location.href = `{{ route('cheques.list') }}`;
                 } catch (e) {
                     this.errorMsg = e.message || 'Save error.';
+                    await window.erpPopup.error(this.errorMsg, { title: 'Import Error', confirmText: 'OK' });
                 } finally {
                     this.saving = false;
                 }

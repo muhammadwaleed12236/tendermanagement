@@ -35,6 +35,38 @@
         </div>
     </div>
 
+    @php
+        $deactivatedNotice = session('account_deactivated')
+            ?: ($errors->first('account_deactivated')
+                ?: (request()->boolean('deactivated')
+                    ? \App\Http\Middleware\EnsureUserIsActive::DEACTIVATED_MESSAGE
+                    : null));
+        $otherLoginErrors = collect($errors->getMessages())
+            ->except(['account_deactivated'])
+            ->flatten()
+            ->values()
+            ->all();
+    @endphp
+
+    <!-- Account Deactivated by System Admin Notice Banner -->
+    @if ($deactivatedNotice)
+        <div id="accountDeactivatedNoticeCard"
+             role="alert"
+             style="margin-bottom:15px; padding:12px 14px; border-radius:13px; background:linear-gradient(135deg, rgba(185,28,28,0.92) 0%, rgba(127,29,29,0.96) 100%); border:1.5px solid #FCA5A5; box-shadow:0 8px 22px rgba(220,38,38,0.45), inset 0 1px 0 rgba(255,255,255,0.22); color:#FFFFFF; display:flex; align-items:flex-start; gap:11px;">
+            <span style="width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,0.18); border:1px solid rgba(254,202,202,0.55); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:15px; color:#FFFFFF; margin-top:1px;">
+                <i class="fa-solid fa-user-lock" aria-hidden="true"></i>
+            </span>
+            <div style="flex:1; min-width:0;">
+                <div style="font-size:13px; font-weight:800; color:#FFFFFF; letter-spacing:0.01em; line-height:1.25;">
+                    Account Deactivated by System Administrator
+                </div>
+                <div style="font-size:11.8px; font-weight:500; color:#FEE2E2; line-height:1.42; margin-top:3px;">
+                    {{ $deactivatedNotice }}
+                </div>
+            </div>
+        </div>
+    @endif
+
     <!-- Session Status Banner -->
     @if (session('status'))
         <div style="margin-bottom:14px; padding:10px 12px; border-radius:10px; background:rgba(13,148,103,0.22); border:1px solid rgba(52,211,153,0.55); font-size:12px; font-weight:600; color:#a7f3d0; display:flex; align-items:center; gap:8px;">
@@ -44,14 +76,14 @@
     @endif
 
     <!-- Validation Errors Banner (Vivid High-Contrast Red Alert — P23) -->
-    @if ($errors->any())
+    @if (count($otherLoginErrors) > 0)
         <div style="margin-bottom:14px; padding:11px 14px; border-radius:11px; background:linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); border:1.5px solid #FCA5A5; box-shadow:0 6px 18px rgba(220,38,38,0.52); font-size:12.5px; color:#FFFFFF;">
             <div style="font-weight:800; display:flex; align-items:center; gap:7px; margin-bottom:3px;">
                 <svg width="17" height="17" fill="none" stroke="#FFFFFF" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span>Please check your credentials:</span>
             </div>
             <ul style="list-style:disc; padding-left:20px; margin:0; font-size:12px; font-weight:600; color:#FFFFFF;">
-                @foreach ($errors->all() as $error)
+                @foreach ($otherLoginErrors as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
@@ -178,5 +210,18 @@
                 eyeClosed.classList.add('hidden');
             }
         }
+
+        @if (!empty($deactivatedNotice))
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.erpPopup && typeof window.erpPopup.show === 'function') {
+                window.erpPopup.show({
+                    variant: 'error',
+                    title: 'Account Deactivated',
+                    message: @json($deactivatedNotice),
+                    confirmText: 'Understood'
+                });
+            }
+        });
+        @endif
     </script>
 </x-guest-layout>

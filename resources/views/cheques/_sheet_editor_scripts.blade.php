@@ -34,6 +34,23 @@
             billsStatus: (config.initialReconcile && Array.isArray(config.initialReconcile.bills_status)) ? config.initialReconcile.bills_status : [],
             pendingBills: (config.initialReconcile && Array.isArray(config.initialReconcile.pending_bills)) ? config.initialReconcile.pending_bills : [],
             clearedBills: (config.initialReconcile && Array.isArray(config.initialReconcile.cleared_bills)) ? config.initialReconcile.cleared_bills : [],
+            selectedCombineBillIds: [],
+            combineModal: {
+                open: false,
+                bills: [],
+                companyName: '',
+                departmentName: '',
+                totalBillAmount: 0,
+                tokenNumber: '',
+                documentNumber: '',
+                paymentDate: '',
+                actualAmount: 0,
+                taxMode: 'without_tax',
+                matchedRowIndex: null,
+                matchedAgprEntryId: null,
+                searchingToken: false,
+                lookupMessage: '',
+            },
             importingSheet1: false,
             importingSheet2: false,
             importNotice: '',
@@ -346,7 +363,7 @@
 
                 const s2 = this.sheet2[targetIdx];
                 const sharedKeys = [
-                    'bill_id', 'matched_bill_number', 'cost_center', 'department_name',
+                    'bill_id', 'combined_bill_ids', 'is_combined_match', 'matched_bill_number', 'cost_center', 'department_name',
                     'company_name', 'token_number', 'document_number', 'cheque_date',
                     'tax_mode', 'sst_deduction_mode', 'cheque_amount', 'bill_amount',
                     'expected_cheque', 'agpr_purchased_gst', 'agpr_purchased_itax',
@@ -357,6 +374,284 @@
                     if (s1Row[k] !== undefined) s2[k] = s1Row[k];
                 });
                 this.recalcOfficeRow(s2);
+            },
+
+            isBillSelectedForCombine(billId) {
+                return (this.selectedCombineBillIds || []).includes(String(billId));
+            },
+
+            toggleBillForCombine(billId) {
+                const key = String(billId);
+                if (this.isBillSelectedForCombine(key)) {
+                    this.selectedCombineBillIds = this.selectedCombineBillIds.filter(id => id !== key);
+                } else {
+                    this.selectedCombineBillIds = [...this.selectedCombineBillIds, key];
+                }
+            },
+
+            toggleSelectAllPendingCombine(checked) {
+                if (checked) {
+                    this.selectedCombineBillIds = (this.pendingBills || []).map(b => String(b.id));
+                } else {
+                    this.selectedCombineBillIds = [];
+                }
+            },
+
+            get selectedCombineBills() {
+                const selectedSet = new Set(this.selectedCombineBillIds || []);
+                return (this.pendingBills || []).filter(b => selectedSet.has(String(b.id)));
+            },
+
+            get selectedCombineTotal() {
+                return this.erpRound((this.selectedCombineBills || []).reduce((acc, b) => acc + this.erpRound(b.bill_amount), 0));
+            },
+
+            get combineAvailableAgprRows() {
+                const stopSet = new Set(['m', 's', 'ms', 'enterprises', 'enterprise', 'traders', 'trader', 'services', 'service', 'petroleum', 'petrolium', 'and', 'co', 'company', 'pvt', 'ltd', 'corporation', 'corp', 'inc']);
+                const normCo = (s) => {
+                    const t = String(s || '').toLowerCase().replace(/\bm\s*\/\s*s\b/gi, ' ').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+                    const f = t.filter(w => !stopSet.has(w));
+                    return (f.length > 0 ? f : t).join('');
+                };
+                const targetCo = normCo(this.combineModal.companyName);
+                const list = [];
+                (this.sheet1 || []).forEach((row, idx) => {
+                    if (row.bill_id || (Array.isArray(row.combined_bill_ids) && row.combined_bill_ids.length > 0)) return;
+                    if (Number(row.cheque_amount || 0) <= 0 && !(row.token_number || '').trim()) return;
+                    const rCo = normCo(row.company_name);
+                    const same = !targetCo || !rCo || rCo === targetCo || rCo.includes(targetCo) || targetCo.includes(rCo);
+                    if (same) list.push({ idx, row });
+                });
+                return list;
+            },
+
+            get combineExpectedAmount() {
+                return this.calcExpectedCheque(this.combineModal.totalBillAmount || 0, this.combineModal.taxMode || 'without_tax');
+            },
+
+            get combineDifferenceInfo() {
+                const billTot = this.erpRound(this.combineModal.totalBillAmount || 0);
+                const actual = this.erpRound(this.combineModal.actualAmount || 0);
+                const expected = this.erpRound(this.combineExpectedAmount || billTot);
+                const diffExp = this.erpRound(actual - expected);
+                const absExp = Math.abs(diffExp);
+                if (actual <= 0) {
+                    return { matched: false, label: 'Enter Actual Payment Amount to verify' };
+                }
+                if (absExp <= 2) {
+                    return {
+                        matched: true,
+                        label: `Difference: Rs. ${this.fmt(absExp)} (Amount Matched)`
+                    };
+                }
+                return {
+                    matched: absExp <= Math.max(25, Math.round(expected * 0.02)),
+                    label: `Difference: Rs. ${this.fmt(absExp)} (Est: Rs. ${this.fmt(expected)} vs Bill Rs. ${this.fmt(billTot)})`
+                };
+            },
+
+            async openCombineBillsModal() {
+                const bills = this.selectedCombineBills;
+                if (bills.length < 2) {
+                    await window.erpPopup.warning('Please select at least 2 pending bills to combine under one payment.');
+                    return;
+                }
+
+                const stopSet = new Set(['m', 's', 'ms', 'enterprises', 'enterprise', 'traders', 'trader', 'services', 'service', 'petroleum', 'petrolium', 'and', 'co', 'company', 'pvt', 'ltd', 'corporation', 'corp', 'inc']);
+                const normCo = (s) => {
+                    const t = String(s || '').toLowerCase().replace(/\bm\s*\/\s*s\b/gi, ' ').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+                    const f = t.filter(w => !stopSet.has(w));
+                    return (f.length > 0 ? f : t).join('');
+                };
+                const firstKey = normCo(bills[0].company_name);
+                const mixedCompany = bills.some(b => {
+                    const k = normCo(b.company_name);
+                    return firstKey && k && k !== firstKey && !k.includes(firstKey) && !firstKey.includes(k);
+                });
+                if (mixedCompany) {
+                    await window.erpPopup.warning('Please select bills belonging to the same Company / Vendor to combine into one AGPR payment.');
+                    return;
+                }
+
+                const totalBillAmt = this.erpRound(bills.reduce((acc, b) => acc + this.erpRound(b.bill_amount), 0));
+                const firstFam = this.taxFamilyForBill(bills[0]);
+                let initTaxMode = 'without_tax';
+                if (firstFam === 'gst') initTaxMode = 'gst_18_20';
+                else if (firstFam === 'sst') initTaxMode = 'sst_15_20';
+
+                this.combineModal = {
+                    open: true,
+                    bills: bills.map(b => ({ ...b })),
+                    companyName: bills[0].company_name || this.defaultCompany,
+                    departmentName: bills[0].department_name || this.departmentName || '-',
+                    totalBillAmount: totalBillAmt,
+                    tokenNumber: '',
+                    documentNumber: '',
+                    paymentDate: this.entryDate || new Date().toISOString().slice(0, 10),
+                    actualAmount: this.calcExpectedCheque(totalBillAmt, initTaxMode),
+                    taxMode: initTaxMode,
+                    matchedRowIndex: null,
+                    matchedAgprEntryId: null,
+                    searchingToken: false,
+                    lookupMessage: '',
+                };
+
+                const avail = this.combineAvailableAgprRows;
+                if (avail.length === 1) {
+                    this.fillCombineFromSheetRow(avail[0].idx);
+                }
+            },
+
+            closeCombineModal() {
+                this.combineModal.open = false;
+            },
+
+            fillCombineFromSheetRow(rowIdx) {
+                const r = this.sheet1[rowIdx];
+                if (!r) return;
+                this.combineModal.matchedRowIndex = rowIdx;
+                this.combineModal.matchedAgprEntryId = r.agpr_entry_id || null;
+                this.combineModal.tokenNumber = r.token_number || '';
+                this.combineModal.documentNumber = r.document_number || '';
+                if (r.cheque_date) this.combineModal.paymentDate = r.cheque_date;
+                if (Number(r.cheque_amount || 0) > 0) {
+                    this.combineModal.actualAmount = this.erpRound(r.cheque_amount);
+                }
+                const best = this.pickBestModeForBillAndChequeJs(
+                    Object.assign({}, this.combineModal.bills[0], { bill_amount: this.combineModal.totalBillAmount }),
+                    this.combineModal.actualAmount
+                );
+                if (best && best.mode) this.combineModal.taxMode = best.mode;
+                this.combineModal.lookupMessage = `Linked AGPR Cheque Row #${rowIdx + 1} (Token #${r.token_number || '-'}).`;
+            },
+
+            async lookupAgprTokenForCombine() {
+                const tok = String(this.combineModal.tokenNumber || '').trim();
+                if (!tok) {
+                    this.combineModal.lookupMessage = 'Enter a Token # first.';
+                    return;
+                }
+                const normTok = (t) => String(t || '').trim().toLowerCase().replace(/\s+/g, '').replace(/^0+/, '') || '';
+                const key = normTok(tok);
+
+                // First search loaded Sheet-1 rows
+                const localIdx = (this.sheet1 || []).findIndex(r => normTok(r.token_number) === key || normTok(r.document_number) === key);
+                if (localIdx >= 0) {
+                    this.fillCombineFromSheetRow(localIdx);
+                    return;
+                }
+
+                this.combineModal.searchingToken = true;
+                this.combineModal.lookupMessage = '';
+                try {
+                    const params = new URLSearchParams({ token_number: tok });
+                    if (this.departmentId) params.set('department_id', this.departmentId);
+                    if (this.costCenter) params.set('cost_center', this.costCenter);
+                    if (this.combineModal.companyName) params.set('company_name', this.combineModal.companyName);
+                    const res = await fetch(`{{ route('cheques.lookup-token') }}?${params.toString()}`, {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const data = await res.json();
+                    if (data.ok && data.entry) {
+                        this.combineModal.tokenNumber = data.entry.token_number || tok;
+                        this.combineModal.documentNumber = data.entry.document_number || '';
+                        if (data.entry.cheque_date) this.combineModal.paymentDate = data.entry.cheque_date;
+                        if (Number(data.entry.cheque_amount || 0) > 0) {
+                            this.combineModal.actualAmount = this.erpRound(data.entry.cheque_amount);
+                        }
+                        this.combineModal.matchedAgprEntryId = data.entry.agpr_entry_id || null;
+                        this.combineModal.matchedRowIndex = null;
+                        this.combineModal.lookupMessage = `Found AGPR Entry: Token #${data.entry.token_number}, Amt Rs. ${this.fmt(data.entry.cheque_amount)}.`;
+                    } else {
+                        this.combineModal.matchedAgprEntryId = null;
+                        this.combineModal.matchedRowIndex = null;
+                        this.combineModal.lookupMessage = data.message || 'Not found in AGPR pool — manual entry ready.';
+                    }
+                } catch (e) {
+                    this.combineModal.lookupMessage = 'Could not look up token — enter Payment Date & Amount manually.';
+                } finally {
+                    this.combineModal.searchingToken = false;
+                }
+            },
+
+            async confirmCombinedPayment() {
+                const bills = this.combineModal.bills || [];
+                const tok = String(this.combineModal.tokenNumber || '').trim();
+                const payDate = String(this.combineModal.paymentDate || '').trim();
+                const actualAmt = this.erpRound(this.combineModal.actualAmount || 0);
+
+                if (bills.length < 2) {
+                    await window.erpPopup.warning('Please select at least 2 bills to combine.');
+                    return;
+                }
+                if (!tok) {
+                    await window.erpPopup.warning('Payment / Token No. is required.');
+                    return;
+                }
+                if (!payDate) {
+                    await window.erpPopup.warning('Payment Date is required.');
+                    return;
+                }
+                if (actualAmt <= 0) {
+                    await window.erpPopup.warning('Please enter a valid Actual Payment Amount greater than 0.');
+                    return;
+                }
+
+                const combinedIds = bills.map(b => Number(b.id));
+                const combinedNums = bills.map(b => b.bill_number).join(', ');
+                const totalBillAmt = this.erpRound(bills.reduce((acc, b) => acc + this.erpRound(b.bill_amount), 0));
+                const docNo = String(this.combineModal.documentNumber || '').trim() || `DOC-${tok}`;
+                const mode = this.normalizeTaxMode(this.combineModal.taxMode);
+
+                // Pick target Sheet-1 row: explicit matchedRowIndex, or matching token row, or empty placeholder row, else new row
+                let targetIdx = this.combineModal.matchedRowIndex;
+                if (targetIdx === null || targetIdx === undefined || !this.sheet1[targetIdx]) {
+                    const normTok = (t) => String(t || '').trim().toLowerCase().replace(/\s+/g, '').replace(/^0+/, '') || '';
+                    targetIdx = (this.sheet1 || []).findIndex(r => !r.bill_id && normTok(r.token_number) === normTok(tok));
+                    if (targetIdx < 0) {
+                        targetIdx = (this.sheet1 || []).findIndex(r =>
+                            !r.bill_id
+                            && !(r.combined_bill_ids && r.combined_bill_ids.length)
+                            && !(r.token_number || '').trim()
+                            && !(r.document_number || '').trim()
+                            && Number(r.cheque_amount || 0) === 0
+                            && Number(r.bill_amount || 0) === 0
+                        );
+                    }
+                }
+
+                let targetRow;
+                if (targetIdx >= 0 && this.sheet1[targetIdx]) {
+                    targetRow = this.sheet1[targetIdx];
+                } else {
+                    this.addBothRows();
+                    targetIdx = this.sheet1.length - 1;
+                    targetRow = this.sheet1[targetIdx];
+                }
+
+                targetRow.bill_id = combinedIds[0];
+                targetRow.combined_bill_ids = combinedIds;
+                targetRow.is_combined_match = true;
+                targetRow.matched_bill_number = combinedNums;
+                targetRow.agpr_entry_id = this.combineModal.matchedAgprEntryId || targetRow.agpr_entry_id || null;
+                targetRow.cost_center = targetRow.cost_center || this.costCenter || (bills[0].cost_center || '');
+                targetRow.department_name = targetRow.department_name || this.departmentName || (bills[0].department_name || '');
+                targetRow.company_name = this.combineModal.companyName || targetRow.company_name;
+                targetRow.token_number = tok;
+                targetRow.document_number = docNo;
+                targetRow.cheque_date = payDate;
+                targetRow.tax_mode = mode;
+                targetRow.cheque_amount = actualAmt;
+                targetRow.bill_amount = totalBillAmt;
+                targetRow.match_status = 'matched';
+                targetRow.suggested_bill = null;
+
+                this.recalcFromFormula(targetRow, true, targetIdx);
+                this.updateBillStatusBadges();
+                this.recalculateLocalClosestSuggestions();
+                this.selectedCombineBillIds = [];
+                this.combineModal.open = false;
+                this.importNotice = `Combined ${bills.length} bills (#${combinedNums}) matched to AGPR Payment (Token #${tok}, Rs. ${this.fmt(actualAmt)}).`;
             },
 
             async findAndConfirmClosestMatch(opts = {}) {
@@ -452,7 +747,8 @@
                 const unmatchedIdxs = [];
                 (this.sheet1 || []).forEach((r, idx) => {
                     r.suggested_bill = null;
-                    if (!r.bill_id && Number(r.cheque_amount || 0) > 0) unmatchedIdxs.push(idx);
+                    const hasLinkedBill = Boolean(r.bill_id) || (Array.isArray(r.combined_bill_ids) && r.combined_bill_ids.length > 0);
+                    if (!hasLinkedBill && Number(r.cheque_amount || 0) > 0) unmatchedIdxs.push(idx);
                 });
                 (this.billsStatus || []).forEach(b => { b.suggested_cheque = null; });
 
@@ -500,18 +796,27 @@
             updateBillStatusBadges() {
                 const usedBillMap = {};
                 this.sheet1.forEach(r => {
-                    if (r.bill_id) usedBillMap[String(r.bill_id)] = r;
+                    const cIds = Array.isArray(r.combined_bill_ids) && r.combined_bill_ids.length > 0
+                        ? r.combined_bill_ids.map(x => String(x))
+                        : (r.bill_id ? [String(r.bill_id)] : []);
+                    const isCombined = cIds.length > 1;
+                    cIds.forEach(bid => {
+                        usedBillMap[bid] = { row: r, isCombined };
+                    });
                 });
                 this.billsStatus.forEach(b => {
-                    if (usedBillMap[String(b.id)]) {
+                    const hit = usedBillMap[String(b.id)];
+                    if (hit) {
                         b.reconcile_status = 'matched';
-                        b.matched_document_number = usedBillMap[String(b.id)].document_number;
-                        b.matched_token_number = usedBillMap[String(b.id)].token_number;
-                        b.matched_cheque_amount = this.erpRound(usedBillMap[String(b.id)].cheque_amount);
+                        b.is_combined_match = hit.isCombined;
+                        b.matched_document_number = hit.row.document_number;
+                        b.matched_token_number = hit.row.token_number;
+                        b.matched_cheque_amount = this.erpRound(hit.row.cheque_amount);
                     } else if (b.bill_status === 'paid') {
                         b.reconcile_status = 'cleared';
                     } else {
                         b.reconcile_status = 'pending';
+                        b.is_combined_match = false;
                         b.matched_document_number = null;
                         b.matched_token_number = null;
                         b.matched_cheque_amount = null;
@@ -876,7 +1181,35 @@
                 setTimeout(() => form.remove(), 1000);
             },
 
-            submitForm(mode) {
+            async submitForm(mode) {
+                const seenTok = {};
+                const dupMsgs = [];
+                const stopSet = new Set(['m', 's', 'ms', 'enterprises', 'enterprise', 'traders', 'trader', 'services', 'service', 'petroleum', 'petrolium', 'and', 'co', 'company', 'pvt', 'ltd', 'corporation', 'corp', 'inc']);
+                const normCo = (name) => {
+                    const tokens = String(name || '').toLowerCase().trim().replace(/\bm\s*\/\s*s\b/gi, ' ').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+                    const filt = tokens.filter(t => !stopSet.has(t));
+                    return (filt.length > 0 ? filt : tokens).join('');
+                };
+                (this.sheet1 || []).forEach((r, idx) => {
+                    const rawTok = String(r.token_number || '').trim();
+                    const tokKey = rawTok && rawTok !== '-' ? (/^\d+$/.test(rawTok.replace(/\s+/g, '')) ? (rawTok.replace(/\s+/g, '').replace(/^0+/, '') || '0') : rawTok.toLowerCase().replace(/\s+/g, '')) : '';
+                    const compKey = normCo(r.company_name || '');
+                    if (!tokKey || !compKey) return;
+                    if (!seenTok[tokKey]) seenTok[tokKey] = [];
+                    const dupPrev = seenTok[tokKey].find(p => p.compKey === compKey || (p.compKey.length >= 4 && compKey.includes(p.compKey)) || (compKey.length >= 4 && p.compKey.includes(compKey)));
+                    if (dupPrev) {
+                        dupMsgs.push(`Duplicate Token #${rawTok} for vendor "${r.company_name}" (Row #${idx + 1} matches Row #${dupPrev.idx + 1}).`);
+                    }
+                    seenTok[tokKey].push({ idx, compKey });
+                });
+                if (dupMsgs.length > 0) {
+                    await window.erpPopup.error(dupMsgs.length === 1 ? dupMsgs[0] : 'Duplicate token found on Sheet-1 rows:', {
+                        title: 'Duplicate Token Error',
+                        details: dupMsgs.length > 1 ? dupMsgs : [],
+                        confirmText: 'OK',
+                    });
+                    return;
+                }
                 this.$refs.actionModeInput.value = mode;
                 this.$refs.sheet1Input.value = JSON.stringify(this.sheet1);
                 this.$refs.sheet2Input.value = JSON.stringify(this.sheet2);

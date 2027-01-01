@@ -641,7 +641,7 @@ class CompanyController extends Controller
      */
     public function allLetterheads(Request $request)
     {
-        $companies = Company::orderByDesc('is_default')->orderBy('id', 'asc')->get();
+        $companies = Company::withTrashed()->orderByDesc('is_default')->orderBy('id', 'asc')->get();
         $totalCount = $companies->count();
         $customCount = $companies->filter(fn($c) => $c->hasCustomLetterhead())->count();
 
@@ -734,7 +734,7 @@ class CompanyController extends Controller
      */
     public function letterhead(Request $request, Company $company)
     {
-        $allCompanies = Company::orderBy('company_name')->get();
+        $allCompanies = Company::withTrashed()->orderBy('company_name')->get();
         $bill = \App\Models\Bill::with(['items', 'department'])->latest()->first();
         $bodyStyleOptions = Company::bodyStyleOptions();
         $totalLayoutOptions = Company::totalLayoutOptions();
@@ -881,7 +881,13 @@ class CompanyController extends Controller
      */
     public function letterheadDesigner(Request $request, Company $company)
     {
-        $allCompanies = Company::selectable()
+        $allCompanies = Company::withTrashed()
+            ->where(function ($q) use ($company) {
+                $q->where(function ($activeQ) {
+                    $activeQ->whereRaw("LOWER(COALESCE(status, 'active')) != 'inactive'")->orWhereNull('status');
+                })->whereNull('deleted_at')
+                  ->orWhere('id', $company->id);
+            })
             ->orderByDesc('is_default')
             ->orderBy('company_name')
             ->get();
@@ -968,7 +974,7 @@ class CompanyController extends Controller
         $billId = (int) $request->query('bill_id', 0);
         $sampleBill = $this->resolveDesignerSampleBill($company, $companyBills, $billId, $resolver);
         $billCtrl = app(BillController::class);
-        $allCompanies = Company::selectable()->orderByDesc('is_default')->orderBy('company_name')->get();
+        $allCompanies = Company::withTrashed()->orderByDesc('is_default')->orderBy('company_name')->get();
 
         $documentsHtml = [];
         foreach ($availableDocs as $docKey => $docMeta) {

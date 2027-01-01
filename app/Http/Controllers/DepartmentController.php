@@ -224,43 +224,81 @@ class DepartmentController extends Controller
             }
         }
 
-        // Attribute per-quarter allocations & baseline non-bill expenditure strictly per head cleanly
+        // Attribute per-quarter allocations & baseline non-bill expenditure cleanly without zeroing prior quarters
         $qOrigByQtr = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
         $qRelByQtr = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
         $qExpByQtr = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
         foreach ($yearBudgetHeads as $h) {
-            $primaryQ = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
-                ?? ((int) ($h->quarters->min('quarter_number') ?? 1)) ?: 1;
-            $qOrigByQtr[$primaryQ] += (float) $h->original_budget;
-
-            $qRows = ($selectedYear === 'all')
+            $qRows = (($selectedYear === 'all')
                 ? $h->quarters
-                : $h->quarters->filter(fn ($qr) => DepartmentBudgetHeadQuarter::normalizeYearKey($qr->financial_year) === $selectedYearNorm);
+                : $h->quarters->filter(fn ($qr) => DepartmentBudgetHeadQuarter::normalizeYearKey($qr->financial_year) === $selectedYearNorm))
+                ->filter(fn ($qr) => (int) $qr->quarter_number >= 1 && (int) $qr->quarter_number <= 4)
+                ->sortBy('quarter_number')
+                ->values();
+
+            $headPrimaryQ = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter);
+            $firstQ = $qRows->isNotEmpty()
+                ? (int) $qRows->first()->quarter_number
+                : ($headPrimaryQ ?: 1);
+            $latestQ = $qRows->isNotEmpty()
+                ? (int) $qRows->last()->quarter_number
+                : ($headPrimaryQ ?: 1);
+
+            // Original Budget stays anchored to the earliest quarter the head entered (updating Q2 never zeroes Q1 Orig)
+            $qOrigByQtr[$firstQ] += (float) $h->original_budget;
+
+            // Released Budget: preserve earlier quarters' releases and reconcile any delta on latest quarter
+            $headRelTarget = (float) $h->released_budget;
             if ($qRows->isNotEmpty()) {
                 $qRelSum = (float) $qRows->sum('released_budget');
-                // If stored quarter releases match head release (or multiple releases sum up), use each quarter's share; otherwise use consolidated head release on its active quarter so totals reconcile
-                if (abs($qRelSum - (float) $h->released_budget) < 0.05) {
+                if (abs($qRelSum - $headRelTarget) < 0.05) {
                     foreach ($qRows as $qr) {
                         $qn = (int) $qr->quarter_number;
-                        if ($qn >= 1 && $qn <= 4) {
-                            $qRelByQtr[$qn] += (float) $qr->released_budget;
-                        }
+                        $qRelByQtr[$qn] += (float) $qr->released_budget;
                     }
                 } else {
-                    $qRelByQtr[$primaryQ] += (float) $h->released_budget;
+                    $remainingRel = $headRelTarget;
+                    foreach ($qRows as $qr) {
+                        $qn = (int) $qr->quarter_number;
+                        $take = min($remainingRel, max(0.0, (float) $qr->released_budget));
+                        $qRelByQtr[$qn] += $take;
+                        $remainingRel = max(0.0, $remainingRel - $take);
+                    }
+                    if ($remainingRel > 0.001) {
+                        $qRelByQtr[$latestQ] += $remainingRel;
+                    }
                 }
             } else {
-                $qRelByQtr[$primaryQ] += (float) $h->released_budget;
+                $qRelByQtr[$latestQ] += $headRelTarget;
             }
 
-            // Attribute exact bill expenditure to each bill's actual quarter (Q2 bill -> Q2 expenditure), keeping any non-bill Excel opening expenditure on the head's own quarter
+            // Expenditure: credit bills to their exact bill quarter, and preserve stored quarter non-bill expenditure chronologically
             $headBills = $billsByHeadQuarter[$h->id] ?? [];
             $headBillsTotal = array_sum($headBills);
             foreach ($headBills as $qn => $qAmt) {
-                $qExpByQtr[$qn] += $qAmt;
+                $qnInt = (int) $qn;
+                if ($qnInt >= 1 && $qnInt <= 4) {
+                    $qExpByQtr[$qnInt] += $qAmt;
+                }
             }
             $nonBillExp = max(0.0, (float) $h->expenditure - $headBillsTotal);
-            $qExpByQtr[$primaryQ] += $nonBillExp;
+            if ($nonBillExp > 0.001) {
+                if ($qRows->isNotEmpty()) {
+                    $remainingNonBill = $nonBillExp;
+                    foreach ($qRows as $qr) {
+                        $qn = (int) $qr->quarter_number;
+                        $qStoredNonBill = max(0.0, (float) $qr->expenditure - (float) ($headBills[$qn] ?? 0.0));
+                        $takeExp = min($remainingNonBill, $qStoredNonBill);
+                        $qExpByQtr[$qn] += $takeExp;
+                        $remainingNonBill = max(0.0, $remainingNonBill - $takeExp);
+                    }
+                    if ($remainingNonBill > 0.001) {
+                        $qExpByQtr[$latestQ] += $remainingNonBill;
+                    }
+                } else {
+                    $qExpByQtr[$latestQ] += $nonBillExp;
+                }
+            }
         }
         // Include unheaded bills under their recorded quarter cleanly
         foreach ($yearFilteredBills->whereNull('budget_head_id') as $ub) {

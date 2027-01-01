@@ -112,6 +112,145 @@ class ChequeReconciliationService
     }
 
     /**
+     * Normalize cheque token numbers so leading-zero or whitespace variants match cleanly.
+     */
+    public static function normalizeTokenKey(?string $token): string
+    {
+        $t = trim((string) $token);
+        if ($t === '' || $t === '-') {
+            return '';
+        }
+        $compact = preg_replace('/\s+/', '', mb_strtolower($t)) ?? '';
+        if ($compact !== '' && ctype_digit($compact)) {
+            return ltrim($compact, '0') ?: '0';
+        }
+        return $compact;
+    }
+
+    /**
+     * Detect duplicate (Vendor + Token #) across database records and within the submitted batch.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array<string, mixed>>
+     */
+    public static function findDuplicateVendorTokens(array $rows, array $options = []): array
+    {
+        $checkDb = $options['check_db'] ?? true;
+        $excludeBatchId = isset($options['exclude_batch_id']) ? (int) $options['exclude_batch_id'] : null;
+        $allowOwnAgprIds = (bool) ($options['allow_own_agpr_entry_ids'] ?? false);
+
+        $agprByToken = [];
+        $chequesByToken = [];
+
+        if ($checkDb) {
+            $agprQuery = ChequeAgprEntry::query()
+                ->select(['id', 'company_name', 'token_number', 'document_number', 'cheque_batch_id'])
+                ->whereNotNull('token_number')
+                ->where('token_number', '!=', '')
+                ->where('token_number', '!=', '-');
+            if ($excludeBatchId) {
+                $agprQuery->where(function ($q) use ($excludeBatchId) {
+                    $q->whereNull('cheque_batch_id')->orWhere('cheque_batch_id', '!=', $excludeBatchId);
+                });
+            }
+            foreach ($agprQuery->get() as $entry) {
+                $tk = self::normalizeTokenKey($entry->token_number);
+                if ($tk !== '') {
+                    $agprByToken[$tk][] = $entry;
+                }
+            }
+
+            $chequeQuery = Cheque::query()
+                ->select(['id', 'batch_id', 'company_name', 'token_number', 'document_number'])
+                ->whereNotNull('token_number')
+                ->where('token_number', '!=', '')
+                ->where('token_number', '!=', '-');
+            if ($excludeBatchId) {
+                $chequeQuery->where('batch_id', '!=', $excludeBatchId);
+            }
+            foreach ($chequeQuery->get() as $chq) {
+                $tk = self::normalizeTokenKey($chq->token_number);
+                if ($tk !== '') {
+                    $chequesByToken[$tk][] = $chq;
+                }
+            }
+        }
+
+        $conflicts = [];
+        $seenInInput = [];
+
+        foreach ($rows as $idx => $r) {
+            $company = trim((string) ($r['company_name'] ?? ''));
+            $rawToken = trim((string) ($r['token_number'] ?? ''));
+            $tokKey = self::normalizeTokenKey($rawToken);
+            $compKey = self::normalizeCompanyKey($company);
+
+            if ($tokKey === '' || $compKey === '') {
+                continue;
+            }
+
+            $ownAgprId = $allowOwnAgprIds && !empty($r['agpr_entry_id']) ? (int) $r['agpr_entry_id'] : null;
+
+            foreach ($agprByToken[$tokKey] ?? [] as $existing) {
+                if ($ownAgprId && (int) $existing->id === $ownAgprId) {
+                    continue;
+                }
+                if (self::normalizeCompanyKey($existing->company_name) !== '' && self::companiesLikelyMatch($company, $existing->company_name)) {
+                    $conflicts[$idx] = [
+                        'index' => $idx,
+                        'company_name' => $company,
+                        'token_number' => $rawToken,
+                        'token_key' => $tokKey,
+                        'source' => 'agpr_entries',
+                        'message' => "Duplicate Token #{$rawToken} for vendor \"{$company}\" — this token already exists in AGPR cheque entries.",
+                    ];
+                    break;
+                }
+            }
+
+            if (!isset($conflicts[$idx])) {
+                foreach ($chequesByToken[$tokKey] ?? [] as $existingChq) {
+                    if (self::normalizeCompanyKey($existingChq->company_name) !== '' && self::companiesLikelyMatch($company, $existingChq->company_name)) {
+                        $conflicts[$idx] = [
+                            'index' => $idx,
+                            'company_name' => $company,
+                            'token_number' => $rawToken,
+                            'token_key' => $tokKey,
+                            'source' => 'cheques',
+                            'message' => "Duplicate Token #{$rawToken} for vendor \"{$company}\" — this token is already recorded in Cheque Registry.",
+                        ];
+                        break;
+                    }
+                }
+            }
+
+            if (!isset($conflicts[$idx])) {
+                foreach ($seenInInput[$tokKey] ?? [] as $prev) {
+                    if (self::companiesLikelyMatch($company, $prev['company_name'])) {
+                        $rowHuman = is_int($prev['index']) ? ($prev['index'] + 1) : $prev['index'];
+                        $conflicts[$idx] = [
+                            'index' => $idx,
+                            'company_name' => $company,
+                            'token_number' => $rawToken,
+                            'token_key' => $tokKey,
+                            'source' => 'batch',
+                            'message' => "Duplicate Token #{$rawToken} for vendor \"{$company}\" (repeated in same sheet as Row #{$rowHuman}).",
+                        ];
+                        break;
+                    }
+                }
+            }
+
+            $seenInInput[$tokKey][] = [
+                'index' => $idx,
+                'company_name' => $company,
+            ];
+        }
+
+        return $conflicts;
+    }
+
+    /**
      * Normalize department names for punctuation-free matching (e.g. commas, hyphens, PMG).
      */
     public static function normalizeDepartmentKey(?string $name): string
@@ -577,13 +716,9 @@ class ChequeReconciliationService
         // 2. Fetch Department Bills
         $allDeptBills = self::fetchDepartmentBills($departmentId, $costCenter, $effectiveDeptName);
 
-        // Check bills already cleared in existing Cheque records
-        $alreadySettledBillIds = Cheque::whereNotNull('bill_id')
-            ->whereIn('bill_id', $allDeptBills->pluck('id'))
-            ->pluck('bill_id')
-            ->unique()
-            ->flip()
-            ->all();
+        // Check bills already cleared in existing Cheque records (including combined multi-bill links)
+        $settledChequeMap = self::buildSettledBillChequeMap($allDeptBills->pluck('id')->all());
+        $alreadySettledBillIds = array_fill_keys(array_keys($settledChequeMap), true);
 
         $openBills = $allDeptBills->filter(function ($b) use ($alreadySettledBillIds) {
             return !isset($alreadySettledBillIds[$b->id]) && $b->status !== 'paid';
@@ -742,7 +877,8 @@ class ChequeReconciliationService
 
         foreach ($allDeptBills as $bill) {
             $billAmt = self::effectiveBillAmount($bill);
-            $isSettledInBatch = isset($alreadySettledBillIds[$bill->id]) || $bill->status === 'paid';
+            $settledInfo = $settledChequeMap[$bill->id] ?? null;
+            $isSettledInBatch = $settledInfo !== null || $bill->status === 'paid';
             $isMatchedNow = isset($usedBillIds[$bill->id]);
 
             $matchedEntry = null;
@@ -777,9 +913,12 @@ class ChequeReconciliationService
                 'invoice_date' => $bill->invoice_date?->format('d-m-Y') ?? ($bill->created_at?->format('d-m-Y') ?? '-'),
                 'bill_status' => $bill->status,
                 'reconcile_status' => $isSettledInBatch ? 'cleared' : ($isMatchedNow ? 'matched' : 'pending'),
-                'matched_document_number' => $matchedEntry?->document_number,
-                'matched_token_number' => $matchedEntry?->token_number,
-                'matched_cheque_amount' => $matchedEntry ? self::roundRupee((float) $matchedEntry->cheque_amount) : null,
+                'is_combined_match' => (bool) ($settledInfo['is_combined'] ?? false),
+                'matched_document_number' => $matchedEntry?->document_number ?? ($settledInfo['document_number'] ?? null),
+                'matched_token_number' => $matchedEntry?->token_number ?? ($settledInfo['token_number'] ?? null),
+                'matched_cheque_amount' => $matchedEntry
+                    ? self::roundRupee((float) $matchedEntry->cheque_amount)
+                    : ($settledInfo['cheque_amount'] ?? null),
                 'suggested_cheque' => null,
             ];
 
@@ -963,18 +1102,25 @@ class ChequeReconciliationService
         $effectiveDeptName = $departmentName ?: $deptObj?->name;
 
         $allDeptBills = self::fetchDepartmentBills($departmentId, $costCenter, $effectiveDeptName);
-        $alreadySettled = Cheque::whereNotNull('bill_id')
-            ->whereIn('bill_id', $allDeptBills->pluck('id'))
-            ->pluck('bill_id')
-            ->flip()
-            ->all();
+        $alreadySettled = array_fill_keys(array_keys(self::buildSettledBillChequeMap($allDeptBills->pluck('id')->all())), true);
 
         $linkedInUi = [];
         $unmatchedRows = [];
         foreach ($sheet1Rows as $idx => $r) {
+            $hasAnyBill = false;
             if (!empty($r['bill_id'])) {
                 $linkedInUi[(int) $r['bill_id']] = true;
-            } else {
+                $hasAnyBill = true;
+            }
+            if (is_array($r['combined_bill_ids'] ?? null)) {
+                foreach ($r['combined_bill_ids'] as $cbId) {
+                    if ((int) $cbId > 0) {
+                        $linkedInUi[(int) $cbId] = true;
+                        $hasAnyBill = true;
+                    }
+                }
+            }
+            if (!$hasAnyBill) {
                 $unmatchedRows[(int) $idx] = $r;
             }
         }
@@ -1083,11 +1229,47 @@ class ChequeReconciliationService
     }
 
     /**
+     * Build lookup map [bill_id => cheque settlement metadata] supporting single & combined multi-bill cheques.
+     *
+     * @param  array<int, int>|null  $filterBillIds
+     * @return array<int, array<string, mixed>>
+     */
+    public static function buildSettledBillChequeMap(?array $filterBillIds = null): array
+    {
+        $filterLookup = $filterBillIds !== null ? array_flip(array_map('intval', $filterBillIds)) : null;
+        $cheques = Cheque::query()
+            ->where(function ($q) {
+                $q->whereNotNull('bill_id')->orWhereNotNull('combined_bill_ids');
+            })
+            ->get(['id', 'bill_id', 'combined_bill_ids', 'token_number', 'document_number', 'cheque_amount']);
+
+        $map = [];
+        foreach ($cheques as $chq) {
+            $ids = $chq->linkedBillIds();
+            $isCombined = count($ids) > 1;
+            foreach ($ids as $bid) {
+                if ($filterLookup !== null && !isset($filterLookup[$bid])) {
+                    continue;
+                }
+                $map[$bid] = [
+                    'cheque_id' => $chq->id,
+                    'token_number' => $chq->token_number,
+                    'document_number' => $chq->document_number,
+                    'cheque_amount' => self::roundRupee((float) $chq->cheque_amount),
+                    'is_combined' => $isCombined,
+                ];
+            }
+        }
+
+        return $map;
+    }
+
+    /**
      * Collect all Pending Bills (Bills not cleared by any saved ChequeBatch/Cheque and not marked paid).
      */
     public static function getPendingBills(?int $departmentId = null, ?string $costCenter = null, ?string $companyName = null): Collection
     {
-        $settledBillIds = Cheque::whereNotNull('bill_id')->pluck('bill_id')->unique()->all();
+        $settledBillIds = array_keys(self::buildSettledBillChequeMap());
 
         $query = Bill::with(['department', 'company'])
             ->whereNotIn('status', ['paid', 'cancelled', 'rejected'])

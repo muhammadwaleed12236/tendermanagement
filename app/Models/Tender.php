@@ -159,12 +159,12 @@ class Tender extends Model
 
     public function loiCompany(): BelongsTo
     {
-        return $this->belongsTo(Company::class, 'loi_company_id');
+        return $this->belongsTo(Company::class, 'loi_company_id')->withTrashed();
     }
 
     public function awardCompany(): BelongsTo
     {
-        return $this->belongsTo(Company::class, 'award_company_id');
+        return $this->belongsTo(Company::class, 'award_company_id')->withTrashed();
     }
 
     public function department(): BelongsTo
@@ -174,7 +174,7 @@ class Tender extends Model
 
     public function company(): BelongsTo
     {
-        return $this->belongsTo(Company::class);
+        return $this->belongsTo(Company::class)->withTrashed();
     }
 
     public function tenderFeeBankAccount(): BelongsTo

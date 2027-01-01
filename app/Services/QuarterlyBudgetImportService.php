@@ -500,10 +500,10 @@ class QuarterlyBudgetImportService
         $colMap = $hasHeader ? $this->mapHeaderColumns($firstRow) : [];
         $startIdx = $hasHeader ? 1 : 0;
 
-        if ($schemaContext === 'bulk_locked_dept') {
+        if (in_array($schemaContext, ['bulk_locked_dept', 'dept_quarterly'], true)) {
             if ($hasHeader && (isset($colMap['cost_center']) || isset($colMap['department_name']) || count($firstTrimmed) !== 8)) {
                 throw ValidationException::withMessages([
-                    'excel_file' => 'Column mismatch: Selected department is locked above, so uploaded Excel must NOT include Cost Center or Department Name. Expected strictly 8 columns: Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance.',
+                    'excel_file' => 'Column mismatch: Target department is locked, so uploaded Excel must NOT include Cost Center or Department Name. Expected strictly 8 columns: Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance.',
                 ]);
             }
         } elseif ($schemaContext === 'bulk_all_depts') {
@@ -526,14 +526,15 @@ class QuarterlyBudgetImportService
             $trimmedCols = $trimRowRight($cols);
             $colWidth = count($trimmedCols);
             $joined = strtolower(implode(' ', array_slice($cols, 0, 6)));
+            $isEightColLocked = in_array($schemaContext, ['bulk_locked_dept', 'dept_quarterly'], true);
             $ccVal = trim((string) ($cols[$colMap['cost_center'] ?? 2] ?? ''));
-            $headVal = trim((string) ($cols[$colMap['account_head'] ?? ($schemaContext === 'bulk_locked_dept' ? 2 : 4)] ?? ''));
+            $headVal = trim((string) ($cols[$colMap['account_head'] ?? ($isEightColLocked ? 2 : 4)] ?? ''));
             if (preg_match('/\b(total|grand total|sub total)\b/', $joined) && ($ccVal === '' || $headVal === '')) {
                 $ignoredTotals++;
                 continue;
             }
 
-            if ($schemaContext === 'bulk_locked_dept') {
+            if ($isEightColLocked) {
                 if (!$lockedDepartment) {
                     throw ValidationException::withMessages([
                         'excel_file' => 'Locked department context missing for 8-column import.',

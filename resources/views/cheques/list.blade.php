@@ -4,11 +4,6 @@
     'backUrl' => route('cheques.index'),
     'backLabel' => 'Back to Dashboard',
 ])
-    @slot('headerRight')
-        <a href="{{ route('cheques.create') }}" class="chq-btn chq-btn-green" style="padding:7px 14px;font-size:12px;">
-            <i class="fa-solid fa-plus"></i> New Cheque Entry
-        </a>
-    @endslot
 
     <!-- 5 Lock PDF Gradient-Wave KPI Cards (Explicit Icon-Left + Centered Body) -->
     <div class="chq-kpi-grid-5">
@@ -175,8 +170,8 @@
                                                     <tr>
                                                         <td>{{ str_pad((string) ($eIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                                         <td style="font-weight:700;">{{ $ent['company_name'] }}</td>
-                                                        <td style="font-family:monospace;">{{ $ent['token_number'] }}</td>
-                                                        <td style="font-family:monospace;font-weight:800;">{{ $ent['document_number'] }}</td>
+                                                        <td style="font-weight:700;">{{ $ent['token_number'] }}</td>
+                                                        <td style="font-weight:800;">{{ $ent['document_number'] }}</td>
                                                         <td>{{ $ent['cheque_date'] }}</td>
                                                         <td style="font-weight:800;">Rs. {{ number_format($ent['cheque_amount'], 0) }}</td>
                                                         <td>{{ $ent['bill_amount'] !== null ? 'Rs. ' . number_format($ent['bill_amount'], 0) : '-' }}</td>
@@ -217,11 +212,7 @@
                     <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                 </svg>
             </div>
-            <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-agpr-import-modal'))" class="chq-btn chq-btn-purple" style="padding:5px 12px;font-size:11.5px;">
-                    <i class="fa-solid fa-file-excel"></i> Import AGPR Excel
-                </button>
-            </div>
+            <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
         </div>
         <div class="chq-card-body">
             <form method="GET" action="{{ route('cheques.list') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
@@ -371,14 +362,6 @@
                 <x-erp-pagination :paginator="$batches" label="entries" />
             </div>
         </div>
-    </div>
-
-    <!-- Bottom Action Buttons -->
-    <div class="no-print chq-bottom-5" style="grid-template-columns:repeat(4,minmax(0,1fr));">
-        <a href="{{ route('cheques.list.export', request()->query()) }}" class="chq-btn chq-btn-green"><i class="fa-solid fa-file-excel"></i> Export to Excel</a>
-        <button type="button" onclick="window.print()" class="chq-btn chq-btn-navy"><i class="fa-solid fa-print"></i> Print Report</button>
-        <a href="{{ route('cheques.reports.summary') }}" class="chq-btn chq-btn-purple"><i class="fa-solid fa-chart-pie"></i> Department Summary</a>
-        <a href="{{ route('cheques.backup') }}" class="chq-btn chq-btn-blue"><i class="fa-solid fa-database"></i> Data Backup</a>
     </div>
 
     @include('cheques._agpr_import_modal')

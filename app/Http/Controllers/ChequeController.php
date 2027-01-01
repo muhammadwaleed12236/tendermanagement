@@ -427,6 +427,18 @@ class ChequeController extends Controller
             return back()->withInput()->withErrors(['sheet1_items_json' => 'Please add or import at least one row in Department Copy (Sheet-1) or Office Record (Sheet-2).']);
         }
 
+        $dupSheetTokens = ChequeReconciliationService::findDuplicateVendorTokens($sheet1Items, ['allow_own_agpr_entry_ids' => true]);
+        if (!empty($dupSheetTokens)) {
+            $firstDup = reset($dupSheetTokens);
+            return back()->withInput()->withErrors(['duplicate_token' => $firstDup['message']]);
+        }
+
+        $dupLegacyTokens = ChequeReconciliationService::findDuplicateVendorTokens([$validated]);
+        if (!empty($dupLegacyTokens)) {
+            $firstDup = reset($dupLegacyTokens);
+            return back()->withInput()->withErrors(['duplicate_token' => $firstDup['message']]);
+        }
+
         $dept = !empty($validated['department_id']) ? Department::find($validated['department_id']) : null;
         $costCenter = trim((string) ($validated['cost_center'] ?? ($dept?->cost_center_description ?: $dept?->code ?: '')));
         $deptName = trim((string) ($validated['department_name'] ?? ($dept?->name ?: '')));
@@ -559,6 +571,21 @@ class ChequeController extends Controller
             return back()->withInput()->withErrors(['sheet1_items_json' => 'At least one row must exist in Sheet-1 or Sheet-2.']);
         }
 
+        $dupSheetTokens = ChequeReconciliationService::findDuplicateVendorTokens($sheet1Items, [
+            'exclude_batch_id' => $batch->id,
+            'allow_own_agpr_entry_ids' => true,
+        ]);
+        if (!empty($dupSheetTokens)) {
+            $firstDup = reset($dupSheetTokens);
+            return back()->withInput()->withErrors(['duplicate_token' => $firstDup['message']]);
+        }
+
+        $dupLegacyTokens = ChequeReconciliationService::findDuplicateVendorTokens([$validated]);
+        if (!empty($dupLegacyTokens)) {
+            $firstDup = reset($dupLegacyTokens);
+            return back()->withInput()->withErrors(['duplicate_token' => $firstDup['message']]);
+        }
+
         $dept = !empty($validated['department_id']) ? Department::find($validated['department_id']) : null;
         $costCenter = trim((string) ($validated['cost_center'] ?? ($dept?->cost_center_description ?: $dept?->code ?: '')));
         $deptName = trim((string) ($validated['department_name'] ?? ($dept?->name ?: '')));
@@ -687,10 +714,11 @@ class ChequeController extends Controller
         }
 
         $departments = Department::all();
+        $dupTokenMap = ChequeReconciliationService::findDuplicateVendorTokens($parsed['rows']);
         $rows = [];
         $deptGroups = [];
 
-        foreach ($parsed['rows'] as $row) {
+        foreach ($parsed['rows'] as $idx => $row) {
             $dept = ChequeReconciliationService::resolveDepartment($row['cost_center'], $row['department_name'], $departments);
             $ccKey = ChequeReconciliationService::normalizeCostCenter($row['cost_center']) ?: mb_strtolower($row['department_name']);
             $resolvedName = $dept?->name ?: ($row['department_name'] ?: 'Unassigned Department');
@@ -698,13 +726,24 @@ class ChequeController extends Controller
             $row['resolved_department_name'] = $resolvedName;
             $row['department_matched'] = $dept !== null;
 
-            $dupExists = ChequeAgprEntry::where('document_number', $row['document_number'])
+            $dupTokenConflict = $dupTokenMap[$idx] ?? null;
+            $dupExists = $dupTokenConflict !== null || ChequeAgprEntry::where('document_number', $row['document_number'])
                 ->where('token_number', $row['token_number'])
                 ->whereDate('cheque_date', $row['cheque_date'])
                 ->exists();
             $row['is_duplicate'] = $dupExists;
+            $row['is_duplicate_token'] = $dupTokenConflict !== null;
+            $row['duplicate_source'] = $dupTokenConflict['source'] ?? null;
+            $row['duplicate_reason'] = $dupTokenConflict['message'] ?? null;
+            if ($dupTokenConflict && empty($row['error'])) {
+                $row['error'] = 'Duplicate Token #' . $row['token_number'];
+            }
 
             $rows[] = $row;
+
+            if ($dupTokenConflict) {
+                continue;
+            }
 
             if (!isset($deptGroups[$ccKey])) {
                 $deptGroups[$ccKey] = [
@@ -724,6 +763,7 @@ class ChequeController extends Controller
             'rows' => $rows,
             'ignored_totals' => $parsed['ignored_totals'] ?? 0,
             'department_groups' => array_values($deptGroups),
+            'duplicate_tokens' => array_values($dupTokenMap),
         ]);
     }
 
@@ -741,6 +781,21 @@ class ChequeController extends Controller
         $rawRows = json_decode((string) $request->input('rows_json'), true);
         if (!is_array($rawRows) || empty($rawRows)) {
             return response()->json(['ok' => false, 'message' => 'No valid AGPR cheque rows supplied.'], 422);
+        }
+
+        $dupTokenMap = ChequeReconciliationService::findDuplicateVendorTokens($rawRows);
+        if (!empty($dupTokenMap)) {
+            $firstDup = reset($dupTokenMap);
+            $dupList = array_values(array_map(fn ($d) => $d['message'], $dupTokenMap));
+            return response()->json([
+                'ok' => false,
+                'duplicate_token' => true,
+                'duplicates' => array_values($dupTokenMap),
+                'details' => $dupList,
+                'message' => count($dupList) === 1
+                    ? $firstDup['message']
+                    : ('Duplicate token found on ' . count($dupList) . ' row(s). Duplicate vendor tokens cannot be entered.'),
+            ], 422);
         }
 
         $autoCreate = $request->boolean('auto_create_departments', false);
@@ -863,6 +918,73 @@ class ChequeController extends Controller
             'pending_bills' => $recon['pending_bills'],
             'cleared_bills' => $recon['cleared_bills'],
             'advance_data' => $advance,
+        ]);
+    }
+
+    /**
+     * AJAX JSON: Search AGPR intake records by Payment / Token # for Combined Payment Matching.
+     */
+    public function lookupTokenJson(Request $request)
+    {
+        $rawToken = trim((string) $request->query('token_number', ''));
+        $deptId = $request->filled('department_id') ? (int) $request->query('department_id') : null;
+        $costCenter = $request->query('cost_center');
+        $companyName = $request->query('company_name');
+
+        $tokKey = ChequeReconciliationService::normalizeTokenKey($rawToken);
+        if ($tokKey === '') {
+            return response()->json(['ok' => false, 'message' => 'Please enter a Token / Payment Number to search.']);
+        }
+
+        $entries = ChequeAgprEntry::query()
+            ->orderByRaw("CASE WHEN reconciliation_status = 'pending' THEN 0 ELSE 1 END")
+            ->orderByDesc('id')
+            ->get()
+            ->filter(function (ChequeAgprEntry $e) use ($tokKey) {
+                $eTok = ChequeReconciliationService::normalizeTokenKey($e->token_number);
+                $eDoc = ChequeReconciliationService::normalizeTokenKey($e->document_number);
+                return $eTok === $tokKey || $eDoc === $tokKey;
+            })
+            ->values();
+
+        if ($deptId || $costCenter) {
+            $normCc = ChequeReconciliationService::normalizeCostCenter($costCenter);
+            $deptMatches = $entries->filter(function (ChequeAgprEntry $e) use ($deptId, $normCc) {
+                if ($deptId && (int) $e->department_id === $deptId) {
+                    return true;
+                }
+                return $normCc !== '' && ChequeReconciliationService::normalizeCostCenter($e->cost_center) === $normCc;
+            })->values();
+            if ($deptMatches->isNotEmpty()) {
+                $entries = $deptMatches;
+            }
+        }
+
+        if ($companyName) {
+            $coMatches = $entries->filter(fn (ChequeAgprEntry $e) => ChequeReconciliationService::companiesLikelyMatch($e->company_name, $companyName))->values();
+            if ($coMatches->isNotEmpty()) {
+                $entries = $coMatches;
+            }
+        }
+
+        $hit = $entries->first();
+        if (!$hit) {
+            return response()->json([
+                'ok' => false,
+                'message' => "No pre-imported AGPR cheque found for Token #{$rawToken}. You can still enter Payment Date and Actual Payment Amount directly.",
+            ]);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'entry' => [
+                'agpr_entry_id' => $hit->id,
+                'token_number' => (string) $hit->token_number,
+                'document_number' => (string) ($hit->document_number ?? ''),
+                'cheque_date' => $hit->cheque_date?->format('Y-m-d') ?? '',
+                'cheque_amount' => ChequeReconciliationService::roundRupee((float) $hit->cheque_amount),
+                'company_name' => (string) $hit->company_name,
+            ],
         ]);
     }
 
@@ -1757,7 +1879,14 @@ class ChequeController extends Controller
 
         $batchNo = $batch->batch_no;
         DB::transaction(function () use ($batch) {
-            $linkedBillIds = Cheque::where('batch_id', $batch->id)->whereNotNull('bill_id')->pluck('bill_id')->unique()->all();
+            $batchCheques = Cheque::where('batch_id', $batch->id)->get(['id', 'bill_id', 'combined_bill_ids']);
+            $linkedBillIds = [];
+            foreach ($batchCheques as $bc) {
+                foreach ($bc->linkedBillIds() as $bid) {
+                    $linkedBillIds[] = $bid;
+                }
+            }
+            $linkedBillIds = array_values(array_unique($linkedBillIds));
             ChequeAgprEntry::where('cheque_batch_id', $batch->id)->update([
                 'cheque_batch_id' => null,
                 'reconciliation_status' => 'pending',
@@ -1767,7 +1896,7 @@ class ChequeController extends Controller
                 AdvanceTransaction::where('cheque_batch_id', $batch->id)->forceDelete();
             }
             if (!empty($linkedBillIds)) {
-                $stillReferenced = Cheque::whereIn('bill_id', $linkedBillIds)->pluck('bill_id')->all();
+                $stillReferenced = array_keys(ChequeReconciliationService::buildSettledBillChequeMap($linkedBillIds));
                 $toRevert = array_diff($linkedBillIds, $stillReferenced);
                 if (!empty($toRevert)) {
                     Bill::whereIn('id', $toRevert)->where('status', 'paid')->update(['status' => 'printed', 'paid_at' => null]);
@@ -1859,6 +1988,25 @@ class ChequeController extends Controller
             $vendorProfit = isset($item['vendor_profit']) ? ChequeReconciliationService::roundRupee((float) $item['vendor_profit']) : ChequeReconciliationService::roundRupee($sstDiff + $gstDiff + $vendorCommS2);
 
             $billId = !empty($item['bill_id']) ? (int) $item['bill_id'] : null;
+            $combinedIds = [];
+            if (is_array($item['combined_bill_ids'] ?? null)) {
+                foreach ($item['combined_bill_ids'] as $cid) {
+                    if ((int) $cid > 0) {
+                        $combinedIds[] = (int) $cid;
+                    }
+                }
+            }
+            $combinedIds = array_values(array_unique($combinedIds));
+            if ($billId && !empty($combinedIds) && !in_array($billId, $combinedIds, true)) {
+                array_unshift($combinedIds, $billId);
+                $combinedIds = array_values(array_unique($combinedIds));
+            }
+            if (!$billId && !empty($combinedIds)) {
+                $billId = $combinedIds[0];
+            }
+            $isCombined = count($combinedIds) > 1;
+            $matchedBillNumsStr = trim((string) ($item['matched_bill_number'] ?? ''));
+
             $agprEntryId = !empty($item['agpr_entry_id']) ? (int) $item['agpr_entry_id'] : null;
             $token = trim((string) ($item['token_number'] ?? '-'));
             $chequeDate = !empty($item['cheque_date']) ? $item['cheque_date'] : $batch->entry_date?->toDateString();
@@ -1869,6 +2017,8 @@ class ChequeController extends Controller
                 'online_fee' => $onlineFeePerCheque,
                 'row_order' => $idx + 1,
                 'bill_id' => $billId,
+                'combined_bill_ids' => $isCombined ? $combinedIds : null,
+                'matched_bill_numbers' => $matchedBillNumsStr !== '' ? mb_substr($matchedBillNumsStr, 0, 500) : null,
                 'agpr_entry_id' => $agprEntryId,
                 'token_number' => $token,
                 'document_number' => $docNo !== '' ? $docNo : ('DOC-' . ($idx + 1)),
@@ -1922,24 +2072,31 @@ class ChequeController extends Controller
                 ]);
             }
 
-            if ($billId && ($bill = Bill::find($billId))) {
-                $bill->update([
-                    'status' => 'paid',
-                    'cheque_amount' => $chequeAmt,
-                    'payment_reference' => 'Cheque #' . ($docNo !== '' ? $docNo : ('DOC-' . ($idx + 1))) . ' (Token: ' . $token . ')',
-                    'paid_at' => $chequeDate,
-                ]);
+            $billsToMarkPaid = !empty($combinedIds) ? $combinedIds : ($billId ? [$billId] : []);
+            if (!empty($billsToMarkPaid)) {
+                $refLabel = 'Cheque #' . ($docNo !== '' ? $docNo : ('DOC-' . ($idx + 1))) . ' (Token: ' . $token . ($isCombined ? ' | Combined' : '') . ')';
+                foreach (Bill::whereIn('id', $billsToMarkPaid)->get() as $linkedBill) {
+                    $linkedBill->update([
+                        'status' => 'paid',
+                        'cheque_amount' => $chequeAmt,
+                        'payment_reference' => $refLabel,
+                        'paid_at' => $chequeDate,
+                    ]);
+                }
             }
         }
     }
 
     private function mapChequeToRow(Cheque $c): array
     {
+        $combinedIds = is_array($c->combined_bill_ids) ? array_values(array_map('intval', $c->combined_bill_ids)) : [];
         return [
             'id' => $c->id,
             'bill_id' => $c->bill_id,
+            'combined_bill_ids' => $combinedIds,
+            'is_combined_match' => count($combinedIds) > 1,
             'agpr_entry_id' => $c->agpr_entry_id,
-            'matched_bill_number' => $c->bill?->bill_number,
+            'matched_bill_number' => $c->matched_bill_numbers ?: $c->bill?->bill_number,
             'cost_center' => $c->cost_center ?: ($c->batch?->cost_center ?? ''),
             'department_name' => $c->department_name ?: ($c->batch?->department_name ?? ''),
             'company_name' => $c->company_name,
@@ -2001,6 +2158,12 @@ class ChequeController extends Controller
             'sst_amount' => 'nullable|numeric|min:0',
             'xyz_commission' => 'nullable|numeric|min:0',
         ]);
+
+        $dupLegacyTokens = ChequeReconciliationService::findDuplicateVendorTokens([$validated]);
+        if (!empty($dupLegacyTokens)) {
+            $firstDup = reset($dupLegacyTokens);
+            return back()->withInput()->withErrors(['duplicate_token' => $firstDup['message']]);
+        }
 
         $dept = !empty($validated['department_id']) ? Department::find($validated['department_id']) : null;
         $batch = ChequeBatch::create([

@@ -350,9 +350,9 @@
         .usr-pill-amber  { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
         .usr-pill-navy   { background: #EEF2F7; color: #0B2863; border: 1px solid #CBD5E1; }
         .usr-pill-active { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
-        .usr-pill-inactive { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+        .usr-pill-inactive { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
 
-        /* Pastel Circular Action Buttons (Lock PDF) */
+        /* Pastel Action Buttons & Status Toggle Pill (Matched to ERP Theme) */
         .usr-circle-act {
             width: 30px;
             height: 30px;
@@ -369,6 +369,32 @@
         .usr-circle-act:hover { transform: scale(1.07); filter: brightness(0.95); }
         .usr-circle-edit { background: #FEF9C3; color: #B45309; }
         .usr-circle-del  { background: #FEE2E2; color: #DC2626; }
+
+        .usr-status-btn {
+            height: 30px;
+            padding: 0 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+        }
+        .usr-status-btn:hover { transform: translateY(-1px); filter: brightness(0.96); }
+        .usr-status-btn.is-deactivate {
+            background: #FFF1F2;
+            color: #BE123C;
+            border: 1.5px solid #FDA4AF;
+        }
+        .usr-status-btn.is-activate {
+            background: #ECFDF5;
+            color: #15803D;
+            border: 1.5px solid #86EFAC;
+        }
     </style>
 
     <div class="usr-shell">
@@ -450,7 +476,7 @@
                     <div class="usr-wave-body">
                         <div class="usr-stat-label" style="color:#15803D;">Active Users</div>
                         <div class="usr-stat-val" style="color:#15803D;">{{ str_pad((string) $activeUsers, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="usr-stat-sub">Currently Active &amp; Operational</div>
+                        <div class="usr-stat-sub">Active &bull; {{ str_pad((string) ($deactivatedUsers ?? 0), 2, '0', STR_PAD_LEFT) }} Deactivated</div>
                     </div>
                     <svg class="usr-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
@@ -505,7 +531,7 @@
                         <select name="status" onchange="this.form.submit()" class="usr-select">
                             <option value="">All Statuses</option>
                             <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active Only</option>
-                            <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive Only</option>
+                            <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Deactivated Only</option>
                         </select>
 
                         <button type="submit" class="usr-btn usr-btn-navy" style="height:35px;">
@@ -531,7 +557,7 @@
                                     <th>Permissions Status</th>
                                     <th>Account Status</th>
                                     <th>Last Login</th>
-                                    <th style="width:96px;">Action</th>
+                                    <th style="min-width:172px;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -584,13 +610,13 @@
                                         <td>
                                             @if($u->isActive())
                                                 <span class="usr-pill usr-pill-active">
-                                                    <i class="fa-solid fa-circle" style="font-size:7px;"></i>
+                                                    <i class="fa-solid fa-circle-check" style="font-size:10px;"></i>
                                                     <span>Active</span>
                                                 </span>
                                             @else
                                                 <span class="usr-pill usr-pill-inactive">
-                                                    <i class="fa-solid fa-circle" style="font-size:7px;"></i>
-                                                    <span>Inactive</span>
+                                                    <i class="fa-solid fa-ban" style="font-size:10px;"></i>
+                                                    <span>Deactivated</span>
                                                 </span>
                                             @endif
                                         </td>
@@ -605,10 +631,35 @@
                                         </td>
 
                                         <td>
-                                            <div style="display:inline-flex;align-items:center;gap:6px;">
+                                            <div style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
                                                 <a href="{{ route('users.edit', $u) }}" class="usr-circle-act usr-circle-edit" title="Edit User">
                                                     <i class="fa-solid fa-pen-to-square"></i>
                                                 </a>
+
+                                                @if(Auth::user()->isAdmin() && $u->id !== Auth::id() && (!$u->isPrimaryAdmin() || Auth::user()->isPrimaryAdmin()))
+                                                    <form id="toggle-usr-{{ $u->id }}" method="POST" action="{{ route('users.toggle-status', $u) }}" style="display:inline;margin:0;">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <input type="hidden" name="status" value="{{ $u->isActive() ? 'inactive' : 'active' }}">
+                                                        @if($u->isActive())
+                                                            <button type="button"
+                                                                    onclick="confirmToggleUserStatus('toggle-usr-{{ $u->id }}', '{{ addslashes($u->name) }}', true)"
+                                                                    class="usr-status-btn is-deactivate"
+                                                                    title="Deactivate User & Force Logout">
+                                                                <i class="fa-solid fa-user-slash"></i>
+                                                                <span>Deactivate</span>
+                                                            </button>
+                                                        @else
+                                                            <button type="button"
+                                                                    onclick="confirmToggleUserStatus('toggle-usr-{{ $u->id }}', '{{ addslashes($u->name) }}', false)"
+                                                                    class="usr-status-btn is-activate"
+                                                                    title="Activate User Account">
+                                                                <i class="fa-solid fa-user-check"></i>
+                                                                <span>Activate</span>
+                                                            </button>
+                                                        @endif
+                                                    </form>
+                                                @endif
 
                                                 @if($u->id !== Auth::id())
                                                     <form id="del-usr-{{ $u->id }}" method="POST" action="{{ route('users.destroy', $u) }}" style="display:inline;margin:0;">
@@ -649,6 +700,38 @@
             window.openConfirmDeleteModal('Are you sure you want to delete user account "' + userName + '"?', function () {
                 document.getElementById(formId)?.submit();
             });
+        }
+
+        function confirmToggleUserStatus(formId, userName, isCurrentlyActive) {
+            const form = document.getElementById(formId);
+            if (!form) return;
+
+            if (isCurrentlyActive) {
+                window.erpPopup.warning(
+                    'Deactivate "' + userName + '"? If this user is currently logged in, their session will be logged out immediately and portal login will be blocked until reactivated.',
+                    {
+                        title: 'Deactivate User Account',
+                        showCancel: true,
+                        confirmText: 'Yes, Deactivate',
+                        cancelText: 'Cancel',
+                        onConfirm: function () {
+                            form.submit();
+                        }
+                    }
+                );
+            } else {
+                window.erpPopup.confirm(
+                    'Activate "' + userName + '"? This user will immediately regain portal login access.',
+                    function () {
+                        form.submit();
+                    },
+                    {
+                        title: 'Activate User Account',
+                        confirmText: 'Yes, Activate',
+                        cancelText: 'Cancel'
+                    }
+                );
+            }
         }
     </script>
 </x-app-layout>

@@ -15,6 +15,8 @@ class Cheque extends Model
         'sheet_type',
         'department_id',
         'bill_id',
+        'combined_bill_ids',
+        'matched_bill_numbers',
         'agpr_entry_id',
         'cost_center',
         'department_name',
@@ -66,6 +68,7 @@ class Cheque extends Model
     {
         return [
             'cheque_date' => 'date',
+            'combined_bill_ids' => 'array',
             'cheque_amount' => 'decimal:2',
             'bill_amount' => 'decimal:2',
             'gst_amount' => 'decimal:2',
@@ -114,6 +117,27 @@ class Cheque extends Model
     public function bill(): BelongsTo
     {
         return $this->belongsTo(Bill::class);
+    }
+
+    /**
+     * All bill IDs settled by this cheque row (supports single 1:1 and multi-bill Combined matches).
+     *
+     * @return array<int, int>
+     */
+    public function linkedBillIds(): array
+    {
+        $ids = [];
+        if ($this->bill_id) {
+            $ids[] = (int) $this->bill_id;
+        }
+        if (is_array($this->combined_bill_ids)) {
+            foreach ($this->combined_bill_ids as $bid) {
+                if ((int) $bid > 0) {
+                    $ids[] = (int) $bid;
+                }
+            }
+        }
+        return array_values(array_unique($ids));
     }
 
     public function agprEntry(): BelongsTo

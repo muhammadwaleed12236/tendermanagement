@@ -116,6 +116,18 @@
                 font-style: normal;
             }
 
+            /* Enforce Inter consistently across all software tables, KPI cards & data cells (excluding document print previews) */
+            @media screen {
+                .erp-main-content table:not(.orig-doc-wrap table):not(.invoice-sheet table) th,
+                .erp-main-content table:not(.orig-doc-wrap table):not(.invoice-sheet table) td,
+                .erp-main-content table:not(.orig-doc-wrap table):not(.invoice-sheet table) th *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+                .erp-main-content table:not(.orig-doc-wrap table):not(.invoice-sheet table) td *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+                .erp-main-content [class*="kpi"] *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+                .erp-main-content .font-mono:not(.orig-doc-wrap .font-mono):not(.invoice-sheet .font-mono):not(pre):not(code) {
+                    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+                }
+            }
+
             /* Global Top Bar — Matching Portal Login Glossy Royal Blue Header */
             .erp-topbar {
                 position: sticky;
@@ -777,19 +789,23 @@
                 width: 26px;
                 height: 26px;
                 border-radius: 999px;
-                border: 1px solid rgba(255, 255, 255, 0.35);
+                border: 1.5px solid rgba(255, 255, 255, 0.72);
                 background: rgba(255, 255, 255, 0.14);
                 color: #FFFFFF;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 13px;
+                font-size: 15px;
+                font-weight: 700;
+                line-height: 1;
+                text-shadow: 0 0 2px rgba(255, 255, 255, 0.4);
                 cursor: pointer;
                 flex-shrink: 0;
-                transition: background 0.15s ease;
+                transition: background 0.15s ease, border-color 0.15s ease;
             }
             .erp-flyout-close:hover {
                 background: rgba(255, 255, 255, 0.28);
+                border-color: rgba(255, 255, 255, 0.92);
             }
             .erp-flyout-body {
                 padding: 14px 16px;
@@ -2459,5 +2475,44 @@
                 }
             })();
         </script>
+        @auth
+        <script>
+            (function () {
+                if (window.location.protocol === 'file:' || window.__erpSessionMonitorStarted) return;
+                window.__erpSessionMonitorStarted = true;
+                var checkUrl = @json(route('auth.session-status', [], false));
+                var lastCheck = 0;
+
+                function verifyActiveSession() {
+                    var now = Date.now();
+                    if (now - lastCheck < 4000) return;
+                    lastCheck = now;
+
+                    fetch(checkUrl, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin'
+                    }).then(function (res) {
+                        if (res.status === 401) {
+                            return res.json().catch(function () { return {}; }).then(function (data) {
+                                if (data && data.deactivated) {
+                                    window.location.href = data.redirect || @json(route('login', ['deactivated' => 1], false));
+                                }
+                            });
+                        }
+                    }).catch(function () {});
+                }
+
+                setInterval(verifyActiveSession, 12000);
+                document.addEventListener('visibilitychange', function () {
+                    if (document.visibilityState === 'visible') verifyActiveSession();
+                });
+                window.addEventListener('focus', verifyActiveSession);
+            })();
+        </script>
+        @endauth
     </body>
 </html>

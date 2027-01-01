@@ -455,6 +455,30 @@
         }
 
         /* Lock PDF Wave Compliance Cards */
+        .bill-comp-alert-box {
+            border-radius: 9px;
+            padding: 13px 15px;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.52;
+            border: 1px solid #BFDBFE;
+            background: rgba(239, 246, 255, 0.92);
+            color: #1E3A8A;
+        }
+
+        .bill-comp-alert-box.is-ok {
+            border-color: #A7F3D0;
+            background: #ECFDF5;
+            color: #064E3B;
+        }
+
+        .bill-comp-alert-box.is-error {
+            border-color: #FCA5A5;
+            background: #FEF2F2;
+            color: #991B1B;
+            font-weight: 700;
+        }
+
         .bill-comp-grid {
             display: grid;
             grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -770,7 +794,7 @@
                                 <!-- Row 2: Quarter (same width as Cost Centre) + POL Account Head (same width as Organization) -->
                                 <div class="pol-span-3">
                                     <label class="pol-field-label" for="quarter_select">Quarter</label>
-                                    <select name="quarter" id="quarter_select" onchange="refreshPolHeadOptions()" class="pol-select" style="font-size:12px;padding:0 20px 0 8px;">
+                                    <select name="quarter" id="quarter_select" onchange="window.polQuarterManuallyChanged = true; refreshPolHeadOptions()" class="pol-select" style="font-size:12px;padding:0 20px 0 8px;">
                                         <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
                                         <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
                                         <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
@@ -853,12 +877,12 @@
                             </div>
                         </div>
 
-                        <div class="pol-card-body flex flex-col justify-between">
-                            <div id="budget-alert-banner" class="rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-2 text-[11px] font-semibold text-blue-900 leading-snug">
+                        <div class="pol-card-body flex flex-col justify-between gap-2.5">
+                            <div id="budget-alert-banner" class="bill-comp-alert-box">
                                 <span id="budget-alert-text">Please select a target organization to verify available Released Budget.</span>
                             </div>
 
-                            <div class="bill-comp-grid">
+                            <div class="bill-comp-grid" style="margin-top: 0;">
                                 <div class="bill-comp-tile bill-comp-blue">
                                     <div class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-landmark"></i></div>
                                     <span class="bill-comp-k text-[#173870]">Released Budget</span>
@@ -934,6 +958,7 @@
 
     <script>
         const polIsEditMode = @json($isEdit);
+        window.polQuarterManuallyChanged = Boolean(polIsEditMode);
         const polCompanySerialMap = @json($companySerialMap ?? []);
         let currentGross = 0;
         let lastGstSource = 'rate';
@@ -950,50 +975,81 @@
             if (!dateStr) return;
             const d = new Date(dateStr + 'T00:00:00');
             if (isNaN(d.getTime())) return;
-            const m = d.getMonth() + 1;
-            let q = '4th Qtr';
-            if (m >= 7 && m <= 9) q = '1st Qtr';
-            else if (m >= 10 && m <= 12) q = '2nd Qtr';
-            else if (m >= 1 && m <= 3) q = '3rd Qtr';
-            const qSel = document.getElementById('quarter_select');
-            if (qSel) qSel.value = q;
+            if (!window.polQuarterManuallyChanged) {
+                const m = d.getMonth() + 1;
+                let q = '4th Qtr';
+                if (m >= 7 && m <= 9) q = '1st Qtr';
+                else if (m >= 10 && m <= 12) q = '2nd Qtr';
+                else if (m >= 1 && m <= 3) q = '3rd Qtr';
+                const qSel = document.getElementById('quarter_select');
+                if (qSel) qSel.value = q;
+            }
+            if (typeof refreshPolHeadOptions === 'function') refreshPolHeadOptions(true);
+        }
+
+        function parsePolQuarterNum(raw) {
+            const qStr = String(raw || '').toLowerCase().trim();
+            if (!qStr) return null;
+            if (qStr.includes('1st') || qStr.includes('q1') || qStr === '1') return 1;
+            if (qStr.includes('2nd') || qStr.includes('q2') || qStr === '2') return 2;
+            if (qStr.includes('3rd') || qStr.includes('q3') || qStr === '3') return 3;
+            if (qStr.includes('4th') || qStr.includes('q4') || qStr === '4') return 4;
+            return null;
         }
 
         function getPolHeadMetrics(h) {
-            const qStr = String(document.getElementById('quarter_select')?.value || '').toLowerCase();
-            let qNum = 1;
-            if (qStr.includes('2nd')) qNum = 2;
-            else if (qStr.includes('3rd')) qNum = 3;
-            else if (qStr.includes('4th')) qNum = 4;
-
-            const qData = (h.quarters && (h.quarters[qNum] || h.quarters[String(qNum)])) ? (h.quarters[qNum] || h.quarters[String(qNum)]) : null;
-            if (qData) {
-                const rel = Number(qData.released_budget || 0);
-                const spent = Number(qData.spent || 0);
-                const bal = qData.released_balance !== undefined ? Number(qData.released_balance || 0) : Math.max(0, rel - spent);
-                return { rel, spent, bal };
-            }
+            const qNum = parsePolQuarterNum(document.getElementById('quarter_select')?.value || '');
+            const qMap = h && h.quarters ? h.quarters : null;
+            const hasQuarterMap = Boolean(qMap && Object.keys(qMap).length > 0);
             const rel = Number(h.released_budget ?? h.allocated_budget ?? 0);
             const spent = Number(h.spent || 0);
-            const bal = h.released_balance !== undefined ? Number(h.released_balance || 0) : Math.max(0, rel - spent);
+            const bal = h.released_balance !== undefined ? Math.max(0, Number(h.released_balance || 0)) : Math.max(0, rel - spent);
+
+            if (qNum !== null) {
+                if (hasQuarterMap) {
+                    const qData = qMap[qNum] ?? qMap[String(qNum)] ?? null;
+                    if (qData) {
+                        const qRel = Number(qData.released_budget || 0);
+                        const qSpent = Number(qData.spent || 0);
+                        const qBal = Math.min(bal, qData.released_balance !== undefined ? Math.max(0, Number(qData.released_balance || 0)) : Math.max(0, qRel - qSpent));
+                        return { rel: qRel, spent: qSpent, bal: qBal };
+                    }
+                    // POL Head has budgets recorded in OTHER quarter(s), not in selected quarter -> PKR 0
+                    return { rel: 0, spent: 0, bal: 0 };
+                }
+
+                const pqNum = parsePolQuarterNum(h.quarter);
+                if (pqNum !== null && pqNum !== qNum) {
+                    return { rel: 0, spent: 0, bal: 0 };
+                }
+            }
             return { rel, spent, bal };
         }
 
-        function refreshPolHeadOptions() {
+        function populatePolHeadOptions(preserveSelection = false) {
             const deptSel = document.getElementById('department_select');
             const headSel = document.getElementById('budget_head_select');
             if (!deptSel || !headSel) return;
-            const prevVal = headSel.value || '';
+            const prevVal = preserveSelection ? (headSel.value || '') : '';
             const opt = deptSel.options[deptSel.selectedIndex];
+            const activeQtrLabel = document.getElementById('quarter_select')?.value || 'Selected Quarter';
             headSel.innerHTML = '<option value="">-- Optional Head --</option>';
+
             if (opt && opt.value) {
                 let heads = [];
                 try { heads = JSON.parse(opt.getAttribute('data-heads') || '[]'); } catch (e) { heads = []; }
+                let qtrPoolTotal = 0;
                 heads.forEach(h => {
                     const m = getPolHeadMetrics(h);
+                    qtrPoolTotal += Math.max(0, m.bal);
                     const o = document.createElement('option');
                     o.value = h.id;
-                    o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` — Avail: PKR ${fmtMoney(m.bal)}`;
+                    if (m.bal <= 0.009) {
+                        o.style.color = '#DC2626';
+                        o.textContent = `🔒 ` + (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` (No Budget in ${activeQtrLabel} — PKR 0)`;
+                    } else {
+                        o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` — Avail: PKR ${fmtMoney(m.bal)}`;
+                    }
                     o.setAttribute('data-code', h.code || '');
                     o.setAttribute('data-name', h.name || '');
                     o.setAttribute('data-released', m.rel);
@@ -1004,40 +1060,27 @@
                     if (prevVal && String(h.id) === String(prevVal)) o.selected = true;
                     headSel.appendChild(o);
                 });
+                window.polQuarterTotalPool = heads.length > 0 ? qtrPoolTotal : null;
+            } else {
+                window.polQuarterTotalPool = null;
             }
             handleBudgetHeadChange();
         }
 
+        function refreshPolHeadOptions(preserveSelection = true) {
+            populatePolHeadOptions(preserveSelection);
+        }
+
         function updateDepartmentDetails() {
             const deptSel = document.getElementById('department_select');
-            const headSel = document.getElementById('budget_head_select');
             const ccInput = document.getElementById('cost_center_input');
-            if (!deptSel || !headSel) return;
-
-            const opt = deptSel.options[deptSel.selectedIndex];
-            headSel.innerHTML = '<option value="">-- Optional Head --</option>';
+            const opt = deptSel?.options[deptSel.selectedIndex];
             activeHeadBalance = null;
-
             if (opt && opt.value) {
                 const cc = opt.getAttribute('data-cost-center') || opt.getAttribute('data-code') || '';
                 if (ccInput && cc) ccInput.value = cc;
-                let heads = [];
-                try { heads = JSON.parse(opt.getAttribute('data-heads') || '[]'); } catch (e) { heads = []; }
-                heads.forEach(h => {
-                    const m = getPolHeadMetrics(h);
-                    const o = document.createElement('option');
-                    o.value = h.id;
-                    o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` — Avail: PKR ${fmtMoney(m.bal)}`;
-                    o.setAttribute('data-code', h.code || '');
-                    o.setAttribute('data-name', h.name || '');
-                    o.setAttribute('data-released', m.rel);
-                    o.setAttribute('data-spent', m.spent);
-                    o.setAttribute('data-balance', m.bal);
-                    o.setAttribute('data-quarter', h.quarter || '');
-                    o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
-                    headSel.appendChild(o);
-                });
             }
+            populatePolHeadOptions(false);
             if (typeof syncOrganizationBadgeFromDept === 'function') syncOrganizationBadgeFromDept();
             if (typeof calcTotals === 'function') calcTotals();
         }
@@ -1052,22 +1095,12 @@
                 const rel = parseFloat(opt.getAttribute('data-released') || '0') || 0;
                 const spent = parseFloat(opt.getAttribute('data-spent') || '0') || 0;
                 const balAttr = opt.getAttribute('data-balance');
-                activeHeadBalance = balAttr !== null && balAttr !== '' ? parseFloat(balAttr) : Math.max(0, rel - spent);
+                activeHeadBalance = balAttr !== null && balAttr !== '' ? Math.max(0, parseFloat(balAttr) || 0) : Math.max(0, rel - spent);
                 const hc = opt.getAttribute('data-code') || '';
                 const hn = opt.getAttribute('data-name') || 'POL (Petrol, Oil & Lubricants)';
                 if (codeEl) codeEl.value = hc;
                 if (descEl) descEl.value = hn;
                 if (subjEl) subjEl.value = hc ? `${hc} - ${hn}` : hn;
-                const rawQtr = (opt.getAttribute('data-quarter') || '').trim().toLowerCase();
-                let hQtr = '';
-                if (rawQtr.includes('1st') || rawQtr === 'q1' || rawQtr === '1') hQtr = '1st Qtr';
-                else if (rawQtr.includes('2nd') || rawQtr === 'q2' || rawQtr === '2') hQtr = '2nd Qtr';
-                else if (rawQtr.includes('3rd') || rawQtr === 'q3' || rawQtr === '3') hQtr = '3rd Qtr';
-                else if (rawQtr.includes('4th') || rawQtr === 'q4' || rawQtr === '4') hQtr = '4th Qtr';
-                const qSel = document.getElementById('quarter_select');
-                if (qSel && hQtr) {
-                    qSel.value = hQtr;
-                }
             } else {
                 activeHeadBalance = null;
                 if (codeEl) codeEl.value = '';
@@ -1158,32 +1191,42 @@
             if (!opt || !opt.value) {
                 if (availEl) availEl.textContent = 'PKR 0.00';
                 if (remEl) remEl.textContent = 'PKR 0.00';
-                if (alertBanner) alertBanner.className = 'rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-2 text-[11px] font-semibold text-blue-900 leading-snug';
+                if (alertBanner) alertBanner.className = 'bill-comp-alert-box';
                 if (alertText) alertText.textContent = 'Please select a target organization to verify available Released Budget.';
                 return;
             }
 
             const deptAvail = parseFloat(opt.getAttribute('data-available') || '0') || 0;
-            const releasedPool = activeHeadBalance !== null ? activeHeadBalance : deptAvail;
+            const activeQtrLabel = document.getElementById('quarter_select')?.value || 'Selected Quarter';
+            const qtrTotalPool = (window.polQuarterTotalPool !== undefined && window.polQuarterTotalPool !== null)
+                ? window.polQuarterTotalPool
+                : null;
+            const releasedPool = activeHeadBalance !== null
+                ? Math.min(activeHeadBalance, deptAvail)
+                : (qtrTotalPool !== null ? Math.min(qtrTotalPool, deptAvail) : deptAvail);
             const remaining = releasedPool - netBill;
+            window.currentPolNetPayable = netBill;
+            window.currentPolReleasedPool = releasedPool;
 
             if (availEl) availEl.textContent = 'PKR ' + fmtMoney(releasedPool);
             if (remEl) remEl.textContent = (remaining < 0 ? '-PKR ' : 'PKR ') + fmtMoney(Math.abs(remaining));
 
-            if (remaining < 0) {
+            if (remaining < -0.009 || releasedPool <= 0.009) {
                 remTile.className = 'bill-comp-tile bill-comp-red';
                 remLabel.className = 'bill-comp-k text-[#881E3F]';
                 remEl.className = 'bill-comp-v text-[#881E3F] tabular-nums';
                 if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.95"/>';
-                alertBanner.className = 'rounded-lg border border-red-300 bg-red-50 px-2.5 py-2 text-[11px] font-bold text-red-800 leading-snug';
-                alertText.textContent = 'Budget Exceeded: POL bill total exceeds available Released Budget.';
+                alertBanner.className = 'bill-comp-alert-box is-error';
+                alertText.textContent = releasedPool <= 0.009
+                    ? `No Budget in ${activeQtrLabel} (PKR 0): Is quarter (${activeQtrLabel}) mein selected POL head / department ke liye koi bhi budget available nahi hai.`
+                    : `Budget Exceeded (${activeQtrLabel}): POL bill total exceeds available Released Budget.`;
             } else {
                 remTile.className = 'bill-comp-tile bill-comp-green';
                 remLabel.className = 'bill-comp-k text-[#315D32]';
                 remEl.className = 'bill-comp-v text-[#1B4332] tabular-nums';
                 if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>';
-                alertBanner.className = 'rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] font-semibold text-emerald-900 leading-snug';
-                alertText.textContent = 'Within Budget: Sufficient Released Budget Balance available for this POL invoice.';
+                alertBanner.className = 'bill-comp-alert-box is-ok';
+                alertText.textContent = `Within Budget (${activeQtrLabel}): Sufficient Released Budget Balance available for this POL invoice.`;
             }
 
             if (typeof window.erpEvalCommissionAndLimit === 'function') {

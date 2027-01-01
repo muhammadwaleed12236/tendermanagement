@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -47,6 +48,20 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
+            ]);
+        }
+
+        $authenticatedUser = Auth::user();
+        if ($authenticatedUser && ! $authenticatedUser->isActive()) {
+            Auth::guard('web')->logout();
+            $this->session()->invalidate();
+            $this->session()->regenerateToken();
+            RateLimiter::clear($this->throttleKey());
+
+            $this->session()->flash('account_deactivated', EnsureUserIsActive::DEACTIVATED_MESSAGE);
+
+            throw ValidationException::withMessages([
+                'account_deactivated' => EnsureUserIsActive::DEACTIVATED_MESSAGE,
             ]);
         }
 

@@ -307,18 +307,37 @@
 
         /* 5-Filter + Search Toolbar */
         .dbl-controls-bar {
-            padding: 13px 16px;
+            padding: 12px 14px;
             border-bottom: 1.5px solid #E3F2FD;
             display: flex;
             flex-wrap: wrap;
             align-items: flex-end;
-            gap: 10px;
+            gap: 8px;
             background: #FFFFFF;
         }
         .dbl-filter-group {
             display: flex;
             flex-direction: column;
             gap: 4px;
+            flex: 0 0 auto;
+        }
+        .dbl-filter-group.is-sm {
+            width: 88px;
+        }
+        .dbl-filter-group.is-sm:nth-of-type(3) {
+            width: 104px;
+        }
+        .dbl-filter-group.is-md {
+            width: 124px;
+        }
+        .dbl-filter-group.is-lg {
+            width: 128px;
+        }
+        @media (max-width: 1280px) {
+            .dbl-filter-group.is-sm { width: 84px; }
+            .dbl-filter-group.is-sm:nth-of-type(3) { width: 100px; }
+            .dbl-filter-group.is-md { width: 116px; }
+            .dbl-filter-group.is-lg { width: 118px; }
         }
         .dbl-filter-caption {
             font-size: 11px;
@@ -328,13 +347,25 @@
         }
         .dbl-search-wrap {
             position: relative;
-            flex: 1;
-            min-width: 230px;
+            flex: 1 1 250px;
+            min-width: 225px;
+        }
+        .dbl-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748B;
+            font-size: 12.5px;
+            line-height: 1;
+            pointer-events: none;
+            z-index: 2;
         }
         .dbl-search-input {
+            box-sizing: border-box;
             width: 100%;
             height: 38px;
-            padding: 0 12px 0 36px;
+            padding: 0 12px 0 34px;
             border: 1.5px solid #9DC0EC;
             border-radius: 9px;
             font-size: 12.5px;
@@ -348,11 +379,13 @@
             box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
         }
         .dbl-select {
+            box-sizing: border-box;
+            width: 100%;
             height: 38px;
-            padding: 0 28px 0 10px;
+            padding: 0 22px 0 9px;
             border: 1.5px solid #9DC0EC;
             border-radius: 9px;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 600;
             color: #0B2863;
             background: #FFFFFF;
@@ -364,7 +397,7 @@
         }
         .dbl-btn-search {
             height: 38px;
-            padding: 0 16px;
+            padding: 0 13px;
             border-radius: 9px;
             background: #0866D9;
             border: 1.5px solid #0052B4;
@@ -375,11 +408,12 @@
             align-items: center;
             gap: 6px;
             cursor: pointer;
+            flex-shrink: 0;
         }
         .dbl-btn-search:hover { background: #0052B4; }
         .dbl-btn-reset {
             height: 38px;
-            padding: 0 14px;
+            padding: 0 11px;
             border-radius: 9px;
             background: #F8FAFC;
             border: 1.5px solid #CBD5E1;
@@ -390,6 +424,7 @@
             align-items: center;
             gap: 6px;
             text-decoration: none;
+            flex-shrink: 0;
         }
         .dbl-btn-reset:hover {
             background: #EFF6FF;
@@ -815,15 +850,15 @@
                     </template>
 
                     <div class="dbl-search-wrap">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <i class="fa-solid fa-magnifying-glass dbl-search-icon" aria-hidden="true"></i>
                         <input type="text"
                                name="search"
                                value="{{ $search }}"
-                               placeholder="Search by item, head, vendor, description..."
+                               placeholder="Search item, head, vendor..."
                                class="dbl-search-input">
                     </div>
 
-                    <div class="dbl-filter-group">
+                    <div class="dbl-filter-group is-sm">
                         <span class="dbl-filter-caption">Years</span>
                         <select name="financial_year" onchange="this.form.submit()" class="dbl-select">
                             <option value="">All Years</option>
@@ -833,7 +868,7 @@
                         </select>
                     </div>
 
-                    <div class="dbl-filter-group">
+                    <div class="dbl-filter-group is-sm">
                         <span class="dbl-filter-caption">Quarter</span>
                         <select name="quarter" onchange="this.form.submit()" class="dbl-select">
                             <option value="">All Quarters</option>
@@ -843,7 +878,7 @@
                         </select>
                     </div>
 
-                    <div class="dbl-filter-group">
+                    <div class="dbl-filter-group is-md">
                         <span class="dbl-filter-caption">Cost Centre</span>
                         <select name="cost_center" onchange="this.form.submit()" class="dbl-select">
                             <option value="">All Cost Centres</option>
@@ -853,9 +888,9 @@
                         </select>
                     </div>
 
-                    <div class="dbl-filter-group">
+                    <div class="dbl-filter-group is-lg">
                         <span class="dbl-filter-caption">Department Name</span>
-                        <select name="department_name" onchange="this.form.submit()" class="dbl-select max-w-[190px]">
+                        <select name="department_name" onchange="this.form.submit()" class="dbl-select">
                             <option value="">All Departments</option>
                             @foreach($distinctOptions['short_name'] as $dName)
                                 <option value="{{ $dName }}" {{ $selectedDepartmentName === $dName ? 'selected' : '' }}>{{ $dName }}</option>
@@ -863,9 +898,9 @@
                         </select>
                     </div>
 
-                    <div class="dbl-filter-group">
+                    <div class="dbl-filter-group is-lg">
                         <span class="dbl-filter-caption">Vendor Name</span>
-                        <select name="vendor" onchange="this.form.submit()" class="dbl-select max-w-[180px]">
+                        <select name="vendor" onchange="this.form.submit()" class="dbl-select">
                             <option value="">All Vendors</option>
                             @foreach($distinctOptions['vendor_name'] as $vName)
                                 <option value="{{ $vName }}" {{ $selectedVendor === $vName ? 'selected' : '' }}>{{ $vName }}</option>

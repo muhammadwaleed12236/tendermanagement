@@ -737,284 +737,14 @@
     @endphp
 
     <div class="cmp-shell"
-         x-data="{
+         x-data="companiesSetupState({
             createModalOpen: {{ $initialFormMode === 'create' ? 'true' : 'false' }},
-            editModalOpen: false,
-            infoOpen: true,
-            bankOpen: true,
-            editInfoOpen: true,
-            editBankOpen: true,
-            pdfDownloading: false,
             isAdminUser: {{ $isCurrentUserAdmin ? 'true' : 'false' }},
             isPrimaryAdminUser: {{ $isPrimaryAdminUser ? 'true' : 'false' }},
             isSecondaryAdminUser: {{ $isSecondaryAdminUser ? 'true' : 'false' }},
             isSecondAdminUser: {{ $isSecondAdminUser ? 'true' : 'false' }},
-            isThirdOrHigherAdminUser: {{ $isThirdOrHigherAdminUser ? 'true' : 'false' }},
-            editAdminPassword: '',
-            pwdModalOpen: false,
-            pwdModalMode: '',
-            pwdModalTitle: '',
-            pwdModalSub: '',
-            pwdTargetCompany: null,
-            pwdFormId: '',
-            pwdInput: '',
-            pwdError: '',
-            pwdChecking: false,
-            editCompany: {
-                id: null,
-                company_name: '',
-                vendor_no: '',
-                vendor_ag_sindh: '',
-                ntn: '',
-                gst: '',
-                sst: '',
-                contact_number: '',
-                email: '',
-                address: '',
-                invoice_template: 'navy_wave',
-                body_style: 'corporate_navy',
-                account_title: '',
-                bank_name: '',
-                bank_branch_code: '',
-                account_no: '',
-                iban: '',
-                cnic: '',
-                ddo_code: '',
-                status: 'active',
-                is_default: false
-            },
-            openCreate() {
-                this.infoOpen = true;
-                this.bankOpen = true;
-                this.createModalOpen = true;
-            },
-            openEdit(comp) {
-                if (comp.is_official_fixed && !this.isAdminUser) {
-                    return;
-                }
-                this.editCompany = Object.assign({
-                    vendor_ag_sindh: '',
-                    account_title: '',
-                    bank_name: '',
-                    bank_branch_code: '',
-                    account_no: '',
-                    iban: '',
-                    cnic: '',
-                    ddo_code: '',
-                    status: 'active',
-                    is_official_fixed: false
-                }, comp);
-                if (!this.editCompany.invoice_template) this.editCompany.invoice_template = 'navy_wave';
-                if (!this.editCompany.body_style) this.editCompany.body_style = 'corporate_navy';
-                this.editInfoOpen = true;
-                this.editBankOpen = true;
-                this.editModalOpen = true;
-            },
-            requestProtectedEdit(comp) {
-                if (this.isThirdOrHigherAdminUser) {
-                    return;
-                }
-                if (!comp.is_official_fixed && !this.isSecondaryAdminUser) {
-                    this.editAdminPassword = '';
-                    this.openEdit(comp);
-                    return;
-                }
-                if (!this.isAdminUser) {
-                    return;
-                }
-                this.pwdModalMode = 'edit';
-                this.pwdTargetCompany = comp;
-                this.pwdFormId = '';
-                this.pwdModalTitle = this.isSecondAdminUser ? '2nd Admin Password Required' : 'System Admin Password Required';
-                this.pwdModalSub = this.isSecondAdminUser
-                    ? 'Enter your 2nd Admin login password to edit company &quot;' + comp.company_name + '&quot;.'
-                    : 'Enter Primary System Administrator password to edit company &quot;' + comp.company_name + '&quot;.';
-                this.pwdInput = '';
-                this.pwdError = '';
-                this.pwdModalOpen = true;
-            },
-            requestProtectedDelete(formId, name, isOfficial) {
-                if (this.isSecondaryAdminUser) {
-                    return;
-                }
-                if (isOfficial) {
-                    if (!this.isAdminUser) {
-                        return;
-                    }
-                    this.pwdModalMode = 'delete';
-                    this.pwdTargetCompany = null;
-                    this.pwdFormId = formId;
-                    this.pwdModalTitle = 'System Admin Password Required to Delete';
-                    this.pwdModalSub = 'Official fixed company &quot;' + name + '&quot; is protected. Enter Primary System Administrator password to permanently delete it.';
-                    this.pwdInput = '';
-                    this.pwdError = '';
-                    this.pwdModalOpen = true;
-                    return;
-                }
-                this.confirmDeleteCompany(formId, name);
-            },
-            async submitAdminPasswordCheck() {
-                if (this.pwdChecking) return;
-                if (!this.pwdInput || this.pwdInput.trim() === '') {
-                    this.pwdError = 'Please enter your Admin password.';
-                    return;
-                }
-                this.pwdChecking = true;
-                this.pwdError = '';
-                try {
-                    const res = await fetch('{{ route('companies.verify-admin-password') }}', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        body: JSON.stringify({ password: this.pwdInput, mode: this.pwdModalMode })
-                    });
-                    const data = await res.json();
-                    if (!res.ok || !data.valid) {
-                        this.pwdError = data.message || 'Incorrect Admin password.';
-                        return;
-                    }
-                    const verifiedPass = this.pwdInput;
-                    this.pwdModalOpen = false;
-                    if (this.pwdModalMode === 'edit' && this.pwdTargetCompany) {
-                        this.editAdminPassword = verifiedPass;
-                        this.openEdit(this.pwdTargetCompany);
-                    } else if (this.pwdModalMode === 'delete' && this.pwdFormId) {
-                        const form = document.getElementById(this.pwdFormId);
-                        if (form) {
-                            let passEl = form.querySelector('input[name=admin_password]');
-                            if (!passEl) {
-                                passEl = document.createElement('input');
-                                passEl.type = 'hidden';
-                                passEl.name = 'admin_password';
-                                form.appendChild(passEl);
-                            }
-                            passEl.value = verifiedPass;
-                            form.submit();
-                        }
-                    }
-                } catch (err) {
-                    this.pwdError = 'Could not verify Admin password. Please try again.';
-                } finally {
-                    this.pwdChecking = false;
-                }
-            },
-            confirmDeleteCompany(formId, name) {
-                window.openConfirmDeleteModal('Are you sure you want to delete company "' + name + '"?', function () {
-                    document.getElementById(formId)?.submit();
-                });
-            },
-            async downloadCompaniesPdf() {
-                const grid = document.querySelector('.cmp-cards-grid');
-                if (!grid || !grid.querySelector('.cmp-card')) {
-                    window.erpPopup.warning('No company cards are available to download.');
-                    return;
-                }
-                if (this.pdfDownloading) return;
-                if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
-                    window.erpPopup.info('The PDF library is still loading. Please try again in a moment.');
-                    return;
-                }
-
-                this.pdfDownloading = true;
-                const holder = document.createElement('div');
-
-                try {
-                    if (document.fonts && document.fonts.ready) {
-                        await document.fonts.ready;
-                    }
-
-                    const cardWidth = 392;
-                    const gap = 18;
-                    const padding = 12;
-                    const rowWidth = (cardWidth * 3) + (gap * 2);
-
-                    holder.style.position = 'fixed';
-                    holder.style.left = '-12000px';
-                    holder.style.top = '0';
-                    holder.style.width = (rowWidth + (padding * 2)) + 'px';
-                    holder.style.background = '#ecf2f8';
-                    holder.style.padding = padding + 'px';
-                    holder.style.display = 'flex';
-                    holder.style.flexDirection = 'column';
-                    holder.style.gap = gap + 'px';
-                    holder.style.zIndex = '-1';
-
-                    const cards = Array.from(grid.querySelectorAll('.cmp-card')).map(card => card.cloneNode(true));
-                    const rows = [];
-
-                    for (let i = 0; i < cards.length; i += 3) {
-                        const row = document.createElement('div');
-                        row.style.display = 'flex';
-                        row.style.alignItems = 'stretch';
-                        row.style.gap = gap + 'px';
-                        row.style.width = rowWidth + 'px';
-
-                        cards.slice(i, i + 3).forEach(card => {
-                            card.style.width = cardWidth + 'px';
-                            card.style.maxWidth = cardWidth + 'px';
-                            card.style.boxSizing = 'border-box';
-                            row.appendChild(card);
-                        });
-
-                        holder.appendChild(row);
-                        rows.push(row);
-                    }
-
-                    document.body.appendChild(holder);
-
-                    const rowCanvases = [];
-                    for (const row of rows) {
-                        rowCanvases.push(await window.html2canvas(row, {
-                            scale: 2,
-                            backgroundColor: '#ecf2f8',
-                            useCORS: true
-                        }));
-                    }
-
-                    const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                    const pageWidth = pdf.internal.pageSize.getWidth();
-                    const pageHeight = pdf.internal.pageSize.getHeight();
-                    const margin = 8;
-                    const contentWidth = pageWidth - (margin * 2);
-                    const contentHeight = pageHeight - (margin * 2);
-                    let cursorY = margin;
-
-                    rowCanvases.forEach((canvas, index) => {
-                        let drawWidth = contentWidth;
-                        let drawHeight = (canvas.height * contentWidth) / canvas.width;
-
-                        if (drawHeight > contentHeight) {
-                            drawHeight = contentHeight;
-                            drawWidth = (canvas.width * drawHeight) / canvas.height;
-                        }
-
-                        if (index > 0 && cursorY + drawHeight > pageHeight - margin) {
-                            pdf.addPage();
-                            cursorY = margin;
-                        }
-
-                        const imgData = canvas.toDataURL('image/jpeg', 0.95);
-                        const offsetX = margin + ((contentWidth - drawWidth) / 2);
-                        pdf.addImage(imgData, 'JPEG', offsetX, cursorY, drawWidth, drawHeight);
-                        cursorY += drawHeight + 6;
-                    });
-
-                    const stamp = new Date().toISOString().slice(0, 10);
-                    pdf.save('configured-companies-' + stamp + '.pdf');
-                } catch (error) {
-                    console.error(error);
-                    window.erpPopup.warning('Unable to generate the PDF right now. Please try again.');
-                } finally {
-                    if (holder.parentNode) {
-                        holder.parentNode.removeChild(holder);
-                    }
-                    this.pdfDownloading = false;
-                }
-            }
-         }">
+            isThirdOrHigherAdminUser: {{ $isThirdOrHigherAdminUser ? 'true' : 'false' }}
+         })">
         <div class="cmp-container">
 
             <!-- Breadcrumb -->
@@ -1743,7 +1473,7 @@
                 </div>
 
                 <form @submit.prevent="submitAdminPasswordCheck()" style="padding: 18px 22px; background: #F8FBFF;">
-                    <p style="margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #1E293B; line-height: 1.5;" x-html="pwdModalSub"></p>
+                    <p style="margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #1E293B; line-height: 1.5;" x-text="pwdModalSub"></p>
                     <div>
                         <label for="official_admin_password" class="cmp-field-label">Administrator Password <span style="color:#DC2626;">*</span></label>
                         <input type="password"
@@ -1775,5 +1505,287 @@
 
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script>
+            function companiesSetupState(cfg) {
+                return {
+                    createModalOpen: !!cfg.createModalOpen,
+                    editModalOpen: false,
+                    infoOpen: true,
+                    bankOpen: true,
+                    editInfoOpen: true,
+                    editBankOpen: true,
+                    pdfDownloading: false,
+                    isAdminUser: !!cfg.isAdminUser,
+                    isPrimaryAdminUser: !!cfg.isPrimaryAdminUser,
+                    isSecondaryAdminUser: !!cfg.isSecondaryAdminUser,
+                    isSecondAdminUser: !!cfg.isSecondAdminUser,
+                    isThirdOrHigherAdminUser: !!cfg.isThirdOrHigherAdminUser,
+                    editAdminPassword: '',
+                    pwdModalOpen: false,
+                    pwdModalMode: '',
+                    pwdModalTitle: '',
+                    pwdModalSub: '',
+                    pwdTargetCompany: null,
+                    pwdFormId: '',
+                    pwdInput: '',
+                    pwdError: '',
+                    pwdChecking: false,
+                    editCompany: {
+                        id: null,
+                        company_name: '',
+                        vendor_no: '',
+                        vendor_ag_sindh: '',
+                        ntn: '',
+                        gst: '',
+                        sst: '',
+                        contact_number: '',
+                        email: '',
+                        address: '',
+                        invoice_template: 'navy_wave',
+                        body_style: 'corporate_navy',
+                        account_title: '',
+                        bank_name: '',
+                        bank_branch_code: '',
+                        account_no: '',
+                        iban: '',
+                        cnic: '',
+                        ddo_code: '',
+                        status: 'active',
+                        is_default: false
+                    },
+                    openCreate() {
+                        this.infoOpen = true;
+                        this.bankOpen = true;
+                        this.createModalOpen = true;
+                    },
+                    openEdit(comp) {
+                        if (comp.is_official_fixed && !this.isAdminUser) {
+                            return;
+                        }
+                        this.editCompany = Object.assign({
+                            vendor_ag_sindh: '',
+                            account_title: '',
+                            bank_name: '',
+                            bank_branch_code: '',
+                            account_no: '',
+                            iban: '',
+                            cnic: '',
+                            ddo_code: '',
+                            status: 'active',
+                            is_official_fixed: false
+                        }, comp);
+                        if (!this.editCompany.invoice_template) this.editCompany.invoice_template = 'navy_wave';
+                        if (!this.editCompany.body_style) this.editCompany.body_style = 'corporate_navy';
+                        this.editInfoOpen = true;
+                        this.editBankOpen = true;
+                        this.editModalOpen = true;
+                    },
+                    requestProtectedEdit(comp) {
+                        if (this.isThirdOrHigherAdminUser) {
+                            return;
+                        }
+                        if (!comp.is_official_fixed && !this.isSecondaryAdminUser) {
+                            this.editAdminPassword = '';
+                            this.openEdit(comp);
+                            return;
+                        }
+                        if (!this.isAdminUser) {
+                            return;
+                        }
+                        this.pwdModalMode = 'edit';
+                        this.pwdTargetCompany = comp;
+                        this.pwdFormId = '';
+                        this.pwdModalTitle = this.isSecondAdminUser ? '2nd Admin Password Required' : 'System Admin Password Required';
+                        this.pwdModalSub = this.isSecondAdminUser
+                            ? 'Enter your 2nd Admin login password to edit company "' + comp.company_name + '".'
+                            : 'Enter Primary System Administrator password to edit company "' + comp.company_name + '".';
+                        this.pwdInput = '';
+                        this.pwdError = '';
+                        this.pwdModalOpen = true;
+                    },
+                    requestProtectedDelete(formId, name, isOfficial) {
+                        if (this.isSecondaryAdminUser) {
+                            return;
+                        }
+                        if (isOfficial) {
+                            if (!this.isAdminUser) {
+                                return;
+                            }
+                            this.pwdModalMode = 'delete';
+                            this.pwdTargetCompany = null;
+                            this.pwdFormId = formId;
+                            this.pwdModalTitle = 'System Admin Password Required to Delete';
+                            this.pwdModalSub = 'Official fixed company "' + name + '" is protected. Enter Primary System Administrator password to permanently delete it.';
+                            this.pwdInput = '';
+                            this.pwdError = '';
+                            this.pwdModalOpen = true;
+                            return;
+                        }
+                        this.confirmDeleteCompany(formId, name);
+                    },
+                    async submitAdminPasswordCheck() {
+                        if (this.pwdChecking) return;
+                        if (!this.pwdInput || this.pwdInput.trim() === '') {
+                            this.pwdError = 'Please enter your Admin password.';
+                            return;
+                        }
+                        this.pwdChecking = true;
+                        this.pwdError = '';
+                        try {
+                            const res = await fetch('{{ route('companies.verify-admin-password') }}', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                },
+                                body: JSON.stringify({ password: this.pwdInput, mode: this.pwdModalMode })
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data.valid) {
+                                this.pwdError = data.message || 'Incorrect Admin password.';
+                                return;
+                            }
+                            const verifiedPass = this.pwdInput;
+                            this.pwdModalOpen = false;
+                            if (this.pwdModalMode === 'edit' && this.pwdTargetCompany) {
+                                this.editAdminPassword = verifiedPass;
+                                this.openEdit(this.pwdTargetCompany);
+                            } else if (this.pwdModalMode === 'delete' && this.pwdFormId) {
+                                const form = document.getElementById(this.pwdFormId);
+                                if (form) {
+                                    let passEl = form.querySelector('input[name=admin_password]');
+                                    if (!passEl) {
+                                        passEl = document.createElement('input');
+                                        passEl.type = 'hidden';
+                                        passEl.name = 'admin_password';
+                                        form.appendChild(passEl);
+                                    }
+                                    passEl.value = verifiedPass;
+                                    form.submit();
+                                }
+                            }
+                        } catch (err) {
+                            this.pwdError = 'Could not verify Admin password. Please try again.';
+                        } finally {
+                            this.pwdChecking = false;
+                        }
+                    },
+                    confirmDeleteCompany(formId, name) {
+                        window.openConfirmDeleteModal('Are you sure you want to delete company "' + name + '"?', function () {
+                            document.getElementById(formId)?.submit();
+                        });
+                    },
+                    async downloadCompaniesPdf() {
+                        const grid = document.querySelector('.cmp-cards-grid');
+                        if (!grid || !grid.querySelector('.cmp-card')) {
+                            window.erpPopup.warning('No company cards are available to download.');
+                            return;
+                        }
+                        if (this.pdfDownloading) return;
+                        if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+                            window.erpPopup.info('The PDF library is still loading. Please try again in a moment.');
+                            return;
+                        }
+
+                        this.pdfDownloading = true;
+                        const holder = document.createElement('div');
+
+                        try {
+                            if (document.fonts && document.fonts.ready) {
+                                await document.fonts.ready;
+                            }
+
+                            const cardWidth = 392;
+                            const gap = 18;
+                            const padding = 12;
+                            const rowWidth = (cardWidth * 3) + (gap * 2);
+
+                            holder.style.position = 'fixed';
+                            holder.style.left = '-12000px';
+                            holder.style.top = '0';
+                            holder.style.width = (rowWidth + (padding * 2)) + 'px';
+                            holder.style.background = '#ecf2f8';
+                            holder.style.padding = padding + 'px';
+                            holder.style.display = 'flex';
+                            holder.style.flexDirection = 'column';
+                            holder.style.gap = gap + 'px';
+                            holder.style.zIndex = '-1';
+
+                            const cards = Array.from(grid.querySelectorAll('.cmp-card')).map(card => card.cloneNode(true));
+                            const rows = [];
+
+                            for (let i = 0; i < cards.length; i += 3) {
+                                const row = document.createElement('div');
+                                row.style.display = 'flex';
+                                row.style.alignItems = 'stretch';
+                                row.style.gap = gap + 'px';
+                                row.style.width = rowWidth + 'px';
+
+                                cards.slice(i, i + 3).forEach(card => {
+                                    card.style.width = cardWidth + 'px';
+                                    card.style.maxWidth = cardWidth + 'px';
+                                    card.style.boxSizing = 'border-box';
+                                    row.appendChild(card);
+                                });
+
+                                holder.appendChild(row);
+                                rows.push(row);
+                            }
+
+                            document.body.appendChild(holder);
+
+                            const rowCanvases = [];
+                            for (const row of rows) {
+                                rowCanvases.push(await window.html2canvas(row, {
+                                    scale: 2,
+                                    backgroundColor: '#ecf2f8',
+                                    useCORS: true
+                                }));
+                            }
+
+                            const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                            const pageWidth = pdf.internal.pageSize.getWidth();
+                            const pageHeight = pdf.internal.pageSize.getHeight();
+                            const margin = 8;
+                            const contentWidth = pageWidth - (margin * 2);
+                            const contentHeight = pageHeight - (margin * 2);
+                            let cursorY = margin;
+
+                            rowCanvases.forEach((canvas, index) => {
+                                let drawWidth = contentWidth;
+                                let drawHeight = (canvas.height * contentWidth) / canvas.width;
+
+                                if (drawHeight > contentHeight) {
+                                    drawHeight = contentHeight;
+                                    drawWidth = (canvas.width * drawHeight) / canvas.height;
+                                }
+
+                                if (index > 0 && cursorY + drawHeight > pageHeight - margin) {
+                                    pdf.addPage();
+                                    cursorY = margin;
+                                }
+
+                                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                                const offsetX = margin + ((contentWidth - drawWidth) / 2);
+                                pdf.addImage(imgData, 'JPEG', offsetX, cursorY, drawWidth, drawHeight);
+                                cursorY += drawHeight + 6;
+                            });
+
+                            const stamp = new Date().toISOString().slice(0, 10);
+                            pdf.save('configured-companies-' + stamp + '.pdf');
+                        } catch (error) {
+                            console.error(error);
+                            window.erpPopup.warning('Unable to generate the PDF right now. Please try again.');
+                        } finally {
+                            if (holder.parentNode) {
+                                holder.parentNode.removeChild(holder);
+                            }
+                            this.pdfDownloading = false;
+                        }
+                    }
+                };
+            }
+        </script>
     </div>
 </x-app-layout>

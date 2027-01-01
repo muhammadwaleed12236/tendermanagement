@@ -57,7 +57,29 @@
     .chq-excel-export-grid-4 {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
+        gap: 8px;
+    }
+    .chq-excel-theme-btn {
+        padding: 10px 10px !important;
+        font-size: 11.5px !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+        border-radius: 9px !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14) !important;
+    }
+    .chq-excel-theme-btn.is-combined {
+        background: linear-gradient(135deg, var(--erp-primary-dark, #00449E) 0%, var(--erp-primary, #0866D9) 100%) !important;
+    }
+    .chq-excel-theme-btn.is-dept {
+        background: linear-gradient(135deg, #047857 0%, #10B981 100%) !important;
+    }
+    .chq-excel-theme-btn.is-company {
+        background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%) !important;
+    }
+    .chq-excel-theme-btn.is-details {
+        background: linear-gradient(135deg, #B45309 0%, #F59E0B 100%) !important;
     }
     .chq-edit-bottom-split {
         display: grid;
@@ -389,28 +411,22 @@
                         </svg>
                     </div>
                 </div>
-                <div class="chq-card-body" style="display:flex;align-items:center;flex:1;padding:10px 12px;">
+                <div class="chq-card-body" style="display:flex;align-items:center;flex:1;padding:12px;">
                     <div class="chq-excel-actions-row" style="width:100%;">
-                        <label class="chq-btn chq-btn-green" style="width:100%;padding:8px 12px;font-size:12px;justify-content:center;margin:0;text-align:center;white-space:nowrap;cursor:pointer;">
-                            <i class="fa-solid fa-file-excel"></i>
-                            <span x-text="importingSheet1 ? 'Importing Excel...' : 'Import Excel (.xlsx)'"></span>
-                            <input type="file" accept=".xlsx,.xls" style="display:none;" @change="uploadSheetExcel($event, 'department_copy')">
-                        </label>
-
                         <div class="chq-excel-export-grid-4">
-                            <button type="button" @click="exportLiveExcel('combined')" class="chq-btn chq-btn-navy" style="padding:7px 8px;font-size:11px;justify-content:center;white-space:nowrap;" title="Export Combined KA Department + Company Excel">
+                            <button type="button" @click="exportLiveExcel('combined')" class="chq-btn chq-excel-theme-btn is-combined" title="Export Combined KA Department + Company Excel">
                                 <i class="fa-solid fa-file-excel"></i>
                                 <span>Combined (.xlsx)</span>
                             </button>
-                            <button type="button" @click="exportLiveExcel('department_copy')" class="chq-btn chq-btn-green" style="padding:7px 8px;font-size:11px;justify-content:center;white-space:nowrap;" title="Export Department Copy Sheet-1 Excel">
+                            <button type="button" @click="exportLiveExcel('department_copy')" class="chq-btn chq-excel-theme-btn is-dept" title="Export Department Copy Sheet-1 Excel">
                                 <i class="fa-solid fa-file-excel"></i>
                                 <span>Dept Copy (.xlsx)</span>
                             </button>
-                            <button type="button" @click="exportLiveExcel('company_sheet')" class="chq-btn chq-btn-blue" style="padding:7px 8px;font-size:11px;justify-content:center;white-space:nowrap;" title="Export Company AGPR Sheet Excel">
+                            <button type="button" @click="exportLiveExcel('company_sheet')" class="chq-btn chq-excel-theme-btn is-company" title="Export Company AGPR Sheet Excel">
                                 <i class="fa-solid fa-file-excel"></i>
                                 <span>Company Sheet (.xlsx)</span>
                             </button>
-                            <button type="button" @click="exportLiveExcel('office_record')" class="chq-btn chq-btn-purple" style="padding:7px 8px;font-size:11px;justify-content:center;white-space:nowrap;" title="Export Exact Cheque Details Profit Excel">
+                            <button type="button" @click="exportLiveExcel('office_record')" class="chq-btn chq-excel-theme-btn is-details" title="Export Exact Cheque Details Profit Excel">
                                 <i class="fa-solid fa-file-excel"></i>
                                 <span>Cheque Details (.xlsx)</span>
                             </button>
@@ -473,6 +489,13 @@
                         <table class="chq-table-navy chq-recon-tbl" style="font-size:11px;width:100%;">
                             <thead>
                                 <tr>
+                                    <th style="width:36px;" title="Select 2+ Pending Bills of same Vendor to Combine">
+                                        <input type="checkbox"
+                                               :checked="pendingBills.length > 0 && selectedCombineBills.length === pendingBills.length"
+                                               @change="toggleSelectAllPendingCombine($event.target.checked)"
+                                               style="width:14px;height:14px;accent-color:#0866D9;cursor:pointer;"
+                                               title="Select all pending bills">
+                                    </th>
                                     <th style="width:42px;">Sr.</th>
                                     <th>Bill #</th>
                                     <th>Company Name</th>
@@ -482,12 +505,23 @@
                                     <th>Est. Chq (18% GST)</th>
                                     <th>Est. Chq (15% SST)</th>
                                     <th>Matched / Closest #</th>
-                                    <th style="min-width:138px;">Status &amp; Action</th>
+                                    <th style="min-width:148px;">Status &amp; Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <template x-for="(b, bIdx) in billsStatus" :key="b.id">
                                     <tr :class="b.reconcile_status === 'pending' ? 'chq-row-pending-hl' : 'chq-row-matched-soft'">
+                                        <td style="text-align:center;">
+                                            <template x-if="b.reconcile_status === 'pending'">
+                                                <input type="checkbox"
+                                                       :checked="isBillSelectedForCombine(b.id)"
+                                                       @change="toggleBillForCombine(b.id)"
+                                                       style="width:15px;height:15px;accent-color:#0866D9;cursor:pointer;">
+                                            </template>
+                                            <template x-if="b.reconcile_status !== 'pending'">
+                                                <span style="color:#94A3B8;font-size:11px;">&mdash;</span>
+                                            </template>
+                                        </td>
                                         <td x-text="String(bIdx + 1).padStart(2, '0')"></td>
                                         <td style="font-weight:800;color:#0866D9;" x-text="b.bill_number"></td>
                                         <td style="font-weight:700;" x-text="b.company_name"></td>
@@ -500,12 +534,12 @@
                                         <td style="font-weight:800;" x-text="'Rs. ' + fmt(b.bill_amount)"></td>
                                         <td x-text="'Rs. ' + fmt(b.expected_cheque_gst18)"></td>
                                         <td x-text="'Rs. ' + fmt(b.expected_cheque_sst20)"></td>
-                                        <td style="font-family:monospace;font-weight:800;">
+                                        <td style="font-weight:800;">
                                             <template x-if="b.matched_token_number">
                                                 <span style="color:#15803D;" x-text="b.matched_token_number"></span>
                                             </template>
                                             <template x-if="!b.matched_token_number && b.suggested_cheque">
-                                                <span style="display:inline-block;padding:2px 7px;border-radius:6px;background:#FFF7ED;border:1px solid #FDBA74;color:#C2410C;font-size:10.5px;font-family:sans-serif;"
+                                                <span style="display:inline-block;padding:2px 7px;border-radius:6px;background:#FFF7ED;border:1px solid #FDBA74;color:#C2410C;font-size:10.5px;"
                                                       x-text="'Closest: #' + b.suggested_cheque.token_number + ' (Diff Rs. ' + fmt(b.suggested_cheque.variance) + ')'"></span>
                                             </template>
                                             <template x-if="!b.matched_token_number && !b.suggested_cheque">
@@ -514,8 +548,10 @@
                                         </td>
                                         <td>
                                             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;">
-                                                <span x-show="b.reconcile_status === 'matched'" style="padding:2px 8px;border-radius:9999px;background:#DCFCE7;color:#15803D;font-weight:800;font-size:10.5px;">Matched ✓</span>
-                                                <span x-show="b.reconcile_status === 'cleared'" style="padding:2px 8px;border-radius:9999px;background:#DBEAFE;color:#1D4ED8;font-weight:800;font-size:10.5px;">Cleared ✓</span>
+                                                <span x-show="b.reconcile_status === 'matched' && !b.is_combined_match" style="padding:2px 8px;border-radius:9999px;background:#DCFCE7;color:#15803D;font-weight:800;font-size:10.5px;">Matched ✓</span>
+                                                <span x-show="b.reconcile_status === 'matched' && b.is_combined_match" style="padding:2px 8px;border-radius:9999px;background:#DCFCE7;border:1px solid #86EFAC;color:#15803D;font-weight:800;font-size:10.5px;">Matched (Combined) ✓</span>
+                                                <span x-show="b.reconcile_status === 'cleared' && !b.is_combined_match" style="padding:2px 8px;border-radius:9999px;background:#DBEAFE;color:#1D4ED8;font-weight:800;font-size:10.5px;">Cleared ✓</span>
+                                                <span x-show="b.reconcile_status === 'cleared' && b.is_combined_match" style="padding:2px 8px;border-radius:9999px;background:#DBEAFE;border:1px solid #93C5FD;color:#1D4ED8;font-weight:800;font-size:10.5px;">Cleared (Combined) ✓</span>
                                                 <span x-show="b.reconcile_status === 'pending'" style="padding:2px 8px;border-radius:9999px;background:#FEE2E2;border:1px solid #F87171;color:#B91C1C;font-weight:800;font-size:10.5px;">Pending Cheque</span>
                                                 <template x-if="b.reconcile_status === 'pending' && unmatchedChequeRowsCount > 0">
                                                     <button type="button"
@@ -534,12 +570,36 @@
                                 </template>
                                 <template x-if="!billsStatus || billsStatus.length === 0">
                                     <tr>
-                                        <td colspan="10" style="padding:18px;color:#64748b;font-weight:600;">No bills found in Bills Registry for this Department / Cost Centre.</td>
+                                        <td colspan="11" style="padding:18px;color:#64748b;font-weight:600;">No bills found in Bills Registry for this Department / Cost Centre.</td>
                                     </tr>
                                 </template>
                             </tbody>
                         </table>
                     </div>
+
+                    <!-- Combined Selected Bills Action Strip (Shows whenever 1+ Pending Bills Checked) -->
+                    <template x-if="selectedCombineBills.length > 0">
+                        <div style="margin-top:10px;padding:9px 14px;border-radius:10px;background:#FFFFFF;border:1.5px solid #93C5FD;box-shadow:0 3px 10px rgba(8,102,217,0.08);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+                                <button type="button"
+                                        @click="openCombineBillsModal()"
+                                        class="chq-btn chq-btn-amber"
+                                        style="padding:7px 14px;font-size:12px;color:#0F172A !important;font-weight:800;border:1px solid #D97706;">
+                                    <i class="fa-solid fa-code-merge"></i>
+                                    <span>Combine Selected Bills</span>
+                                </button>
+                                <span style="font-size:12.5px;font-weight:800;color:#0B2863;">
+                                    Selected Bills: <span style="color:#0866D9;" x-text="selectedCombineBills.length"></span>
+                                    <span style="color:#94A3B8;margin:0 6px;">|</span>
+                                    Total Bill Amount: <span style="color:#15803D;" x-text="'Rs. ' + fmt(selectedCombineTotal)"></span>
+                                </span>
+                            </div>
+                            <button type="button" @click="selectedCombineBillIds = []"
+                                    style="background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">
+                                Clear Selection
+                            </button>
+                        </div>
+                    </template>
                 </div>
             </div>
         </template>
@@ -652,8 +712,8 @@
                                         <tr :class="(billsStatus && billsStatus.length > 0 && !row.bill_id) ? 'chq-row-unmatched-s1' : ''">
                                             <td style="font-weight:700;color:#475569;" x-text="String(idx + 1).padStart(2, '0')"></td>
                                             <td><input :id="'chq-row-company-department_copy-' + idx" type="text" x-model="row.company_name" list="chq-companies-datalist" class="chq-grid-input"></td>
-                                            <td><input type="text" x-model="row.token_number" class="chq-grid-input" style="font-family:monospace;"></td>
-                                            <td><input type="text" x-model="row.document_number" class="chq-grid-input" style="font-weight:700;font-family:monospace;"></td>
+                                            <td><input type="text" x-model="row.token_number" class="chq-grid-input" style="font-weight:600;"></td>
+                                            <td><input type="text" x-model="row.document_number" class="chq-grid-input" style="font-weight:700;"></td>
                                             <td><input type="date" x-model="row.cheque_date" class="chq-grid-input"></td>
                                             <td>
                                                 <div style="display:flex;flex-direction:column;gap:3px;">
@@ -672,6 +732,10 @@
                                                             <option :value="b.id" :selected="String(row.bill_id) === String(b.id)" x-text="b.bill_number + ' - ' + b.company_name + ' (' + fmt(b.bill_amount) + ')'"></option>
                                                         </template>
                                                     </select>
+                                                    <template x-if="Array.isArray(row.combined_bill_ids) && row.combined_bill_ids.length > 1">
+                                                        <div style="font-size:9.5px;font-weight:800;color:#15803D;background:#DCFCE7;border:1px solid #86EFAC;border-radius:5px;padding:1px 5px;text-align:center;"
+                                                             x-text="'Combined (' + row.combined_bill_ids.length + ' Bills: #' + (row.matched_bill_number || '') + ')'"></div>
+                                                    </template>
                                                     <template x-if="!row.bill_id && pendingBills.length > 0">
                                                         <button type="button"
                                                                 @click="findAndConfirmClosestMatch({ rowIndex: idx })"
@@ -789,8 +853,8 @@
                                             <td><input type="text" x-model="row.cost_center" class="chq-grid-input" style="font-weight:800;text-transform:uppercase;"></td>
                                             <td><input type="text" x-model="row.department_name" class="chq-grid-input"></td>
                                             <td><input :id="'chq-row-company-office_record-' + idx" type="text" x-model="row.company_name" list="chq-companies-datalist" class="chq-grid-input" style="font-weight:700;"></td>
-                                            <td><input type="text" x-model="row.token_number" class="chq-grid-input" style="font-family:monospace;"></td>
-                                            <td><input type="text" x-model="row.document_number" class="chq-grid-input" style="font-weight:700;font-family:monospace;"></td>
+                                            <td><input type="text" x-model="row.token_number" class="chq-grid-input" style="font-weight:600;"></td>
+                                            <td><input type="text" x-model="row.document_number" class="chq-grid-input" style="font-weight:700;"></td>
                                             <td><input type="date" x-model="row.cheque_date" class="chq-grid-input"></td>
                                             <td><input type="number" step="1" min="0" x-model.number="row.cheque_amount" @input="recalcOfficeRow(row)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
                                             <td><input type="number" step="1" min="0" x-model.number="row.bill_amount" @input="recalcOfficeRow(row)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
@@ -861,71 +925,89 @@
                 </div>
                 <div class="chq-card-body" style="display:flex;flex-direction:column;gap:12px;">
                     <div class="chq-kpi-grid-6">
-                        <div style="padding:10px 8px;border-radius:10px;background:#eff6ff;border:1.5px solid #bfdbfe;text-align:center;">
-                            <div style="font-size:11px;font-weight:700;color:#1d4ed8;">Total Cheques</div>
-                            <div style="font-size:17px;font-weight:900;color:#0f172a;margin-top:4px;" x-text="String(deptSummary.count).padStart(2, '0')"></div>
+                        <div class="chq-sec4-kpi" style="background:#EFF6FF;border:1.5px solid #BFDBFE;">
+                            <div class="chq-sec4-kpi-head">
+                                <span class="chq-sec4-kpi-ico" style="background:#1D4ED8;"><i class="fa-solid fa-money-check"></i></span>
+                                <span style="font-size:10px;font-weight:700;color:#1D4ED8;line-height:1.15;">Total Cheques</span>
+                            </div>
+                            <div style="font-size:15px;font-weight:900;color:#0F172A;" x-text="String(deptSummary.count).padStart(2, '0')"></div>
                         </div>
-                        <div style="padding:10px 8px;border-radius:10px;background:#ecfdf5;border:1.5px solid #a7f3d0;text-align:center;">
-                            <div style="font-size:11px;font-weight:700;color:#047857;">Total Bill (S1)</div>
-                            <div style="font-size:13px;font-weight:900;color:#0f172a;margin-top:6px;">Rs. <span x-text="fmt(deptSummary.bill)"></span></div>
+                        <div class="chq-sec4-kpi" style="background:#ECFDF5;border:1.5px solid #A7F3D0;">
+                            <div class="chq-sec4-kpi-head">
+                                <span class="chq-sec4-kpi-ico" style="background:#047857;"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                                <span style="font-size:10px;font-weight:700;color:#047857;line-height:1.15;">Total Bill (S1)</span>
+                            </div>
+                            <div style="font-size:13px;font-weight:900;color:#0F172A;white-space:nowrap;">Rs. <span x-text="fmt(deptSummary.bill)"></span></div>
                         </div>
-                        <div style="padding:10px 8px;border-radius:10px;background:#fff1f2;border:1.5px solid #fecdd3;text-align:center;">
-                            <div style="font-size:11px;font-weight:700;color:#be123c;">Total Deduction</div>
-                            <div style="font-size:13px;font-weight:900;color:#be123c;margin-top:6px;">Rs. <span x-text="fmt(deptSummary.ded)"></span></div>
+                        <div class="chq-sec4-kpi" style="background:#FFF1F2;border:1.5px solid #FECDD3;">
+                            <div class="chq-sec4-kpi-head">
+                                <span class="chq-sec4-kpi-ico" style="background:#BE123C;"><i class="fa-solid fa-percent"></i></span>
+                                <span style="font-size:10px;font-weight:700;color:#BE123C;line-height:1.15;">Total Deduction</span>
+                            </div>
+                            <div style="font-size:13px;font-weight:900;color:#BE123C;white-space:nowrap;">Rs. <span x-text="fmt(deptSummary.ded)"></span></div>
                         </div>
-                        <div style="padding:10px 8px;border-radius:10px;background:#f0fdfa;border:1.5px solid #99f6e4;text-align:center;">
-                            <div style="font-size:11px;font-weight:700;color:#0f766e;">Net Payable Dept</div>
-                            <div style="font-size:13px;font-weight:900;color:#0f172a;margin-top:6px;">Rs. <span x-text="fmt(deptSummary.netPayable)"></span></div>
+                        <div class="chq-sec4-kpi" style="background:#F0FDFA;border:1.5px solid #99F6E4;">
+                            <div class="chq-sec4-kpi-head">
+                                <span class="chq-sec4-kpi-ico" style="background:#0F766E;"><i class="fa-solid fa-money-bill-wave"></i></span>
+                                <span style="font-size:10px;font-weight:700;color:#0F766E;line-height:1.15;">Net Payable</span>
+                            </div>
+                            <div style="font-size:13px;font-weight:900;color:#0F172A;white-space:nowrap;">Rs. <span x-text="fmt(deptSummary.netPayable)"></span></div>
                         </div>
-                        <div style="padding:10px 8px;border-radius:10px;background:#fefce8;border:1.5px solid #fde047;text-align:center;">
-                            <div style="font-size:11px;font-weight:700;color:#854d0e;">Office Profit (S2)</div>
-                            <div style="font-size:13px;font-weight:900;color:#713f12;margin-top:6px;">Rs. <span x-text="fmt(sheet2Totals.vendor_profit)"></span></div>
+                        <div class="chq-sec4-kpi" style="background:#FEFCE8;border:1.5px solid #FDE047;">
+                            <div class="chq-sec4-kpi-head">
+                                <span class="chq-sec4-kpi-ico" style="background:#B45309;"><i class="fa-solid fa-sack-dollar"></i></span>
+                                <span style="font-size:10px;font-weight:700;color:#854D0E;line-height:1.15;">Office Profit</span>
+                            </div>
+                            <div style="font-size:13px;font-weight:900;color:#713F12;white-space:nowrap;">Rs. <span x-text="fmt(sheet2Totals.vendor_profit)"></span></div>
                         </div>
-                        <div style="padding:10px 8px;border-radius:10px;background:#f5f3ff;border:1.5px solid #ddd6fe;text-align:center;">
-                            <div style="font-size:11px;font-weight:700;color:#6d28d9;">Final Balance</div>
-                            <div style="font-size:13px;font-weight:900;margin-top:6px;" :style="deptSummary.finalBalance < 0 ? 'color:#dc2626;' : 'color:#15803d;'">Rs. <span x-text="fmt(deptSummary.finalBalance)"></span></div>
+                        <div class="chq-sec4-kpi" style="background:#F0F9FF;border:1.5px solid #7DD3FC;">
+                            <div class="chq-sec4-kpi-head">
+                                <span class="chq-sec4-kpi-ico" style="background:#0369A1;"><i class="fa-solid fa-scale-balanced"></i></span>
+                                <span style="font-size:10px;font-weight:700;color:#0369A1;line-height:1.15;">Final Balance</span>
+                            </div>
+                            <div style="font-size:13px;font-weight:900;white-space:nowrap;" :style="deptSummary.finalBalance < 0 ? { color: '#DC2626' } : { color: '#15803D' }">Rs. <span x-text="fmt(deptSummary.finalBalance)"></span></div>
                         </div>
                     </div>
 
-                    <!-- Excel Settlement Inputs (Online / Previous O/S / Cash Advance / Paid Amount) -->
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:10px;background:#F8FBFF;border:1px solid #BFDBFE;border-radius:10px;">
+                    <!-- Excel Settlement Inputs (Clean 2-Column Software Grid — No Date Clipping!) -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:10px 14px;padding:12px 14px;background:#F8FBFF;border:1.5px solid #BFDBFE;border-radius:11px;align-items:start;">
                         <div>
                             <label class="chq-label">Online Fee / Chq (Rs.)</label>
                             <input type="number" step="0.01" name="online_fee_per_cheque" x-model.number="onlineFeePerCheque" class="chq-input">
                         </div>
                         <div>
-                            <label class="chq-label">Previous O/S (Rs.)</label>
-                            <div style="display:flex;gap:4px;">
-                                <input type="number" step="0.01" name="previous_os_amount" x-model.number="previousOsAmount" class="chq-input" style="flex:1;">
-                                <input type="date" name="previous_os_date" x-model="previousOsDate" class="chq-input" style="width:116px;">
+                            <label class="chq-label">Previous O/S (Rs.) &amp; Date</label>
+                            <div style="display:flex;gap:6px;align-items:center;">
+                                <input type="number" step="0.01" name="previous_os_amount" x-model.number="previousOsAmount" class="chq-input" style="flex:1;min-width:0;">
+                                <input type="date" name="previous_os_date" x-model="previousOsDate" class="chq-input" style="width:142px;flex-shrink:0;padding:0 6px;font-size:12px;">
                             </div>
                         </div>
-                        <div style="grid-column:span 2 / span 2;">
-                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                        <div>
+                            <label class="chq-label">Paid Amount (Rs.) &amp; Date</label>
+                            <div style="display:flex;gap:6px;align-items:center;">
+                                <input type="number" step="0.01" name="paid_amount" x-model.number="paidAmount" class="chq-input" style="flex:1;min-width:0;">
+                                <input type="date" name="paid_amount_date" x-model="paidAmountDate" class="chq-input" style="width:142px;flex-shrink:0;padding:0 6px;font-size:12px;">
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
                                 <label class="chq-label" style="margin:0;">
-                                    Cash Advance Payments (Total: Rs. <span x-text="fmt(deptSummary.cashAdv)"></span>)
+                                    Cash Advance (Total: Rs. <span x-text="fmt(deptSummary.cashAdv)"></span>)
                                 </label>
-                                <button type="button" @click="addCashAdvanceEntry()" class="chq-btn chq-btn-blue" style="padding:2px 8px;font-size:10.5px;">
+                                <button type="button" @click="addCashAdvanceEntry()" class="chq-btn chq-btn-blue" style="padding:2px 9px;font-size:10.5px;">
                                     + Add Cash Advance
                                 </button>
                             </div>
-                            <div style="display:flex;flex-direction:column;gap:5px;">
+                            <div style="display:flex;flex-direction:column;gap:6px;">
                                 <template x-for="(ca, caIdx) in cashAdvanceEntries" :key="caIdx">
-                                    <div style="display:flex;gap:5px;align-items:center;">
-                                        <input type="number" step="0.01" x-model.number="ca.amount" placeholder="Amount (Rs.)" class="chq-input" style="flex:1;">
-                                        <input type="date" x-model="ca.date" class="chq-input" style="width:126px;">
-                                        <button type="button" @click="removeCashAdvanceEntry(caIdx)" class="tr-act-btn tr-act-delete" title="Remove Entry" style="width:28px;height:28px;">
+                                    <div style="display:flex;gap:6px;align-items:center;">
+                                        <input type="number" step="0.01" x-model.number="ca.amount" placeholder="Amount (Rs.)" class="chq-input" style="flex:1;min-width:0;">
+                                        <input type="date" x-model="ca.date" class="chq-input" style="width:142px;flex-shrink:0;padding:0 6px;font-size:12px;">
+                                        <button type="button" @click="removeCashAdvanceEntry(caIdx)" class="tr-act-btn tr-act-delete" title="Remove Entry" style="width:30px;height:30px;flex-shrink:0;">
                                             <i class="fa-solid fa-xmark text-[11px]"></i>
                                         </button>
                                     </div>
                                 </template>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="chq-label">Paid Amount (Rs.)</label>
-                            <div style="display:flex;gap:4px;">
-                                <input type="number" step="0.01" name="paid_amount" x-model.number="paidAmount" class="chq-input" style="flex:1;">
-                                <input type="date" name="paid_amount_date" x-model="paidAmountDate" class="chq-input" style="width:116px;">
                             </div>
                         </div>
                     </div>
@@ -1012,8 +1094,8 @@
             </div>
         </div>
 
-        <!-- Centered Action Buttons Row -->
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:4px 0;">
+        <!-- Action Buttons Wrapped inside Clean Software Container Box -->
+        <div class="chq-bottom-bar-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;">
             <button type="button" @click="submitForm('{{ $isEdit ? 'update' : 'save' }}')" class="chq-btn chq-btn-green" style="padding:10px 26px;font-size:13.5px;">
                 <i class="fa-solid fa-floppy-disk"></i>
                 <span>{{ $isEdit ? 'Update Entry' : 'Save Entry' }}</span>
@@ -1028,4 +1110,167 @@
             </a>
         </div>
     </form>
+
+    <!-- Combined Multi-Bill Payment Matching Modal -->
+    <div x-show="combineModal.open"
+         x-cloak
+         style="position:fixed;inset:0;z-index:80;background:rgba(15,23,42,0.58);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
+        <div @click.away="closeCombineModal()"
+             style="width:100%;max-width:760px;background:#FFFFFF;border-radius:14px;border:2px solid #0866D9;box-shadow:0 24px 48px rgba(11,40,99,0.28);overflow:hidden;">
+            <!-- Header -->
+            <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;">
+                    <i class="fa-solid fa-code-merge"></i>
+                    <span>Combined Payment Matching</span>
+                </div>
+                <button type="button" @click="closeCombineModal()"
+                        style="width:30px;height:30px;border-radius:8px;border:none;background:rgba(255,255,255,0.2);color:#FFFFFF;font-size:18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">&times;</button>
+            </div>
+
+            <!-- Body -->
+            <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px;background:#FAFCFF;">
+                <!-- Top Company & Department Strip -->
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:10px 14px;background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:10px;">
+                    <div>
+                        <div style="font-size:10.5px;font-weight:700;color:#64748B;">Company Name</div>
+                        <div style="font-size:13.5px;font-weight:800;color:#0B2863;" x-text="combineModal.companyName"></div>
+                    </div>
+                    <div>
+                        <div style="font-size:10.5px;font-weight:700;color:#64748B;">Department</div>
+                        <div style="font-size:13.5px;font-weight:800;color:#0866D9;" x-text="combineModal.departmentName"></div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Workspace: Left Selected Bills | Right AGPR Payment Details -->
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px;align-items:stretch;">
+                    <!-- Left: Selected Bills -->
+                    <div style="background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:11px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;">
+                        <div>
+                            <div style="font-size:12.5px;font-weight:800;color:#0B2863;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+                                <i class="fa-solid fa-file-invoice" style="color:#0866D9;"></i>
+                                <span>Selected Bills (<span x-text="combineModal.bills.length"></span>)</span>
+                            </div>
+                            <table class="chq-table-navy" style="font-size:11.5px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:36px;">#</th>
+                                        <th>Bill No.</th>
+                                        <th>Bill Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="(sb, sbIdx) in combineModal.bills" :key="sb.id">
+                                        <tr>
+                                            <td style="font-weight:700;" x-text="sbIdx + 1"></td>
+                                            <td style="font-weight:800;color:#0866D9;" x-text="sb.bill_number"></td>
+                                            <td style="font-weight:800;" x-text="'Rs. ' + fmt(sb.bill_amount)"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#FEF9C3;border:1.5px solid #FDE047;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:900;color:#854D0E;">
+                            <span>Total Bill Amount</span>
+                            <span style="color:#0B2863;" x-text="'Rs. ' + fmt(combineModal.totalBillAmount)"></span>
+                        </div>
+                    </div>
+
+                    <!-- Right: AGPR Payment Details -->
+                    <div style="background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:10px;">
+                        <div style="font-size:12.5px;font-weight:800;color:#0B2863;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <span><i class="fa-solid fa-money-check-dollar mr-1" style="color:#15803D;"></i> AGPR Payment Details</span>
+                        </div>
+
+                        <!-- Quick Pick Existing Unmatched Cheques in Sheet-1 -->
+                        <template x-if="combineAvailableAgprRows.length > 0">
+                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                <span style="font-size:10.5px;font-weight:700;color:#64748B;">Quick Pick Unmatched AGPR Cheque:</span>
+                                <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                                    <template x-for="opt in combineAvailableAgprRows" :key="opt.idx">
+                                        <button type="button"
+                                                @click="fillCombineFromSheetRow(opt.idx)"
+                                                style="padding:3px 8px;border-radius:6px;font-size:10.5px;font-weight:800;cursor:pointer;"
+                                                :style="combineModal.matchedRowIndex === opt.idx ? 'background:#0866D9;color:#FFFFFF;border:1px solid #0052B4;' : 'background:#EFF6FF;color:#0B2863;border:1px solid #BFDBFE;'"
+                                                x-text="'Tok #' + (opt.row.token_number || '-') + ' (Rs. ' + fmt(opt.row.cheque_amount) + ')'">
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div>
+                            <label class="chq-label" style="margin-bottom:3px;">Payment / Token No. <span style="color:#DC2626;">*</span></label>
+                            <div style="display:flex;gap:6px;">
+                                <input type="text"
+                                       x-model="combineModal.tokenNumber"
+                                       @keydown.enter.prevent="lookupAgprTokenForCombine()"
+                                       placeholder="e.g. 034757"
+                                       class="chq-input"
+                                       style="flex:1;height:34px;font-weight:700;">
+                                <button type="button"
+                                        @click="lookupAgprTokenForCombine()"
+                                        :disabled="combineModal.searchingToken"
+                                        class="chq-btn chq-btn-blue"
+                                        style="height:34px;padding:0 12px;"
+                                        title="Search Token # in AGPR Records">
+                                    <i class="fa-solid" :class="combineModal.searchingToken ? 'fa-spinner fa-spin' : 'fa-magnifying-glass'"></i>
+                                </button>
+                            </div>
+                            <div x-show="combineModal.lookupMessage" x-text="combineModal.lookupMessage"
+                                 style="font-size:10.5px;font-weight:700;color:#0866D9;margin-top:3px;"></div>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <div>
+                                <label class="chq-label" style="margin-bottom:3px;">Payment Date <span style="color:#DC2626;">*</span></label>
+                                <input type="date" x-model="combineModal.paymentDate" class="chq-input" style="height:34px;font-size:12px;">
+                            </div>
+                            <div>
+                                <label class="chq-label" style="margin-bottom:3px;">Doc / Cheque #</label>
+                                <input type="text" x-model="combineModal.documentNumber" placeholder="Auto or Doc #" class="chq-input" style="height:34px;font-size:12px;">
+                            </div>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <div>
+                                <label class="chq-label" style="margin-bottom:3px;">Actual Payment Amount <span style="color:#DC2626;">*</span></label>
+                                <input type="number" step="1" min="0" x-model.number="combineModal.actualAmount" class="chq-input" style="height:34px;font-weight:800;">
+                            </div>
+                            <div>
+                                <label class="chq-label" style="margin-bottom:3px;">Tax Formula Mode</label>
+                                <select x-model="combineModal.taxMode" class="chq-input" style="height:34px;font-size:11.5px;padding:0 6px;">
+                                    <option value="without_tax">No Tax / POL</option>
+                                    <option value="gst_18_20">18% GST (20% AGPR)</option>
+                                    <option value="gst_18_80">18% GST (80% AGPR)</option>
+                                    <option value="gst_18_100">18% GST (100% AGPR)</option>
+                                    <option value="sst_15_20">15% SST (20% AGPR)</option>
+                                    <option value="sst_15_80">15% SST (80% AGPR)</option>
+                                    <option value="sst_15_100">15% SST (100% AGPR)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div style="padding:10px 14px;background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                    <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:9999px;font-size:12px;font-weight:800;"
+                         :style="combineDifferenceInfo.matched ? 'background:#DCFCE7;border:1px solid #86EFAC;color:#15803D;' : 'background:#FEF9C3;border:1px solid #FDE047;color:#854D0E;'">
+                        <i class="fa-solid" :class="combineDifferenceInfo.matched ? 'fa-circle-check' : 'fa-scale-balanced'"></i>
+                        <span x-text="combineDifferenceInfo.label"></span>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <button type="button" @click="closeCombineModal()" class="chq-btn chq-btn-light" style="padding:7px 14px;">
+                            Cancel
+                        </button>
+                        <button type="button" @click="confirmCombinedPayment()" class="chq-btn chq-btn-green" style="padding:7px 16px;">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Confirm Combined Payment</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

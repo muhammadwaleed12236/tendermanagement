@@ -42,12 +42,13 @@ class UserController extends Controller
         // Statistics
         $totalUsers = User::count();
         $activeUsers = User::where('status', 'active')->count();
+        $deactivatedUsers = User::where('status', 'inactive')->count();
         $adminUsers = User::whereIn('role', ['admin', 'manager'])->count();
         $staffUsers = User::whereIn('role', ['accountant', 'operator', 'auditor'])->count();
 
         $roles = PermissionService::ROLES;
 
-        return view('users.index', compact('users', 'totalUsers', 'activeUsers', 'adminUsers', 'staffUsers', 'roles'));
+        return view('users.index', compact('users', 'totalUsers', 'activeUsers', 'deactivatedUsers', 'adminUsers', 'staffUsers', 'roles'));
     }
 
     /**
@@ -141,6 +142,16 @@ class UserController extends Controller
             return back()->withErrors(['status' => 'You cannot deactivate your own logged-in account.']);
         }
 
+        // Safety check: Prevent secondary admins from deactivating the primary System Admin
+        if ($user->isPrimaryAdmin() && $validated['status'] === 'inactive' && !Auth::user()?->isPrimaryAdmin()) {
+            return back()->withErrors(['status' => 'Only the Primary System Administrator can deactivate the primary administrator account.']);
+        }
+
+        // Safety check: Prevent deactivating the only active administrator account
+        if ($validated['role'] === 'admin' && $validated['status'] === 'inactive' && $user->isActive() && User::where('role', 'admin')->where('status', 'active')->count() <= 1) {
+            return back()->withErrors(['status' => 'Cannot deactivate the only active administrator account.']);
+        }
+
         // Safety check: Prevent demoting yourself from admin
         if ($user->id === Auth::id() && $user->isAdmin() && $validated['role'] !== 'admin') {
             return back()->withErrors(['role' => 'You cannot remove admin role from your own account.']);
@@ -169,6 +180,10 @@ class UserController extends Controller
 
         $user->update($validated);
 
+        if ($user->status === 'inactive') {
+            $this->revokeUserRememberToken($user);
+        }
+
         ActivityLog::record(
             action: 'updated',
             module: 'Users',
@@ -184,6 +199,69 @@ class UserController extends Controller
         );
 
         return redirect()->route('users.index')->with('success', "User [{$user->name}] updated successfully.");
+    }
+
+    /**
+     * Activate or deactivate a user account immediately and terminate remembered sessions.
+     */
+    public function toggleStatus(Request $request, User $user)
+    {
+        $actor = Auth::user();
+        if (!$actor || !$actor->isAdmin()) {
+            abort(403, 'Only System Administrators can activate or deactivate user accounts.');
+        }
+
+        if ($user->id === $actor->id) {
+            return back()->with('error', 'You cannot deactivate your own logged-in account.');
+        }
+
+        if ($user->isPrimaryAdmin() && !$actor->isPrimaryAdmin()) {
+            return back()->with('error', 'Only the Primary System Administrator can change the primary administrator account status.');
+        }
+
+        $requestedStatus = $request->input('status');
+        $nextStatus = in_array($requestedStatus, ['active', 'inactive'], true)
+            ? $requestedStatus
+            : ($user->isActive() ? 'inactive' : 'active');
+
+        if ($nextStatus === 'inactive' && $user->isAdmin() && $user->isActive() && User::where('role', 'admin')->where('status', 'active')->count() <= 1) {
+            return back()->with('error', 'Cannot deactivate the only active administrator account.');
+        }
+
+        $oldStatus = $user->status ?? 'active';
+        $user->update(['status' => $nextStatus]);
+
+        if ($nextStatus === 'inactive') {
+            $this->revokeUserRememberToken($user);
+
+            ActivityLog::record(
+                action: 'deactivated',
+                module: 'Users',
+                description: "Deactivated user [{$user->name}] ({$user->email}) and revoked active login access.",
+                subject: $user,
+                properties: ['old_status' => $oldStatus, 'status' => 'inactive', 'by' => $actor->email]
+            );
+
+            return redirect()->route('users.index')->with('success', "User [{$user->name}] has been deactivated. Active sessions will be logged out immediately.");
+        }
+
+        ActivityLog::record(
+            action: 'activated',
+            module: 'Users',
+            description: "Activated user [{$user->name}] ({$user->email}) for portal access.",
+            subject: $user,
+            properties: ['old_status' => $oldStatus, 'status' => 'active', 'by' => $actor->email]
+        );
+
+        return redirect()->route('users.index')->with('success', "User [{$user->name}] has been activated and can now sign in.");
+    }
+
+    /**
+     * Clear any persistent remember-me token when an account is deactivated.
+     */
+    protected function revokeUserRememberToken(User $user): void
+    {
+        $user->forceFill(['remember_token' => null])->saveQuietly();
     }
 
     /**

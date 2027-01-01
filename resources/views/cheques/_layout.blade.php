@@ -21,6 +21,7 @@
             overflow-x: clip;
         }
         .chq-page-wrap *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
             font-style: normal !important;
         }
         .chq-container {
@@ -450,13 +451,51 @@
         .chq-kpi-grid-7 .chq-wave-kpi-sub { font-size: 10.5px; line-height: 1.25; }
         .chq-kpi-grid-7 .chq-wave-kpi-icon { width: 42px; height: 42px; border-radius: 12px; font-size: 18px; }
 
-        .chq-kpi-grid-6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        @media (min-width: 820px) { .chq-kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (min-width: 1540px) { .chq-kpi-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+        .chq-kpi-grid-6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+        @media (min-width: 720px) { .chq-kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .chq-kpi-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+        .chq-sec4-kpi {
+            padding: 8px 5px;
+            border-radius: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-align: center;
+            min-width: 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+        .chq-sec4-kpi-head {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            max-width: 100%;
+        }
+        .chq-sec4-kpi-ico {
+            width: 19px;
+            height: 19px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9.5px;
+            flex-shrink: 0;
+            color: #FFFFFF;
+        }
+        .chq-bottom-bar-card {
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 14px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 14px rgba(15, 41, 74, 0.08);
+        }
 
         .chq-kpi-grid-5 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         @media (min-width: 768px) { .chq-kpi-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (min-width: 1360px) { .chq-kpi-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+        @media (min-width: 1220px) { .chq-kpi-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
         .chq-kpi-box {
             border-radius: 18px;
@@ -516,6 +555,7 @@
         .chq-btn:hover { filter: brightness(0.94); transform: translateY(-1px); }
         .chq-btn-green { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important; }
         .chq-btn-emerald { background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%) !important; }
+        .chq-btn-teal { background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%) !important; }
         .chq-btn-blue { background: linear-gradient(180deg, #1e7be5 0%, #0866d9 100%) !important; }
         .chq-btn-purple { background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%) !important; }
         .chq-btn-orange { background: linear-gradient(180deg, #ff9800 0%, #ea580c 100%) !important; }
