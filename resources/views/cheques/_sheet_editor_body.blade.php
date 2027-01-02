@@ -590,7 +590,7 @@
                         <div style="margin-top:10px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#F0F7FF 0%,#FFFFFF 100%);border:1.5px solid #5B9BD5;box-shadow:0 4px 12px rgba(8,102,217,0.10);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
                             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
                                 <button type="button"
-                                        @click="openCombineBillsModal()"
+                                        @click.stop="openCombineBillsModal()"
                                         class="chq-btn"
                                         :class="selectedCombineBills.length >= 2 ? 'chq-btn-blue' : 'chq-btn-amber'"
                                         style="padding:7px 14px;font-size:12px;font-weight:800;border-radius:9px;"
@@ -1133,9 +1133,11 @@
 
     <!-- Combined Multi-Bill Payment Matching Modal -->
     <template x-if="combineModal.open">
-        <div style="position:fixed;inset:0;z-index:80;background:rgba(10,25,60,0.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;">
-            <div @click.away="closeCombineModal()"
-                 style="width:100%;max-width:860px;background:#FFFFFF;border-radius:16px;border:2px solid #93C5FD;box-shadow:0 26px 60px rgba(8,36,94,0.34);overflow:hidden;">
+        <div @click.self="closeCombineModal()"
+             @keydown.escape.window="if (combineModal.open) closeCombineModal()"
+             style="position:fixed;inset:0;z-index:9990;background:rgba(10,25,60,0.58);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:24px 18px;overflow-y:auto;">
+            <div @click.stop
+                 style="width:100%;max-width:860px;margin:auto;background:#FFFFFF;border-radius:16px;border:2px solid #93C5FD;box-shadow:0 26px 60px rgba(8,36,94,0.34);overflow:hidden;">
                 <!-- Master ERP Modal Header -->
                 <div style="background:linear-gradient(90deg,#00449E 0%,#0866D9 58%,#0284C7 100%);color:#FFFFFF;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #60A5FA;">
                     <div style="display:flex;align-items:center;gap:12px;">

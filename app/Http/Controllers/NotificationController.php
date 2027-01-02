@@ -99,9 +99,10 @@ class NotificationController extends Controller
             return redirect()->back()->with('success', 'Notification marked as read.');
         }
 
-        $targetUrl = $notification && !empty($notification->data['action_url']) 
-            ? $notification->data['action_url'] 
+        $rawUrl = $notification && !empty($notification->data['action_url'])
+            ? $notification->data['action_url']
             : route('notifications.index');
+        $targetUrl = $this->normalizeActionUrl($rawUrl);
 
         return redirect($targetUrl);
     }
@@ -172,7 +173,7 @@ class NotificationController extends Controller
                 'message' => $n->data['message'] ?? '',
                 'type' => $n->data['type'] ?? 'general',
                 'level' => $n->data['level'] ?? 'info',
-                'action_url' => $n->data['action_url'] ?? '#',
+                'action_url' => $this->normalizeActionUrl($n->data['action_url'] ?? '#'),
                 'action_text' => $n->data['action_text'] ?? 'View',
                 'read' => !is_null($n->read_at),
                 'created_at_human' => $n->created_at->diffForHumans(),
@@ -183,5 +184,17 @@ class NotificationController extends Controller
             'unread_count' => $unreadCount,
             'notifications' => $latest,
         ]);
+    }
+
+    /**
+     * Upgrade legacy /bills/{id} notification URLs to open the Print Preview Studio (/bills/{id}/invoice-design).
+     */
+    private function normalizeActionUrl(string $url): string
+    {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        if ($path !== '' && preg_match('#^/bills/(\d+)$#', $path, $m)) {
+            return route('bills.invoice-design', ['bill' => (int) $m[1]]);
+        }
+        return $url;
     }
 }

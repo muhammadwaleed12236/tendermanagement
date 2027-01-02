@@ -225,7 +225,7 @@ class NotificationService
             message: "Bill for {$dept} created with net payable amount PKR {$amount}.",
             type: 'bill_new',
             level: 'info',
-            actionUrl: route('bills.show', $bill),
+            actionUrl: route('bills.invoice-design', $bill),
             actionText: 'Review Bill',
             icon: 'bill'
         );
@@ -249,7 +249,7 @@ class NotificationService
             message: "Bill status transitioned to '{$statusLabel}'. Net Amount: PKR {$amount}",
             type: 'bill_status',
             level: $level,
-            actionUrl: route('bills.show', $bill),
+            actionUrl: route('bills.invoice-design', $bill),
             actionText: 'View Bill',
             icon: 'bill'
         );
@@ -401,7 +401,7 @@ class NotificationService
                     message: "Bill for PKR " . number_format((float)($bill->net_amount ?? $bill->gross_amount ?? 0), 2) . " was due on " . Carbon::parse($bill->due_date)->format('d M Y') . " and is currently unpaid.",
                     type: 'bill_overdue',
                     level: 'danger',
-                    actionUrl: route('bills.show', $bill),
+                    actionUrl: route('bills.invoice-design', $bill),
                     actionText: 'Review Overdue Bill',
                     icon: 'bill',
                     uniqueKey: $uniqueKey
