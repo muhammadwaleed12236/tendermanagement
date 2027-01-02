@@ -310,7 +310,7 @@
                             <th>Total<br>Deduction</th>
                             <th>Amount to<br>be Paid</th>
                             <th>Status</th>
-                            <th class="no-print" style="width:140px;">Action</th>
+                            <th class="no-print" style="width:116px;">Action</th>
                         </tr>
                     </thead>
                 <tbody>
@@ -347,9 +347,6 @@
                                     </a>
                                     <a href="{{ route('cheques.batch.edit', $b) }}" title="Edit Batch" class="tr-act-btn tr-act-edit">
                                         <i class="fa-solid fa-pen text-[11px]"></i>
-                                    </a>
-                                    <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id, 'print' => 1]) }}" title="Print Batch" class="tr-act-btn tr-act-print">
-                                        <i class="fa-solid fa-print text-[11px]"></i>
                                     </a>
                                     <form method="POST" action="{{ route('cheques.batch.destroy', $b) }}"
                                           data-confirm-msg="Delete Batch {{ $b->batch_no }} permanently?"
