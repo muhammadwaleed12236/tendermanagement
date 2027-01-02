@@ -47,7 +47,15 @@
     .chq-basic-fields-row {
         display: grid;
         grid-template-columns: repeat(1, minmax(0, 1fr));
-        gap: 10px;
+        gap: 8px;
+        align-items: end;
+    }
+    .chq-basic-fields-row .chq-label {
+        white-space: nowrap !important;
+    }
+    .chq-basic-fields-row .chq-input {
+        padding: 0 8px;
+        font-size: 12px;
     }
     .chq-excel-actions-row {
         display: flex;
@@ -57,17 +65,17 @@
     .chq-excel-export-grid-4 {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        gap: 6px;
     }
     .chq-excel-theme-btn {
-        min-height: 41px;
-        padding: 10px 12px;
-        font-size: 12px;
+        min-height: 34px;
+        padding: 6px 10px;
+        font-size: 11.5px;
         justify-content: center;
         white-space: nowrap;
-        border-radius: 10px;
-        color: #ffffff;
-        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+        border-radius: 8px;
+        color: #ffffff !important;
+        box-shadow: 0 2px 7px rgba(15, 23, 42, 0.16);
     }
     .chq-edit-bottom-split {
         display: grid;
@@ -83,8 +91,8 @@
         .chq-basic-fields-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 1120px) {
-        .chq-top2-compact { grid-template-columns: minmax(0, 1.64fr) minmax(0, 1.06fr); }
-        .chq-basic-fields-row { grid-template-columns: minmax(136px, 1.15fr) minmax(100px, 0.85fr) minmax(145px, 1.45fr) minmax(118px, 0.95fr) minmax(92px, 0.85fr); }
+        .chq-top2-compact { grid-template-columns: minmax(0, 1.84fr) minmax(0, 0.92fr); }
+        .chq-basic-fields-row { grid-template-columns: minmax(122px, 1.02fr) minmax(94px, 0.80fr) minmax(190px, 1.68fr) minmax(118px, 0.94fr) minmax(90px, 0.76fr); }
         .chq-edit-bottom-split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
         .chq-proc-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
@@ -332,8 +340,8 @@
                                 </select>
                             @else
                                 <div style="position:relative;">
-                                    <input type="text" name="batch_no" value="{{ $activeBatchNo }}" readonly class="chq-input" style="background:#f1f5f9;font-weight:800;color:#0a3678;padding-right:26px;cursor:not-allowed;">
-                                    <i class="fa-solid fa-lock" style="position:absolute;right:9px;top:11px;color:#64748b;font-size:12px;"></i>
+                                    <input type="text" name="batch_no" value="{{ $activeBatchNo }}" readonly class="chq-input" style="background:#f1f5f9;font-weight:800;color:#0a3678;padding-left:7px;padding-right:22px;cursor:not-allowed;">
+                                    <i class="fa-solid fa-lock" style="position:absolute;right:7px;top:12px;color:#64748b;font-size:11px;"></i>
                                 </div>
                             @endif
                         </div>
@@ -399,23 +407,23 @@
                         </svg>
                     </div>
                 </div>
-                <div class="chq-card-body" style="display:flex;align-items:center;flex:1;padding:12px;">
+                <div class="chq-card-body" style="display:flex;align-items:center;flex:1;padding:10px;">
                     <div class="chq-excel-actions-row" style="width:100%;">
                         <div class="chq-excel-export-grid-4">
-                            <button type="button" @click="exportLiveExcel('combined')" class="chq-btn chq-excel-theme-btn is-combined" title="Export Combined KA Department + Company Excel">
-                                <i class="fa-solid fa-file-excel"></i>
+                            <button type="button" @click="exportLiveExcel('combined')" class="chq-btn chq-excel-theme-btn is-combined" title="Export Combined Department + Company Excel">
+                                <i class="fa-solid fa-layer-group"></i>
                                 <span>Combined (.xlsx)</span>
                             </button>
                             <button type="button" @click="exportLiveExcel('department_copy')" class="chq-btn chq-excel-theme-btn is-dept" title="Export Department Copy Sheet-1 Excel">
-                                <i class="fa-solid fa-file-excel"></i>
-                                <span>Dept Copy (.xlsx)</span>
+                                <i class="fa-solid fa-building-columns"></i>
+                                <span>Department Copy (.xlsx)</span>
                             </button>
                             <button type="button" @click="exportLiveExcel('company_sheet')" class="chq-btn chq-excel-theme-btn is-company" title="Export Company Sheet Excel">
-                                <i class="fa-solid fa-file-excel"></i>
+                                <i class="fa-solid fa-briefcase"></i>
                                 <span>Company Sheet (.xlsx)</span>
                             </button>
                             <button type="button" @click="exportLiveExcel('office_record')" class="chq-btn chq-excel-theme-btn is-details" title="Export Exact Cheque Details Profit Excel">
-                                <i class="fa-solid fa-file-excel"></i>
+                                <i class="fa-solid fa-money-check-dollar"></i>
                                 <span>Cheque Details (.xlsx)</span>
                             </button>
                         </div>

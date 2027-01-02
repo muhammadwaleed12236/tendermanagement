@@ -360,5 +360,15 @@
         <circle cx="20" cy="16.1" r="2.7" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="0.9"/>
         <rect x="7.5" y="20.4" width="17" height="2.4" rx="1.2" fill="url(#qa3dBlueDark)"/>
         <circle cx="13.8" cy="21.6" r="2.7" fill="url(#qa3dMint)" stroke="#FFFFFF" stroke-width="0.9"/>
+        @break
+
+    @case('notifications')
+        <ellipse cx="16" cy="28.3" rx="9.5" ry="1.8" fill="#021236" opacity="0.28"/>
+        <circle cx="16" cy="5.5" r="2.2" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="0.8"/>
+        <path d="M9.5 13.5a6.5 6.5 0 0 1 13 0c0 5.6 2.6 7.8 3.2 8.6.4.5 0 1.3-.7 1.3H7c-.7 0-1.1-.8-.7-1.3.6-.8 3.2-3 3.2-8.6z" fill="url(#qa3dGold)" stroke="#FEF9C3" stroke-width="1"/>
+        <path d="M13 23.6a3 3 0 0 0 6 0z" fill="url(#qa3dWhite)"/>
+        <circle cx="23.5" cy="8.5" r="4.4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"/>
+        <path d="M23.5 6.6v2.2M23.5 10.3h.01" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+        @break
 @endswitch
 </svg>

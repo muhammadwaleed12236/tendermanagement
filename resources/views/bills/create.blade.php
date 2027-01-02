@@ -556,25 +556,26 @@
         .bill-tax-row {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 5px;
+            gap: 6px;
             align-items: end;
         }
         @media (min-width: 640px) {
             .bill-tax-row {
-                grid-template-columns: minmax(116px, 1.26fr) minmax(62px, 0.73fr) minmax(89px, 1.04fr);
+                grid-template-columns: minmax(118px, 1.32fr) minmax(56px, 0.64fr) minmax(88px, 1.04fr);
             }
         }
         .erp-main-content .bill-tax-row .bill-field-label,
         .bill-tax-row .bill-field-label {
-            font-size: 10.2px !important;
+            font-size: 9.6px !important;
+            letter-spacing: -0.02em;
             white-space: nowrap !important;
         }
         #tax_type_select {
-            font-size: 10.8px;
-            padding-left: 5px;
+            font-size: 12px;
+            padding-left: 7px;
             padding-right: 17px;
-            background-position: right 4px center;
-            background-size: 9px 9px;
+            background-position: right 5px center;
+            background-size: 10px 10px;
         }
         .bill-select option,
         .bill-select option:checked {
@@ -880,8 +881,9 @@
         .bill-comp-k {
             position: relative;
             z-index: 2;
-            font-size: 9.6px !important;
+            font-size: 10.5px !important;
             font-weight: 800;
+            margin: 2px 0px;
             line-height: 1.2;
             letter-spacing: -0.025em;
             white-space: nowrap !important;

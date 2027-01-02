@@ -571,20 +571,20 @@
             flex-shrink: 0;
         }
         .chq-excel-theme-btn.is-combined {
-            background: linear-gradient(135deg, var(--erp-primary-dark, #00449E) 0%, var(--erp-primary, #0866D9) 100%) !important;
-            border-color: var(--erp-primary-dark, #0B4AB8) !important;
+            background: linear-gradient(135deg, #991B1B 0%, #DC2626 100%) !important;
+            border-color: #7F1D1D !important;
         }
         .chq-excel-theme-btn.is-dept {
             background: linear-gradient(135deg, #047857 0%, #10B981 100%) !important;
             border-color: #065F46 !important;
         }
         .chq-excel-theme-btn.is-company {
-            background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%) !important;
-            border-color: #075985 !important;
+            background: linear-gradient(135deg, #5D2E14 0%, #8B4513 100%) !important;
+            border-color: #451F0B !important;
         }
         .chq-excel-theme-btn.is-details {
-            background: linear-gradient(135deg, #B45309 0%, #F59E0B 100%) !important;
-            border-color: #92400E !important;
+            background: linear-gradient(135deg, #C2410C 0%, #F97316 100%) !important;
+            border-color: #9A3412 !important;
         }
         .chq-btn-green { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important; }
         .chq-btn-emerald { background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%) !important; }

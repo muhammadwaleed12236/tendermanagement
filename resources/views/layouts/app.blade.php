@@ -1365,7 +1365,8 @@
                 .erp-main-content .prof-card-banner,
                 .erp-main-content .usr-banner,
                 .erp-main-content .usrf-banner,
-                .erp-main-content .rol-banner {
+                .erp-main-content .rol-banner,
+                .erp-main-content .ntf-banner {
                     background: linear-gradient(95deg, {{ $erpColors['top_main_heading'] }} 0%, {{ $erpColors['btn_hover'] }} 100%) !important;
                     color: {{ $erpColors['main_heading_color'] }} !important;
                     box-shadow: 0 8px 22px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 32%, transparent) !important;
@@ -1678,7 +1679,8 @@
                         color: {{ $erpColors['btn_text'] }} !important;
                         box-shadow: 0 4px 10px color-mix(in srgb, {{ $erpColors['btn_primary'] }} 32%, transparent) !important;
                     }
-                    .erp-main-content .adv-side-pill.is-active.tone-blue {
+                    .erp-main-content .adv-side-pill.is-active.tone-blue,
+                    .erp-main-content .adv-tab-slider.slider-blue {
                         background: linear-gradient(90deg, {{ $erpColors['top_main_heading'] }} 0%, {{ $erpColors['section_heading_bg'] }} 100%) !important;
                         border-color: {{ $erpColors['border_line'] }} !important;
                     }
@@ -1761,7 +1763,8 @@
                 .erp-main-content .rol-banner-icon,
                 .erp-main-content .act-banner-icon,
                 .erp-main-content .adv-masthead-icon,
-                .erp-main-content .tdl-banner-icon {
+                .erp-main-content .tdl-banner-icon,
+                .erp-main-content .ntf-banner-icon {
                     width: 54px !important;
                     height: 54px !important;
                     padding: 0 !important;
@@ -1786,6 +1789,7 @@
                 .erp-main-content .usr-wave-kpi,
                 .erp-main-content .act-wave-kpi,
                 .erp-main-content .tdl-stat-card,
+                .erp-main-content .ntf-wave-kpi,
                 .erp-main-content .adv-kpi-card,
                 .erp-main-content .bsn-wave-kpi,
                 .erp-main-content .cmp-wave-kpi,
@@ -1814,6 +1818,7 @@
                 .erp-main-content .usr-wave-kpi:hover,
                 .erp-main-content .act-wave-kpi:hover,
                 .erp-main-content .tdl-stat-card:hover,
+                .erp-main-content .ntf-wave-kpi:hover,
                 .erp-main-content .adv-kpi-card:hover,
                 .erp-main-content .bsn-wave-kpi:hover,
                 .erp-main-content .cmp-wave-kpi:hover,
@@ -1835,7 +1840,8 @@
                 }
                 .erp-main-content .tcm-kpi-card.tcm-kpi-active:hover,
                 .erp-main-content .tcm-fin-card.tcm-fin-active:hover,
-                .erp-main-content .tdl-stat-card.is-active:hover {
+                .erp-main-content .tdl-stat-card.is-active:hover,
+                .erp-main-content .ntf-wave-kpi.is-active:hover {
                     transform: translateY(-6px) !important;
                 }
                 .erp-main-content .tr-kpi-icon-box,
@@ -1846,6 +1852,7 @@
                 .erp-main-content .usr-wave-ico,
                 .erp-main-content .act-wave-ico,
                 .erp-main-content .tdl-stat-icon,
+                .erp-main-content .ntf-wave-ico,
                 .erp-main-content .adv-kpi-icon,
                 .erp-main-content .bsn-wave-ico,
                 .erp-main-content .cmp-wave-ico,
@@ -1872,6 +1879,7 @@
                 .erp-main-content :hover > .usr-wave-ico,
                 .erp-main-content :hover > .act-wave-ico,
                 .erp-main-content :hover > .tdl-stat-icon,
+                .erp-main-content :hover > .ntf-wave-ico,
                 .erp-main-content :hover > .adv-kpi-icon,
                 .erp-main-content :hover > .bsn-wave-ico,
                 .erp-main-content :hover > .cmp-wave-ico,
@@ -1900,6 +1908,7 @@
                 .erp-main-content .usr-wave-kpi,
                 .erp-main-content .act-wave-kpi,
                 .erp-main-content .tdl-stat-card,
+                .erp-main-content .ntf-wave-kpi,
                 .erp-main-content .adv-kpi-card,
                 .erp-main-content .bsn-wave-kpi,
                 .erp-main-content .cp-kpi-card,
@@ -1926,6 +1935,7 @@
                 .erp-main-content .usr-wave-body,
                 .erp-main-content .act-wave-body,
                 .erp-main-content .tdl-stat-body,
+                .erp-main-content .ntf-wave-body,
                 .erp-main-content .adv-kpi-body,
                 .erp-main-content .bsn-wave-body,
                 .erp-main-content .cmp-wave-body,

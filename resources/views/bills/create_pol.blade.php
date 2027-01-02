@@ -565,8 +565,9 @@
         .bill-comp-k {
             position: relative;
             z-index: 2;
-            font-size: 11.5px;
+            font-size: 12.5px;
             font-weight: 800;
+            margin: 2px 0px;
             line-height: 1.2;
             letter-spacing: -0.015em;
             white-space: nowrap;

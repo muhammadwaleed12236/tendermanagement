@@ -690,22 +690,22 @@
         <div class="no-print chq-bottom-bar-card">
             <div class="chq-det-actions-grid cols-4">
                 <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'combined'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-combined">
-                    <i class="fa-solid fa-file-excel" style="font-size:15.5px;"></i>
+                    <i class="fa-solid fa-layer-group" style="font-size:15.5px;"></i>
                     <span class="chq-btn-sep" aria-hidden="true"></span>
                     <span>Export Combined Excel (.xlsx)</span>
                 </a>
                 <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'department_copy'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-dept">
-                    <i class="fa-solid fa-file-excel" style="font-size:15.5px;"></i>
+                    <i class="fa-solid fa-building-columns" style="font-size:15.5px;"></i>
                     <span class="chq-btn-sep" aria-hidden="true"></span>
-                    <span>Export Dept Copy (.xlsx)</span>
+                    <span>Export Department Copy (.xlsx)</span>
                 </a>
                 <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'company_sheet'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-company">
-                    <i class="fa-solid fa-file-excel" style="font-size:15.5px;"></i>
+                    <i class="fa-solid fa-briefcase" style="font-size:15.5px;"></i>
                     <span class="chq-btn-sep" aria-hidden="true"></span>
                     <span>Export Company Sheet (.xlsx)</span>
                 </a>
                 <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'office_record'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-details">
-                    <i class="fa-solid fa-file-excel" style="font-size:15.5px;"></i>
+                    <i class="fa-solid fa-money-check-dollar" style="font-size:15.5px;"></i>
                     <span class="chq-btn-sep" aria-hidden="true"></span>
                     <span>Export Cheque Details (.xlsx)</span>
                 </a>

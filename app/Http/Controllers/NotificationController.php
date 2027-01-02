@@ -46,12 +46,34 @@ class NotificationController extends Controller
             });
         }
 
+        // Optional Search filter (title, message, type)
+        $search = trim((string) $request->get('search', ''));
+        if ($search !== '') {
+            $query->where('data', 'like', '%' . $search . '%');
+        }
+
         $notifications = $query->latest()->paginate(15)->withQueryString();
 
         $unreadCount = $user->unreadNotifications()->count();
         $totalCount = $user->notifications()->count();
+        $readCount = max(0, $totalCount - $unreadCount);
+        $urgentCount = $user->notifications()
+            ->where(function ($q) {
+                $q->where('data', 'like', '%"level":"danger"%')
+                  ->orWhere('data', 'like', '%"level":"warning"%');
+            })
+            ->count();
 
-        return view('notifications.index', compact('notifications', 'unreadCount', 'totalCount', 'status', 'category'));
+        return view('notifications.index', compact(
+            'notifications',
+            'unreadCount',
+            'readCount',
+            'totalCount',
+            'urgentCount',
+            'status',
+            'category',
+            'search'
+        ));
     }
 
     /**
@@ -71,6 +93,10 @@ class NotificationController extends Controller
                 'success' => true,
                 'unread_count' => $user->unreadNotifications()->count(),
             ]);
+        }
+
+        if ($request->boolean('stay')) {
+            return redirect()->back()->with('success', 'Notification marked as read.');
         }
 
         $targetUrl = $notification && !empty($notification->data['action_url']) 
