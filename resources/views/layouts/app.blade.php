@@ -1506,7 +1506,6 @@
                 .erp-main-content .lh-company-card,
                 .erp-main-content .pic-directory-card,
                 .erp-main-content .adv-panel,
-                .erp-main-content .adv-sidebar,
                 .erp-main-content .chq-card,
                 .erp-main-content .tr-section-card,
                 .erp-main-content .erp-pagi-shell {
@@ -1679,10 +1678,10 @@
                         color: {{ $erpColors['btn_text'] }} !important;
                         box-shadow: 0 4px 10px color-mix(in srgb, {{ $erpColors['btn_primary'] }} 32%, transparent) !important;
                     }
-                    .erp-main-content .adv-side-pill.is-active.tone-blue,
-                    .erp-main-content .adv-tab-slider.slider-blue {
-                        background: linear-gradient(90deg, {{ $erpColors['top_main_heading'] }} 0%, {{ $erpColors['section_heading_bg'] }} 100%) !important;
-                        border-color: {{ $erpColors['border_line'] }} !important;
+                    .erp-main-content .adv-tab-card.is-active {
+                        background: linear-gradient(135deg, {{ $erpColors['top_main_heading'] }} 0%, {{ $erpColors['section_heading_bg'] }} 100%) !important;
+                        border-color: rgba(255, 255, 255, 0.72) !important;
+                        border-bottom-color: {{ $erpColors['top_main_heading'] }} !important;
                     }
                 @endif
                 .erp-main-content [class*="-table-box"],

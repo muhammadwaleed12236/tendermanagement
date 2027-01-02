@@ -370,5 +370,26 @@
         <circle cx="23.5" cy="8.5" r="4.4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"/>
         <path d="M23.5 6.6v2.2M23.5 10.3h.01" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
         @break
+
+    @case('receive_payment')
+        <ellipse cx="16" cy="28.2" rx="10" ry="1.9" fill="#021236" opacity="0.28"/>
+        <rect x="7" y="3.8" width="18" height="10.8" rx="2.6" fill="url(#qa3dMint)" stroke="#FFFFFF" stroke-width="0.95"/>
+        <path d="M9.5 9.2h2.2M20.3 9.2h2.2" stroke="#DCFCE7" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="16" cy="9.2" r="3.6" fill="url(#qa3dGold)" stroke="#FEF9C3" stroke-width="0.8"/>
+        <text x="16" y="11" text-anchor="middle" font-size="5.3" font-weight="900" fill="#78350F">Rs</text>
+        <path d="M3.2 18.6h6.4l5.2 2.4h9a2.1 2.1 0 0 1 0 4.2H11.8l-5.6-2H3.2v-4.6z" fill="url(#qa3dWhite)" stroke="#93C5FD" stroke-width="0.85"/>
+        <path d="M3.2 22.8h8.8l10.2 1.9H11.8l-5.6-1.4H3.2z" fill="url(#qa3dSky)"/>
+        <rect x="2.2" y="17.5" width="4.4" height="8" rx="1.4" fill="url(#qa3dBlueDark)" stroke="#FFFFFF" stroke-width="0.8"/>
+        @break
+
+    @case('transaction_history')
+        <ellipse cx="16" cy="28.4" rx="9.8" ry="1.8" fill="#021236" opacity="0.28"/>
+        <circle cx="16.5" cy="15.8" r="11.2" fill="url(#qa3dSky)" stroke="#FFFFFF" stroke-width="0.95"/>
+        <circle cx="16.5" cy="15.8" r="8.1" fill="url(#qa3dPaper)" stroke="#BAE6FD" stroke-width="0.7"/>
+        <path d="M8.6 9.8A10.4 10.4 0 1 1 7.2 20" stroke="url(#qa3dGold)" stroke-width="2.4" stroke-linecap="round"/>
+        <polygon points="4.8,7.4 10.4,7.4 7.6,12.2" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="0.7"/>
+        <path d="M16.5 11.2v4.9l3.5 2.1" stroke="#0B2863" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16.5" cy="15.8" r="1.8" fill="url(#qa3dCoral)"/>
+        @break
 @endswitch
 </svg>
