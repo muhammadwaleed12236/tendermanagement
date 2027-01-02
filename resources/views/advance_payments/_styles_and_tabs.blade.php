@@ -174,7 +174,7 @@
         bottom: 5px;
         left: 0;
         width: 0;
-        border-radius: 9999px;
+        border-radius: 11px;
         z-index: 1;
         pointer-events: none;
         opacity: 0;
@@ -195,7 +195,7 @@
         justify-content: center;
         gap: 9px;
         padding: 8px 14px;
-        border-radius: 9999px;
+        border-radius: 11px;
         background: transparent;
         border: none;
         color: #0B2863;
