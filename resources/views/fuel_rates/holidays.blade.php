@@ -169,18 +169,35 @@
                                 </div>
                                 <svg width="26" height="42" viewBox="0 0 34 48" preserveAspectRatio="none" style="margin-left:-1px;"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
                             </div>
-                            <form method="GET" action="{{ route('fuel-rates.holidays') }}" class="px-3 flex items-center gap-1.5">
-                                <div class="relative">
-                                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10.5px]"></i>
-                                    <input type="text" name="search" value="{{ $search }}" placeholder="Search..." style="height:29px;border-radius:8px;border:1.5px solid #9DC0EC;padding:0 8px 0 24px;font-size:11.5px;font-weight:600;">
-                                </div>
-                            </form>
+                            <div class="px-3 flex items-center gap-2 flex-wrap">
+                                <form method="GET" action="{{ route('fuel-rates.holidays') }}" class="flex items-center gap-1.5" style="margin:0;">
+                                    <div class="relative">
+                                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10.5px]"></i>
+                                        <input type="text" name="search" value="{{ $search }}" placeholder="Search..." style="height:29px;border-radius:8px;border:1.5px solid #9DC0EC;padding:0 8px 0 24px;font-size:11.5px;font-weight:600;">
+                                    </div>
+                                </form>
+                                @if(Auth::user()?->isAdmin() && $holidays->count() > 0)
+                                    <button type="button"
+                                            class="erp-bulk-del-btn"
+                                            style="height:29px;padding:0 11px;font-size:11px;border-radius:8px;"
+                                            data-erp-bulk-btn
+                                            data-target="#fuelHolidaysTable"
+                                            data-action="{{ route('fuel-rates.holidays.bulk-destroy') }}"
+                                            data-label="holiday date(s)">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        <span class="erp-bulk-btn-label">Bulk Delete</span>
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                         <div class="p-3.5 space-y-3">
                             <div class="tr-table-wrap">
-                                <table class="tr-table">
+                                <table id="fuelHolidaysTable" class="tr-table">
                                     <thead>
                                         <tr>
+                                            <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                                <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                            </th>
                                             <th style="width:64px;white-space:nowrap;">Sr. No.</th>
                                             <th>Date</th>
                                             <th>Type</th>
@@ -199,6 +216,9 @@
                                                     : ($dayName === 'Sunday' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-red-100 text-red-700 border-red-200');
                                             @endphp
                                             <tr>
+                                                <td class="erp-bulk-cell" style="display:none;">
+                                                    <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $h->id }}">
+                                                </td>
                                                 <td class="font-semibold">{{ str_pad((string) ($srStart + $idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                                 <td class="font-semibold whitespace-nowrap">{{ $h->rate_date->format('d-m-Y') }}</td>
                                                 <td>
@@ -225,7 +245,7 @@
                                                 </td>
                                             </tr>
                                         @empty
-                                            <tr><td colspan="6" class="py-6 text-slate-500">No holidays added yet.</td></tr>
+                                            <tr><td data-base-colspan="6" colspan="6" class="py-6 text-slate-500">No holidays added yet.</td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>

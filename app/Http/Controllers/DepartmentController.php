@@ -716,6 +716,67 @@ class DepartmentController extends Controller
             abort(403, 'Unauthorized.');
         }
 
+        try {
+            $result = $this->deleteDepartmentRecord($department);
+        } catch (\Throwable $e) {
+            return redirect()->route('departments.index')->with(
+                'error',
+                "Could not delete department '{$department->name}' ({$department->code}): " . $e->getMessage()
+            );
+        }
+
+        $msg = "Department '{$result['name']}' ({$result['code']}) and its budget allocations deleted successfully.";
+        if ($result['preserved_bills_count'] > 0) {
+            $msg .= " All {$result['preserved_bills_count']} existing Bill(s) remain strictly preserved and locked.";
+        }
+
+        return redirect()->route('departments.index')->with('success', $msg);
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $ids = collect($request->input('ids', []))
+            ->map(fn ($v) => (int) $v)
+            ->filter(fn ($v) => $v > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Please select at least one department to delete.');
+        }
+
+        $departments = Department::whereIn('id', $ids->all())->get();
+        if ($departments->isEmpty()) {
+            return back()->with('error', 'No matching departments found to delete.');
+        }
+
+        $deletedCount = 0;
+        $preservedBillsTotal = 0;
+        foreach ($departments as $department) {
+            $res = $this->deleteDepartmentRecord($department);
+            $deletedCount++;
+            $preservedBillsTotal += $res['preserved_bills_count'];
+        }
+
+        $msg = "{$deletedCount} selected department(s) deleted successfully.";
+        if ($preservedBillsTotal > 0) {
+            $msg .= " {$preservedBillsTotal} associated Bill(s) remain preserved and locked.";
+        }
+
+        return redirect()->route('departments.index')->with('success', $msg);
+    }
+
+    /**
+     * Safely delete a department and its budget allocations while preserving financial records.
+     *
+     * @return array{name:string, code:string, preserved_bills_count:int}
+     */
+    private function deleteDepartmentRecord(Department $department): array
+    {
         $name = $department->name;
         $code = $department->code;
         $deptId = $department->id;
@@ -724,66 +785,52 @@ class DepartmentController extends Controller
         $snapshotContact = $department->contact_no;
         $preservedBillsCount = 0;
 
-        try {
-            DB::transaction(function () use ($department, $deptId, $code, $snapshotName, $snapshotAddr, $snapshotContact, &$preservedBillsCount) {
-                $headIds = DepartmentBudgetHead::where('department_id', $deptId)->pluck('id')->all();
+        DB::transaction(function () use ($department, $deptId, $code, $snapshotName, $snapshotAddr, $snapshotContact, &$preservedBillsCount) {
+            $headIds = DepartmentBudgetHead::where('department_id', $deptId)->pluck('id')->all();
 
-                // 1. Preserve & lock ALL Bills linked to this department or its budget heads:
-                // Snapshot department name/address/cost center onto bills, then detach department_id & budget_head_id cleanly.
-                $linkedBillsQuery = Bill::query()->where(function ($q) use ($deptId, $headIds) {
-                    $q->where('department_id', $deptId);
-                    if (!empty($headIds)) {
-                        $q->orWhereIn('budget_head_id', $headIds);
-                    }
-                });
-
-                $linkedBills = $linkedBillsQuery->get();
-                $preservedBillsCount = $linkedBills->count();
-
-                foreach ($linkedBills as $bill) {
-                    $billUpdates = [
-                        'department_id' => null,
-                        'budget_head_id' => null,
-                    ];
-                    if (empty($bill->department_name)) {
-                        $billUpdates['department_name'] = $snapshotName;
-                    }
-                    if (empty($bill->department_address)) {
-                        $billUpdates['department_address'] = $snapshotAddr;
-                    }
-                    if (empty($bill->department_contact_no) && !empty($snapshotContact)) {
-                        $billUpdates['department_contact_no'] = $snapshotContact;
-                    }
-                    if (empty($bill->cost_center) && !empty($code)) {
-                        $billUpdates['cost_center'] = $code;
-                    }
-                    $bill->update($billUpdates);
-                }
-
-                // 2. Detach other operational references that must remain preserved (tenders, cheques, expenses, ledger)
-                foreach (['tenders', 'cheques', 'cheque_batches', 'cheque_agpr_entries', 'expenses', 'department_billing_ledger_entries'] as $tableName) {
-                    if (Schema::hasTable($tableName) && Schema::hasColumn($tableName, 'department_id')) {
-                        DB::table($tableName)->where('department_id', $deptId)->update(['department_id' => null]);
-                    }
-                }
-
-                // 3. Delete associated Department Budget Allocations (heads, quarters, releases)
-                DepartmentBudgetHeadQuarter::where('department_id', $deptId)->delete();
+            $linkedBills = Bill::query()->where(function ($q) use ($deptId, $headIds) {
+                $q->where('department_id', $deptId);
                 if (!empty($headIds)) {
-                    DepartmentBudgetHeadQuarter::whereIn('department_budget_head_id', $headIds)->delete();
+                    $q->orWhereIn('budget_head_id', $headIds);
                 }
-                BudgetRelease::where('department_id', $deptId)->delete();
-                DepartmentBudgetHead::where('department_id', $deptId)->delete();
+            })->get();
+            $preservedBillsCount = $linkedBills->count();
 
-                // 4. Delete the Department itself
-                $department->delete();
-            });
-        } catch (\Throwable $e) {
-            return redirect()->route('departments.index')->with(
-                'error',
-                "Could not delete department '{$name}' ({$code}): " . $e->getMessage()
-            );
-        }
+            foreach ($linkedBills as $bill) {
+                $billUpdates = [
+                    'department_id' => null,
+                    'budget_head_id' => null,
+                ];
+                if (empty($bill->department_name)) {
+                    $billUpdates['department_name'] = $snapshotName;
+                }
+                if (empty($bill->department_address)) {
+                    $billUpdates['department_address'] = $snapshotAddr;
+                }
+                if (empty($bill->department_contact_no) && !empty($snapshotContact)) {
+                    $billUpdates['department_contact_no'] = $snapshotContact;
+                }
+                if (empty($bill->cost_center) && !empty($code)) {
+                    $billUpdates['cost_center'] = $code;
+                }
+                $bill->update($billUpdates);
+            }
+
+            foreach (['tenders', 'cheques', 'cheque_batches', 'cheque_agpr_entries', 'expenses', 'department_billing_ledger_entries'] as $tableName) {
+                if (Schema::hasTable($tableName) && Schema::hasColumn($tableName, 'department_id')) {
+                    DB::table($tableName)->where('department_id', $deptId)->update(['department_id' => null]);
+                }
+            }
+
+            DepartmentBudgetHeadQuarter::where('department_id', $deptId)->delete();
+            if (!empty($headIds)) {
+                DepartmentBudgetHeadQuarter::whereIn('department_budget_head_id', $headIds)->delete();
+            }
+            BudgetRelease::where('department_id', $deptId)->delete();
+            DepartmentBudgetHead::where('department_id', $deptId)->delete();
+
+            $department->delete();
+        });
 
         \App\Models\ActivityLog::record(
             action: 'deleted',
@@ -792,12 +839,7 @@ class DepartmentController extends Controller
             properties: ['name' => $name, 'code' => $code, 'preserved_bills_count' => $preservedBillsCount]
         );
 
-        $msg = "Department '{$name}' ({$code}) and its budget allocations deleted successfully.";
-        if ($preservedBillsCount > 0) {
-            $msg .= " All {$preservedBillsCount} existing Bill(s) remain strictly preserved and locked.";
-        }
-
-        return redirect()->route('departments.index')->with('success', $msg);
+        return ['name' => $name, 'code' => $code, 'preserved_bills_count' => $preservedBillsCount];
     }
 
     private function resolveSafeReturnUrl(Request $request, string $fallback): string

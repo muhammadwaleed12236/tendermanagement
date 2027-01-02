@@ -107,6 +107,18 @@
                         <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
                     <div class="tsp-strip-actions">
+                        @if($purchases->count() > 0)
+                            <button type="button"
+                                    class="erp-bulk-del-btn tsp-no-print"
+                                    style="height:33px;padding:0 12px;font-size:12px;border-radius:8px;"
+                                    data-erp-bulk-btn
+                                    data-target="#tspPurchaseTable"
+                                    data-action="{{ route('tsp.purchases.bulk-destroy') }}"
+                                    data-label="purchase entry(ies)">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span class="erp-bulk-btn-label">Bulk Delete</span>
+                            </button>
+                        @endif
                         <a href="{{ route('tsp.purchases.create', ['tender_id' => request('tender_id')]) }}" class="tsp-btn tsp-btn-blue tsp-no-print">
                             <i class="fa-solid fa-circle-plus" style="font-size:14.5px;" aria-hidden="true"></i>
                             <span>New Purchase Entry</span>
@@ -115,9 +127,12 @@
                 </div>
                 <div class="tsp-table-outer">
                     <div class="tsp-table-wrap">
-                        <table class="tsp-table tsp-table-wide">
+                        <table id="tspPurchaseTable" class="tsp-table tsp-table-wide">
                             <thead>
                                 <tr>
+                                    <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                    </th>
                                     <th>Sr. No.</th>
                                     <th>Tender No.</th>
                                     <th class="left">Tender Title</th>
@@ -134,6 +149,9 @@
                             <tbody>
                                 @forelse($purchases as $idx => $p)
                                     <tr>
+                                        <td class="erp-bulk-cell" style="display:none;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $p->id }}">
+                                        </td>
                                         <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                         <td>
                                             <a href="{{ route('tsp.dashboard', ['tender_id' => $p->tender_id]) }}" style="color:#0B2863; font-weight:700; text-decoration:none;">
@@ -170,12 +188,12 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="11" style="padding:26px;">No purchase records match the selected filters.</td></tr>
+                                    <tr><td data-base-colspan="11" colspan="11" style="padding:26px;">No purchase records match the selected filters.</td></tr>
                                 @endforelse
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan="6" class="right">Total</td>
+                                    <td data-base-colspan="6" colspan="6" class="right">Total</td>
                                     <td>{{ $totalItems }}</td>
                                     <td class="right">{{ number_format($totalPurchase, 0) }}</td>
                                     <td class="right" style="background:#DCFCE7; color:#14532D;">{{ number_format($totalPaid, 0) }}</td>

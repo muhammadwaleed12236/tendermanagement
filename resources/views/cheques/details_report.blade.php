@@ -521,8 +521,9 @@
                                 <span class="chq-ps-ico" style="background:#FEF08A;color:#B45309;"><i class="fa-solid fa-sack-dollar"></i></span>
                                 <span>Vendor Total Profit</span>
                             </span>
-                            <span style="font-weight:900;font-size:14.5px;color:#15803D;">
-                                Rs. {{ number_format($summaryS2['vendor_profit'], 0) }}
+                            <span class="chq-bal-amt-badge{{ $summaryS2['vendor_profit'] < 0 ? ' is-negative' : '' }}">
+                                <span class="chq-bal-amt-dot" aria-hidden="true"></span>
+                                <span>Rs. {{ number_format($summaryS2['vendor_profit'], 0) }}</span>
                             </span>
                         </div>
                     </div>
@@ -626,8 +627,9 @@
                                 <span class="chq-ps-ico" style="background:#FEF08A;color:#B45309;"><i class="fa-solid fa-scale-balanced"></i></span>
                                 <span>Balance Amount</span>
                             </span>
-                            <span style="font-weight:900;font-size:14.5px;color:{{ $finalBal < 0 ? '#DC2626' : '#15803D' }};">
-                                Rs. {{ number_format($finalBal, 0) }}
+                            <span class="chq-bal-amt-badge{{ $finalBal < 0 ? ' is-negative' : '' }}">
+                                <span class="chq-bal-amt-dot" aria-hidden="true"></span>
+                                <span>Rs. {{ number_format($finalBal, 0) }}</span>
                             </span>
                         </div>
                     </div>
@@ -680,7 +682,10 @@
                     </div>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:#EFF6FF;border:1.5px solid #BFDBFE;font-size:11.5px;font-weight:700;color:#0B2863;">
                         <span><i class="fa-solid fa-wallet mr-1" style="color:#0866D9;"></i>Remaining Advance</span>
-                        <strong style="font-size:12.5px;white-space:nowrap;color:#0052B4;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</strong>
+                        <span class="chq-bal-amt-badge{{ $advanceData['net_advance'] < 0 ? ' is-negative' : '' }}">
+                            <span class="chq-bal-amt-dot" aria-hidden="true"></span>
+                            <span>Rs. {{ number_format($advanceData['net_advance'], 0) }}</span>
+                        </span>
                     </div>
                 </div>
             </div>

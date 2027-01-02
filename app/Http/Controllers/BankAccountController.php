@@ -505,6 +505,56 @@ class BankAccountController extends Controller
     }
 
     /**
+     * Bulk delete bank accounts or vaults (Primary System Admin only).
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user || !$user->isAdmin()) {
+            return back()->with('error', 'Only System Administrators can delete accounts or vaults.');
+        }
+        if ($user->isSecondaryAdmin()) {
+            return back()->with('error', 'Access Denied: Only the Primary System Administrator can delete bank accounts or vaults.');
+        }
+
+        $ids = collect($request->input('ids', []))
+            ->map(fn ($v) => (int) $v)
+            ->filter(fn ($v) => $v > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Please select at least one account or vault to delete.');
+        }
+
+        $accounts = BankAccount::whereIn('id', $ids->all())->get();
+        $deletedCount = 0;
+
+        DB::transaction(function () use ($accounts, &$deletedCount) {
+            foreach ($accounts as $bank) {
+                $bank->transactions()->delete();
+                $bank->delete();
+                $deletedCount++;
+            }
+        });
+
+        if ($deletedCount > 0) {
+            ActivityLog::record(
+                action: 'deleted',
+                module: 'Finance',
+                description: "Bulk deleted {$deletedCount} bank account / cash vault record(s).",
+            );
+        }
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "{$deletedCount} selected account / vault record(s) deleted successfully.");
+        }
+
+        return back()->with('success', "{$deletedCount} selected account / vault record(s) deleted successfully.");
+    }
+
+    /**
      * Screen 3: Transactions & Funds Transfer
      */
     public function transactions(Request $request)

@@ -640,6 +640,34 @@ class TenderSalesPurchaseController extends Controller
         return back()->with('success', "Purchase {$no} deleted successfully.");
     }
 
+    public function bulkDestroyPurchases(Request $request)
+    {
+        $ids = collect($request->input('ids', []))
+            ->map(fn ($v) => (int) $v)
+            ->filter(fn ($v) => $v > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Please select at least one purchase entry to delete.');
+        }
+
+        $purchases = TspPurchase::whereIn('id', $ids->all())->get();
+        $deletedCount = 0;
+        DB::transaction(function () use ($purchases, &$deletedCount) {
+            foreach ($purchases as $purchase) {
+                $purchase->delete();
+                $deletedCount++;
+            }
+        });
+
+        if ($deletedCount > 0) {
+            ActivityLog::record('delete', 'TspPurchase', "Bulk deleted {$deletedCount} purchase entry record(s).", null);
+        }
+
+        return back()->with('success', "{$deletedCount} selected purchase entry record(s) deleted.");
+    }
+
     private function buildSalesRegisterQuery(Request $request)
     {
         return TspSale::with(['tender.department', 'items', 'receipts'])
@@ -961,6 +989,47 @@ class TenderSalesPurchaseController extends Controller
         $sale->delete();
         ActivityLog::record('delete', 'TspSale', "Soft-deleted sales invoice '{$no}'", null);
         return back()->with('success', "Sales invoice {$no} deleted successfully.");
+    }
+
+    public function bulkDestroySales(Request $request)
+    {
+        $ids = collect($request->input('ids', []))
+            ->map(fn ($v) => (int) $v)
+            ->filter(fn ($v) => $v > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Please select at least one sales invoice to delete.');
+        }
+
+        $sales = TspSale::withCount('receipts')->whereIn('id', $ids->all())->get();
+        $deletedCount = 0;
+        $blocked = [];
+
+        foreach ($sales as $sale) {
+            if ($sale->receipts_count > 0) {
+                $blocked[] = $sale->sales_no;
+                continue;
+            }
+            $sale->delete();
+            $deletedCount++;
+        }
+
+        if ($deletedCount > 0) {
+            ActivityLog::record('delete', 'TspSale', "Bulk deleted {$deletedCount} sales invoice(s).", null);
+        }
+
+        if ($deletedCount === 0) {
+            return back()->with('error', 'Selected sales invoice(s) have active customer receipts and cannot be deleted: ' . implode(', ', $blocked) . '.');
+        }
+
+        $msg = "{$deletedCount} selected sales invoice(s) deleted.";
+        if (!empty($blocked)) {
+            $msg .= ' Skipped (has receipts): ' . implode(', ', $blocked) . '.';
+        }
+
+        return back()->with('success', $msg);
     }
 
     private function buildProfitabilityRows(Request $request)

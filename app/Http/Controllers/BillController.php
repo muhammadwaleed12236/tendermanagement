@@ -850,15 +850,20 @@ class BillController extends Controller
 
         if ($budgetHead) {
             if ($qNum !== null && $budgetHead->quarters->isNotEmpty()) {
-                $cumRelUpToQ = (float) $budgetHead->quarters->where('quarter_number', '<=', $qNum)->sum('released_budget');
-                $spentUpToQ = (float) $budgetHead->quarters->where('quarter_number', '<=', $qNum)->sum('expenditure');
-                $cumBalThroughQ = max(0.0, $cumRelUpToQ - $spentUpToQ);
-                $headBalance = min((float) $budgetHead->released_balance, $cumBalThroughQ);
+                $qRow = $budgetHead->quarters->firstWhere('quarter_number', $qNum);
+                if (!$qRow) {
+                    $headBalance = 0.0;
+                } else {
+                    $cumRelUpToQ = (float) $budgetHead->quarters->where('quarter_number', '<=', $qNum)->sum('released_budget');
+                    $spentUpToQ = (float) $budgetHead->quarters->where('quarter_number', '<=', $qNum)->sum('expenditure');
+                    $cumBalThroughQ = max(0.0, $cumRelUpToQ - $spentUpToQ);
+                    $headBalance = min((float) $budgetHead->released_balance, $cumBalThroughQ);
+                }
             } else {
                 $headBalance = (float) $budgetHead->released_balance;
                 if ($qNum !== null) {
                     $pq = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($budgetHead->quarter);
-                    if ($pq !== null && $qNum < $pq) {
+                    if ($pq !== null && $pq !== $qNum) {
                         $headBalance = 0.0;
                     }
                 }
@@ -1360,22 +1365,44 @@ class BillController extends Controller
                     // Previously saved bill was already added to expenditure, so calculate available balance excluding this bill
                     $effectiveAnnualBal = max(0, (float) $newHead->released_budget - max(0, (float) $newHead->expenditure - $oldNetAmount));
                     if ($editQNum !== null && $newHead->quarters->isNotEmpty()) {
-                        $cumRelUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('released_budget');
-                        $spentUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
-                        if ($oldQNum !== null && $oldQNum <= $editQNum) {
-                            $spentUpToQ = max(0.0, $spentUpToQ - $oldNetAmount);
+                        $qRow = $newHead->quarters->firstWhere('quarter_number', $editQNum);
+                        if (!$qRow) {
+                            $effectiveHeadBalance = 0.0;
+                        } else {
+                            $cumRelUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('released_budget');
+                            $spentUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
+                            if ($oldQNum !== null && $oldQNum <= $editQNum) {
+                                $spentUpToQ = max(0.0, $spentUpToQ - $oldNetAmount);
+                            }
+                            $effectiveHeadBalance = min($effectiveAnnualBal, max(0.0, $cumRelUpToQ - $spentUpToQ));
                         }
-                        $effectiveHeadBalance = min($effectiveAnnualBal, max(0.0, $cumRelUpToQ - $spentUpToQ));
                     } else {
                         $effectiveHeadBalance = $effectiveAnnualBal;
+                        if ($editQNum !== null) {
+                            $pq = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($newHead->quarter);
+                            if ($pq !== null && $pq !== $editQNum) {
+                                $effectiveHeadBalance = 0.0;
+                            }
+                        }
                     }
                 } else {
                     if ($editQNum !== null && $newHead->quarters->isNotEmpty()) {
-                        $cumRelUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('released_budget');
-                        $spentUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
-                        $effectiveHeadBalance = min((float) $newHead->released_balance, max(0.0, $cumRelUpToQ - $spentUpToQ));
+                        $qRow = $newHead->quarters->firstWhere('quarter_number', $editQNum);
+                        if (!$qRow) {
+                            $effectiveHeadBalance = 0.0;
+                        } else {
+                            $cumRelUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('released_budget');
+                            $spentUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
+                            $effectiveHeadBalance = min((float) $newHead->released_balance, max(0.0, $cumRelUpToQ - $spentUpToQ));
+                        }
                     } else {
                         $effectiveHeadBalance = (float) $newHead->released_balance;
+                        if ($editQNum !== null) {
+                            $pq = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($newHead->quarter);
+                            if ($pq !== null && $pq !== $editQNum) {
+                                $effectiveHeadBalance = 0.0;
+                            }
+                        }
                     }
                 }
 

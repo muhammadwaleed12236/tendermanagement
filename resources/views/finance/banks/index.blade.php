@@ -93,13 +93,31 @@
                         </div>
                         <svg class="bnk-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
+                    @if(Auth::user()?->isAdmin() && !Auth::user()?->isSecondaryAdmin() && $accounts->count() > 0)
+                        <div class="bnk-strip-right" style="padding:0 16px;">
+                            <button type="button"
+                                    class="erp-bulk-del-btn"
+                                    style="height:31px;padding:0 12px;font-size:11.5px;border-radius:8px;"
+                                    data-erp-bulk-btn
+                                    data-target="#bankAccountsIndexTable"
+                                    data-action="{{ route('banks.bulk-destroy') }}"
+                                    data-label="account(s) / vault(s)"
+                                    data-message="Delete the selected bank account(s) / cash vault(s) along with their transaction history?">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span class="erp-bulk-btn-label">Bulk Delete</span>
+                            </button>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="bnk-table-wrap">
                     <div class="bnk-table-outer">
-                        <table class="bnk-table">
+                        <table id="bankAccountsIndexTable" class="bnk-table">
                             <thead>
                                 <tr>
+                                    <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                    </th>
                                     <th style="white-space:nowrap;">Sr. No.</th>
                                     <th>Type</th>
                                     <th>Account / Vault Name</th>
@@ -120,6 +138,9 @@
                                         $delFormId = 'del-bank-' . $acc->id;
                                     @endphp
                                     <tr>
+                                        <td class="erp-bulk-cell" style="display:none;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $acc->id }}">
+                                        </td>
                                         <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                         <td>
                                             @if($acc->is_vault)
@@ -182,7 +203,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" style="padding:32px;color:#64748B;font-weight:600;">No Bank Accounts or Cash Vaults configured yet. Click "+ Add Bank Account" or "+ Add Vault".</td>
+                                        <td data-base-colspan="9" colspan="9" style="padding:32px;color:#64748B;font-weight:600;">No Bank Accounts or Cash Vaults configured yet. Click "+ Add Bank Account" or "+ Add Vault".</td>
                                     </tr>
                                 @endforelse
                             </tbody>

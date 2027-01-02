@@ -160,16 +160,31 @@
                             <svg class="bnk-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
 
-                        <form method="GET" action="{{ route('banks.manage') }}" class="bnk-strip-right">
-                            <input type="hidden" name="section" value="bank">
-                            <div style="position:relative;">
-                                <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#64748B;font-size:12px;"></i>
-                                <input type="text" name="search_bank" value="{{ request('search_bank') }}" placeholder="Search Account / Bank..." class="bnk-input" style="height:34px;width:210px;padding-left:30px;font-size:12.5px;">
-                            </div>
-                            <button type="button" @click="bankFilterOpen = !bankFilterOpen" class="bnk-btn bnk-btn-blue" style="height:34px;padding:0 11px;" title="Filter Status">
-                                <i class="fa-solid fa-filter"></i>
-                            </button>
-                        </form>
+                        <div class="bnk-strip-right">
+                            <form method="GET" action="{{ route('banks.manage') }}" style="display:flex;align-items:center;gap:8px;margin:0;">
+                                <input type="hidden" name="section" value="bank">
+                                <div style="position:relative;">
+                                    <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#64748B;font-size:12px;"></i>
+                                    <input type="text" name="search_bank" value="{{ request('search_bank') }}" placeholder="Search Account / Bank..." class="bnk-input" style="height:34px;width:210px;padding-left:30px;font-size:12.5px;">
+                                </div>
+                                <button type="button" @click="bankFilterOpen = !bankFilterOpen" class="bnk-btn bnk-btn-blue" style="height:34px;padding:0 11px;" title="Filter Status">
+                                    <i class="fa-solid fa-filter"></i>
+                                </button>
+                            </form>
+                            @if(Auth::user()?->isAdmin() && !Auth::user()?->isSecondaryAdmin() && $bankAccounts->count() > 0)
+                                <button type="button"
+                                        class="erp-bulk-del-btn"
+                                        style="height:34px;padding:0 11px;font-size:11.5px;border-radius:8px;"
+                                        data-erp-bulk-btn
+                                        data-target="#bankManageAccountsTable"
+                                        data-action="{{ route('banks.bulk-destroy') }}"
+                                        data-label="bank account(s)"
+                                        data-message="Delete the selected bank account(s) along with their transaction history?">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span class="erp-bulk-btn-label">Bulk Delete</span>
+                                </button>
+                            @endif
+                        </div>
                     </div>
 
                     <form method="GET" action="{{ route('banks.manage') }}" x-show="bankFilterOpen" x-cloak style="padding:10px 16px;background:#F8FBFF;border-bottom:1px solid #B6D4F6;display:flex;align-items:center;gap:10px;">
@@ -184,9 +199,12 @@
 
                     <div class="bnk-table-wrap" style="display:flex;flex-direction:column;flex:1;">
                         <div class="bnk-table-outer">
-                            <table class="bnk-table">
+                            <table id="bankManageAccountsTable" class="bnk-table">
                                 <thead>
                                     <tr>
+                                        <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                        </th>
                                         <th style="white-space:nowrap;">Sr. No.</th>
                                         <th>Account Name</th>
                                         <th>Bank Name</th>
@@ -201,6 +219,9 @@
                                     @forelse($bankAccounts as $idx => $b)
                                         @php $delId = 'del-b-' . $b->id; @endphp
                                         <tr>
+                                            <td class="erp-bulk-cell" style="display:none;">
+                                                <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $b->id }}">
+                                            </td>
                                             <td style="font-weight:700;">{{ str_pad((string) ($bankAccounts->firstItem() + $idx), 2, '0', STR_PAD_LEFT) }}</td>
                                             <td style="font-weight:700;color:#0B2863;">{{ $b->account_title }}</td>
                                             <td>
@@ -240,7 +261,7 @@
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="8" style="padding:28px;color:#64748B;">No bank accounts found.</td></tr>
+                                        <tr><td data-base-colspan="8" colspan="8" style="padding:28px;color:#64748B;">No bank accounts found.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -373,16 +394,31 @@
                             <svg class="bnk-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
 
-                        <form method="GET" action="{{ route('banks.manage') }}" class="bnk-strip-right">
-                            <input type="hidden" name="section" value="vault">
-                            <div style="position:relative;">
-                                <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#64748B;font-size:12px;"></i>
-                                <input type="text" name="search_vault" value="{{ request('search_vault') }}" placeholder="Search Vault..." class="bnk-input" style="height:34px;width:200px;padding-left:30px;font-size:12.5px;">
-                            </div>
-                            <button type="button" @click="vaultFilterOpen = !vaultFilterOpen" class="bnk-btn bnk-btn-blue" style="height:34px;padding:0 11px;" title="Filter Status">
-                                <i class="fa-solid fa-filter"></i>
-                            </button>
-                        </form>
+                        <div class="bnk-strip-right">
+                            <form method="GET" action="{{ route('banks.manage') }}" style="display:flex;align-items:center;gap:8px;margin:0;">
+                                <input type="hidden" name="section" value="vault">
+                                <div style="position:relative;">
+                                    <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#64748B;font-size:12px;"></i>
+                                    <input type="text" name="search_vault" value="{{ request('search_vault') }}" placeholder="Search Vault..." class="bnk-input" style="height:34px;width:200px;padding-left:30px;font-size:12.5px;">
+                                </div>
+                                <button type="button" @click="vaultFilterOpen = !vaultFilterOpen" class="bnk-btn bnk-btn-blue" style="height:34px;padding:0 11px;" title="Filter Status">
+                                    <i class="fa-solid fa-filter"></i>
+                                </button>
+                            </form>
+                            @if(Auth::user()?->isAdmin() && !Auth::user()?->isSecondaryAdmin() && $cashVaults->count() > 0)
+                                <button type="button"
+                                        class="erp-bulk-del-btn"
+                                        style="height:34px;padding:0 11px;font-size:11.5px;border-radius:8px;"
+                                        data-erp-bulk-btn
+                                        data-target="#cashManageVaultsTable"
+                                        data-action="{{ route('banks.bulk-destroy') }}"
+                                        data-label="cash vault(s)"
+                                        data-message="Delete the selected cash vault(s) along with their transaction history?">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span class="erp-bulk-btn-label">Bulk Delete</span>
+                                </button>
+                            @endif
+                        </div>
                     </div>
 
                     <form method="GET" action="{{ route('banks.manage') }}" x-show="vaultFilterOpen" x-cloak style="padding:10px 16px;background:#F8FBFF;border-bottom:1px solid #B6D4F6;display:flex;align-items:center;gap:10px;">
@@ -397,9 +433,12 @@
 
                     <div class="bnk-table-wrap" style="display:flex;flex-direction:column;flex:1;">
                         <div class="bnk-table-outer">
-                            <table class="bnk-table">
+                            <table id="cashManageVaultsTable" class="bnk-table">
                                 <thead>
                                     <tr>
+                                        <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                        </th>
                                         <th style="white-space:nowrap;">Sr. No.</th>
                                         <th>Vault Name</th>
                                         <th>Location /<br>Department</th>
@@ -414,6 +453,9 @@
                                     @forelse($cashVaults as $idx => $v)
                                         @php $delVId = 'del-v-' . $v->id; @endphp
                                         <tr>
+                                            <td class="erp-bulk-cell" style="display:none;">
+                                                <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $v->id }}">
+                                            </td>
                                             <td style="font-weight:700;">{{ str_pad((string) ($cashVaults->firstItem() + $idx), 2, '0', STR_PAD_LEFT) }}</td>
                                             <td style="font-weight:700;color:#0B2863;">
                                                 <div style="display:inline-flex;align-items:center;gap:8px;justify-content:center;">
@@ -453,7 +495,7 @@
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="8" style="padding:28px;color:#64748B;">No cash vaults found.</td></tr>
+                                        <tr><td data-base-colspan="8" colspan="8" style="padding:28px;color:#64748B;">No cash vaults found.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>

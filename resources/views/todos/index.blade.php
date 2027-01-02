@@ -758,18 +758,35 @@
                         <svg class="tdl-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
 
-                    <div class="tdl-section-meta">
-                        <i class="fa-solid fa-table-list"></i>
-                        <span>Showing {{ $todos->total() }} {{ $todos->total() === 1 ? 'task' : 'tasks' }}</span>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;">
+                        <div class="tdl-section-meta">
+                            <i class="fa-solid fa-table-list"></i>
+                            <span>Showing {{ $todos->total() }} {{ $todos->total() === 1 ? 'task' : 'tasks' }}</span>
+                        </div>
+                        @if($todos->count() > 0)
+                            <button type="button"
+                                    class="erp-bulk-del-btn"
+                                    style="height:31px;padding:0 12px;font-size:11.5px;border-radius:8px;"
+                                    data-erp-bulk-btn
+                                    data-target="#todosListTable"
+                                    data-action="{{ route('todos.bulk-destroy') }}"
+                                    data-label="task(s)">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span class="erp-bulk-btn-label">Bulk Delete</span>
+                            </button>
+                        @endif
                     </div>
                 </div>
 
                 <div class="tdl-body">
                     {{-- TASK TABLE (Lock PDF Rounded #5B9BD5 Style) --}}
                     <div class="tdl-table-scroll">
-                        <table class="tdl-table">
+                        <table id="todosListTable" class="tdl-table">
                             <thead>
                                 <tr>
+                                    <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                    </th>
                                     <th style="white-space:nowrap;">Sr. No.</th>
                                     <th class="left"><i class="fa-solid fa-list-check"></i>Task / Activity</th>
                                     <th style="width:130px;"><i class="fa-solid fa-layer-group"></i>Task Type</th>
@@ -787,6 +804,9 @@
                                         $prio = strtolower((string) $todo->priority);
                                     @endphp
                                     <tr>
+                                        <td class="erp-bulk-cell" style="display:none;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $todo->id }}">
+                                        </td>
                                         <td style="font-weight:600; color:#0B2863;">{{ str_pad((string) $serial, 2, '0', STR_PAD_LEFT) }}</td>
 
                                         @php
@@ -906,7 +926,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" style="padding:32px; color:#64748B; font-weight:500;">
+                                        <td data-base-colspan="7" colspan="7" style="padding:32px; color:#64748B; font-weight:500;">
                                             <i class="fa-solid fa-folder-open" style="margin-right:6px;"></i>No tasks found matching the selected filters.
                                         </td>
                                     </tr>

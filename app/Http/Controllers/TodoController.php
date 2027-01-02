@@ -325,4 +325,32 @@ class TodoController extends Controller
 
         return redirect()->route('todos.index')->with('success', "Task \"{$title}\" removed.");
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $ids = collect($request->input('ids', []))
+            ->map(fn ($v) => (int) $v)
+            ->filter(fn ($v) => $v > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Please select at least one task to delete.');
+        }
+
+        $todos = Todo::whereIn('id', $ids->all())->get();
+        $deletedCount = 0;
+
+        foreach ($todos as $todo) {
+            $this->authorizeAccess($todo);
+            $todo->delete();
+            $deletedCount++;
+        }
+
+        if ($deletedCount > 0) {
+            ActivityLog::record('delete', 'Todo', "Bulk deleted {$deletedCount} task(s).", null);
+        }
+
+        return redirect()->route('todos.index')->with('success', "{$deletedCount} selected task(s) removed.");
+    }
 }

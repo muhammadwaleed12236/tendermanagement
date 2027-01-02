@@ -622,10 +622,29 @@
 
             <!-- Lock PDF Separated Rounded Table -->
             <div x-show="viewMode === 'list'" class="dcc-table-card">
+                @if((Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage')) && $departments->count() > 0)
+                    <div class="flex items-center justify-between gap-2 mb-2.5 px-1">
+                        <span class="text-[12px] font-bold text-[#0B2863]">Showing {{ $departments->count() }} department(s) on this page</span>
+                        <button type="button"
+                                class="erp-bulk-del-btn"
+                                style="height:31px;padding:0 12px;font-size:11.5px;border-radius:8px;"
+                                data-erp-bulk-btn
+                                data-target="#departmentsListTable"
+                                data-action="{{ route('departments.bulk-destroy') }}"
+                                data-label="department(s)"
+                                data-message="Delete the selected department(s) and their budget allocations? Existing Bills will remain permanently preserved and locked.">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span class="erp-bulk-btn-label">Bulk Delete</span>
+                        </button>
+                    </div>
+                @endif
                 <div class="tr-table-wrap">
-                    <table class="dcc-table">
+                    <table id="departmentsListTable" class="dcc-table">
                         <thead>
                             <tr>
+                                <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                    <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                </th>
                                 <th style="width:70px;white-space:nowrap;">Sr. No.</th>
                                 <th>Cost Center</th>
                                 <th>Department Name</th>
@@ -640,6 +659,9 @@
                             @forelse($departments as $index => $dept)
                                 @php $sno = ($departments->currentPage() - 1) * $departments->perPage() + $index + 1; @endphp
                                 <tr>
+                                    <td class="erp-bulk-cell" style="display:none;">
+                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $dept->id }}">
+                                    </td>
                                     <td class="font-bold text-slate-600">{{ str_pad((string) $sno, 2, '0', STR_PAD_LEFT) }}</td>
                                     <td class="font-extrabold text-[#0B2863]">{{ $dept->code }}</td>
                                     <td class="font-bold text-[#0B2863]">
@@ -675,7 +697,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="8" class="py-10 text-slate-500 font-semibold">No departments found matching your criteria.</td></tr>
+                                <tr><td data-base-colspan="8" colspan="8" class="py-10 text-slate-500 font-semibold">No departments found matching your criteria.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

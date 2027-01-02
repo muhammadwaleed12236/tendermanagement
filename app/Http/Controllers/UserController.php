@@ -294,6 +294,70 @@ class UserController extends Controller
     }
 
     /**
+     * Bulk delete multiple user accounts safely (never self, primary admin, or sole remaining admin).
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $ids = collect($request->input('ids', []))
+            ->map(fn ($v) => (int) $v)
+            ->filter(fn ($v) => $v > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Please select at least one user account to delete.');
+        }
+
+        $actor = Auth::user();
+        $targets = User::whereIn('id', $ids->all())->get();
+        $adminCount = User::where('role', 'admin')->count();
+        $deletedCount = 0;
+        $skipped = [];
+
+        foreach ($targets as $target) {
+            if ($target->id === Auth::id()) {
+                $skipped[] = $target->name . ' (current session)';
+                continue;
+            }
+            if ($target->isPrimaryAdmin() && (!$actor || !$actor->isPrimaryAdmin())) {
+                $skipped[] = $target->name . ' (Primary Admin)';
+                continue;
+            }
+            if ($target->isAdmin() && $adminCount <= 1) {
+                $skipped[] = $target->name . ' (only admin)';
+                continue;
+            }
+            if ($target->isAdmin()) {
+                $adminCount--;
+            }
+
+            $uName = $target->name;
+            $uEmail = $target->email;
+            $uRole = $target->getRoleDisplayName();
+            $target->delete();
+            $deletedCount++;
+
+            ActivityLog::record(
+                action: 'deleted',
+                module: 'Users',
+                description: "Bulk deleted user account [{$uName}] ({$uEmail}) with role [{$uRole}].",
+                properties: ['name' => $uName, 'email' => $uEmail, 'role' => $uRole]
+            );
+        }
+
+        if ($deletedCount === 0) {
+            return back()->with('error', 'No selected user accounts could be deleted.' . (!empty($skipped) ? ' Skipped: ' . implode(', ', $skipped) . '.' : ''));
+        }
+
+        $msg = "{$deletedCount} selected user account(s) deleted successfully.";
+        if (!empty($skipped)) {
+            $msg .= ' Skipped: ' . implode(', ', $skipped) . '.';
+        }
+
+        return redirect()->route('users.index')->with('success', $msg);
+    }
+
+    /**
      * Manage Roles and their default permissions matrix
      */
     public function roles()

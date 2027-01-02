@@ -37,6 +37,7 @@ Route::middleware(['auth'])->group(function () {
     });
     Route::middleware(['permission:departments.manage'])->group(function () {
         Route::delete('/departments/{department}/budget-heads/bulk-destroy', [\App\Http\Controllers\DepartmentBudgetHeadController::class, 'bulkDestroy'])->name('departments.budget-heads.bulk-destroy');
+        Route::post('/departments/bulk-delete', [DepartmentController::class, 'bulkDestroy'])->name('departments.bulk-destroy');
         Route::get('/department-budget-allocations/bulk-import', [DepartmentBudgetAllocationController::class, 'bulkImport'])->name('department-budgets.bulk-import');
         Route::post('/department-budget-allocations/bulk-import', [DepartmentBudgetAllocationController::class, 'storeBulkImport'])->name('department-budgets.bulk-import.store');
         Route::post('/department-budget-allocations/parse-excel', [DepartmentBudgetAllocationController::class, 'parseExcel'])->name('department-budgets.parse-excel');
@@ -101,6 +102,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/purchases/{purchase}/edit', [TenderSalesPurchaseController::class, 'editPurchase'])->name('purchases.edit');
         Route::put('/purchases/{purchase}', [TenderSalesPurchaseController::class, 'updatePurchase'])->name('purchases.update');
         Route::delete('/purchases/{purchase}', [TenderSalesPurchaseController::class, 'destroyPurchase'])->name('purchases.destroy');
+        Route::post('/purchases/bulk-delete', [TenderSalesPurchaseController::class, 'bulkDestroyPurchases'])->name('purchases.bulk-destroy');
 
         // Screen 5.4, 5.5, 5.6: Sales & Invoices
         Route::get('/sales', [TenderSalesPurchaseController::class, 'salesRegister'])->name('sales.index');
@@ -112,6 +114,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/sales/{sale}/edit', [TenderSalesPurchaseController::class, 'editSale'])->name('sales.edit');
         Route::put('/sales/{sale}', [TenderSalesPurchaseController::class, 'updateSale'])->name('sales.update');
         Route::delete('/sales/{sale}', [TenderSalesPurchaseController::class, 'destroySale'])->name('sales.destroy');
+        Route::post('/sales/bulk-delete', [TenderSalesPurchaseController::class, 'bulkDestroySales'])->name('sales.bulk-destroy');
 
         // Screen 5.7, 5.8, 5.9: Profitability, Analysis & Complete Report
         Route::get('/profitability', [TenderSalesPurchaseController::class, 'profitability'])->name('profitability');
@@ -201,6 +204,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/fuel-rates/holidays', [\App\Http\Controllers\FuelRateController::class, 'holidays'])->name('fuel-rates.holidays');
         Route::post('/fuel-rates/holidays', [\App\Http\Controllers\FuelRateController::class, 'storeHoliday'])->name('fuel-rates.holidays.store');
         Route::delete('/fuel-rates/holidays/{fuelRate}', [\App\Http\Controllers\FuelRateController::class, 'destroyHoliday'])->name('fuel-rates.holidays.destroy');
+        Route::post('/fuel-rates/holidays/bulk-delete', [\App\Http\Controllers\FuelRateController::class, 'bulkDestroyHolidays'])->name('fuel-rates.holidays.bulk-destroy');
         Route::get('/fuel-rates/settings', [\App\Http\Controllers\FuelRateController::class, 'settings'])->name('fuel-rates.settings');
         Route::post('/fuel-rates/settings', [\App\Http\Controllers\FuelRateController::class, 'saveSettings'])->name('fuel-rates.settings.save');
         Route::get('/fuel-rates/export', [\App\Http\Controllers\FuelRateController::class, 'exportRates'])->name('fuel-rates.export');
@@ -338,6 +342,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/users/{user}', [\App\Http\Controllers\UserController::class, 'update'])->name('users.update');
         Route::patch('/users/{user}/toggle-status', [\App\Http\Controllers\UserController::class, 'toggleStatus'])->name('users.toggle-status');
         Route::delete('/users/{user}', [\App\Http\Controllers\UserController::class, 'destroy'])->name('users.destroy');
+        Route::post('/users/bulk-delete', [\App\Http\Controllers\UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
     });
 
     // Audit Trail & Activity Logs
@@ -373,6 +378,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/banks/{bank}/statement', [\App\Http\Controllers\BankAccountController::class, 'statement'])->name('banks.statement');
         Route::put('/banks/{bank}', [\App\Http\Controllers\BankAccountController::class, 'update'])->name('banks.update');
         Route::delete('/banks/{bank}', [\App\Http\Controllers\BankAccountController::class, 'destroy'])->name('banks.destroy');
+        Route::post('/banks/bulk-delete', [\App\Http\Controllers\BankAccountController::class, 'bulkDestroy'])->name('banks.bulk-destroy');
     });
 
     // Expenses & Vouchers
@@ -477,6 +483,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/todos/{todo}', [TodoController::class, 'update'])->name('todos.update');
         Route::patch('/todos/{todo}/toggle', [TodoController::class, 'toggleComplete'])->name('todos.toggle');
         Route::delete('/todos/{todo}', [TodoController::class, 'destroy'])->name('todos.destroy');
+        Route::post('/todos/bulk-delete', [TodoController::class, 'bulkDestroy'])->name('todos.bulk-destroy');
     });
 
     // Tender Register & Public Browsing (Protected by user module permissions)

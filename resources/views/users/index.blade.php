@@ -491,42 +491,64 @@
                         </svg>
                     </div>
 
-                    <form method="GET" action="{{ route('users.index') }}" class="usr-strip-right" style="margin:0;">
-                        <div class="usr-search-wrap">
-                            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#64748B;font-size:12.5px;pointer-events:none;"></i>
-                            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Name, Email, Phone..." class="usr-search-input">
-                        </div>
+                    <div class="usr-strip-right">
+                        <form method="GET" action="{{ route('users.index') }}" style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <div class="usr-search-wrap">
+                                <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#64748B;font-size:12.5px;pointer-events:none;"></i>
+                                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Name, Email, Phone..." class="usr-search-input">
+                            </div>
 
-                        <select name="role" onchange="this.form.submit()" class="usr-select">
-                            <option value="">All Roles</option>
-                            @foreach($roles as $key => $roleData)
-                                <option value="{{ $key }}" {{ request('role') === $key ? 'selected' : '' }}>{{ $roleData['name'] }}</option>
-                            @endforeach
-                        </select>
+                            <select name="role" onchange="this.form.submit()" class="usr-select">
+                                <option value="">All Roles</option>
+                                @foreach($roles as $key => $roleData)
+                                    <option value="{{ $key }}" {{ request('role') === $key ? 'selected' : '' }}>{{ $roleData['name'] }}</option>
+                                @endforeach
+                            </select>
 
-                        <select name="status" onchange="this.form.submit()" class="usr-select">
-                            <option value="">All Statuses</option>
-                            <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active Only</option>
-                            <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Deactivated Only</option>
-                        </select>
+                            <select name="status" onchange="this.form.submit()" class="usr-select">
+                                <option value="">All Statuses</option>
+                                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active Only</option>
+                                <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Deactivated Only</option>
+                            </select>
 
-                        <button type="submit" class="usr-btn usr-btn-navy" style="height:35px;">
-                            <i class="fa-solid fa-filter"></i><span>Filter</span>
-                        </button>
+                            <button type="submit" class="usr-btn usr-btn-navy" style="height:35px;">
+                                <i class="fa-solid fa-filter"></i><span>Filter</span>
+                            </button>
 
-                        @if(request('search') || request('role') || request('status'))
-                            <a href="{{ route('users.index') }}" class="usr-btn usr-btn-white" style="height:35px;color:#DC2626;border-color:#FCA5A5;">
-                                <i class="fa-solid fa-rotate-left"></i><span>Reset</span>
-                            </a>
+                            @if(request('search') || request('role') || request('status'))
+                                <a href="{{ route('users.index') }}" class="usr-btn usr-btn-white" style="height:35px;color:#DC2626;border-color:#FCA5A5;">
+                                    <i class="fa-solid fa-rotate-left"></i><span>Reset</span>
+                                </a>
+                            @endif
+                        </form>
+                        @php
+                            $hasDeletableUsers = $users->contains(function ($item) {
+                                return $item->id !== Auth::id() && !(Auth::user()?->isSecondaryAdmin() && $item->isPrimaryAdmin());
+                            });
+                        @endphp
+                        @if((Auth::user()->isAdmin() || Auth::user()->hasPermission('users.manage')) && $hasDeletableUsers)
+                            <button type="button"
+                                    class="erp-bulk-del-btn"
+                                    style="height:35px;padding:0 12px;font-size:12px;border-radius:8px;"
+                                    data-erp-bulk-btn
+                                    data-target="#usersRegistryTable"
+                                    data-action="{{ route('users.bulk-destroy') }}"
+                                    data-label="user account(s)">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span class="erp-bulk-btn-label">Bulk Delete</span>
+                            </button>
                         @endif
-                    </form>
+                    </div>
                 </div>
 
                 <div class="usr-table-wrap">
                     <div class="usr-table-outer">
-                        <table class="usr-table">
+                        <table id="usersRegistryTable" class="usr-table">
                             <thead>
                                 <tr>
+                                    <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                    </th>
                                     <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th>User / Contact Details</th>
                                     <th>Assigned Role</th>
@@ -543,6 +565,11 @@
                                         $rowNum = ($users->firstItem() ?? 1) + $index;
                                     @endphp
                                     <tr>
+                                        <td class="erp-bulk-cell" style="display:none;">
+                                            @if($u->id !== Auth::id() && !(Auth::user()?->isSecondaryAdmin() && $u->isPrimaryAdmin()))
+                                                <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $u->id }}">
+                                            @endif
+                                        </td>
                                         <td style="font-weight:700;color:#475569;">{{ str_pad((string) $rowNum, 2, '0', STR_PAD_LEFT) }}</td>
 
                                         <td style="text-align:left;">
@@ -654,7 +681,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" style="padding:36px 16px;color:#64748B;font-size:13.5px;">
+                                        <td data-base-colspan="7" colspan="7" style="padding:36px 16px;color:#64748B;font-size:13.5px;">
                                             No users matching criteria found. Click "+ Add New User" above to register team members.
                                         </td>
                                     </tr>

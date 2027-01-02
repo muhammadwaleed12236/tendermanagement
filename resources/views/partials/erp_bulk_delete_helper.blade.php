@@ -63,6 +63,7 @@
             const actionUrl = btn.getAttribute('data-action');
             const label = btn.getAttribute('data-label') || 'record(s)';
             const paramName = btn.getAttribute('data-param') || 'ids[]';
+            const httpMethod = (btn.getAttribute('data-method') || 'POST').toUpperCase();
             const redirectTo = btn.getAttribute('data-redirect') || window.location.href;
             const table = tableSel ? document.querySelector(tableSel) : null;
             if (!table || !actionUrl) return;
@@ -130,6 +131,14 @@
                 csrfInput.value = csrfVal;
                 form.appendChild(csrfInput);
 
+                if (httpMethod && httpMethod !== 'POST') {
+                    const methodInput = document.createElement('input');
+                    methodInput.type = 'hidden';
+                    methodInput.name = '_method';
+                    methodInput.value = httpMethod;
+                    form.appendChild(methodInput);
+                }
+
                 if (redirectTo) {
                     const redInput = document.createElement('input');
                     redInput.type = 'hidden';
@@ -159,8 +168,10 @@
                 });
             }
 
-            getRows().forEach(cb => {
-                cb.addEventListener('change', syncState);
+            table.addEventListener('change', function (e) {
+                if (e.target && e.target.classList.contains('erp-bulk-row')) {
+                    syncState();
+                }
             });
 
             btn.addEventListener('click', function () {

@@ -549,6 +549,41 @@ class FuelRateController extends Controller
         return back()->with('success', "Holiday removed for {$date}.");
     }
 
+    public function bulkDestroyHolidays(Request $request)
+    {
+        if (!Auth::user()?->isAdmin()) {
+            abort(403, 'Only System Administrators can bulk delete holidays.');
+        }
+
+        $ids = collect($request->input('ids', []))
+            ->map(fn ($v) => (int) $v)
+            ->filter(fn ($v) => $v > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Please select at least one holiday record to delete.');
+        }
+
+        $holidays = FuelRate::whereIn('id', $ids->all())->where('is_holiday', true)->get();
+        $deletedCount = 0;
+
+        foreach ($holidays as $fuelRate) {
+            if ($fuelRate->premier_rate === null && $fuelRate->diesel_rate === null && $fuelRate->cng_rate === null) {
+                $fuelRate->delete();
+            } else {
+                $fuelRate->update(['is_holiday' => false, 'remarks' => null]);
+            }
+            $deletedCount++;
+        }
+
+        if ($deletedCount > 0) {
+            ActivityLog::record(action: 'deleted', module: 'FuelRates', description: "Bulk removed {$deletedCount} holiday record(s).");
+        }
+
+        return back()->with('success', "{$deletedCount} selected holiday record(s) removed.");
+    }
+
     public function settings()
     {
         $fuelSettings = $this->getFuelSettings();

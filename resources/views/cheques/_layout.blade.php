@@ -923,7 +923,54 @@
             filter: grayscale(0.35);
         }
 
+        /* Clean Highlight & Smooth Blink Effect for Key Summary Figures (Balance Amount, Vendor Total Profit, Remaining Advance) */
+        @keyframes chqBalTextBlink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.24;
+            }
+        }
+        .chq-bal-amt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 9px;
+            border-radius: 7px;
+            font-weight: 900;
+            font-size: 14.5px;
+            line-height: 1.25;
+            color: #15803D;
+            background-color: rgba(220, 252, 231, 0.55);
+            border: 1px solid rgba(34, 197, 94, 0.42);
+            white-space: nowrap;
+            box-shadow: none;
+        }
+        .chq-bal-amt-badge.is-negative {
+            color: #DC2626;
+            background-color: rgba(254, 226, 226, 0.55);
+            border-color: rgba(248, 113, 113, 0.45);
+        }
+        .chq-bal-amt-badge > span {
+            animation: chqBalTextBlink 1.4s ease-in-out infinite;
+        }
+        .chq-bal-amt-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            flex-shrink: 0;
+        }
+
         @media print {
+            .chq-bal-amt-badge,
+            .chq-bal-amt-badge > span,
+            .chq-bal-amt-dot {
+                animation: none !important;
+                opacity: 1 !important;
+                box-shadow: none !important;
+            }
             .no-print, nav, header { display: none !important; }
             .chq-page-wrap { background: #ffffff !important; padding: 0 !important; }
             .chq-section-card { box-shadow: none !important; border-color: #cbd5e1 !important; }

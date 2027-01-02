@@ -481,7 +481,10 @@
                         <span class="chq-adv-ico" style="color:#D97706;"><i class="fa-solid fa-scale-balanced"></i></span>
                         <span>Remaining Advance Payment</span>
                     </span>
-                    <span style="font-weight:900;color:#dc2626;font-size:16px;">Rs. {{ number_format(round($advanceData['net_advance'], 0, PHP_ROUND_HALF_UP), 0) }}</span>
+                    <span class="chq-bal-amt-badge{{ $advanceData['net_advance'] < 0 ? ' is-negative' : '' }}">
+                        <span class="chq-bal-amt-dot" aria-hidden="true"></span>
+                        <span>Rs. {{ number_format(round($advanceData['net_advance'], 0, PHP_ROUND_HALF_UP), 0) }}</span>
+                    </span>
                 </div>
             </div>
         </div>

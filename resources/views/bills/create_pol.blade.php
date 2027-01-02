@@ -761,9 +761,8 @@
                                                                 if ($isSameQtr) {
                                                                     $qSpent = max(0, $qSpent - $billBackAmount);
                                                                 }
-                                                                $qBal = $isSameQtr
-                                                                    ? max(0, $qRel - $qSpent)
-                                                                    : (float) ($q->released_budget_balance ?? max(0, $qRel - $qSpent));
+                                                                $rawQBal = (float) ($q->released_budget_balance ?? max(0, $qRel - $qSpent));
+                                                                $qBal = $isSameQtr ? max(0, $rawQBal + $billBackAmount) : $rawQBal;
                                                                 return [
                                                                     (int) $q->quarter_number => [
                                                                         'released_budget' => $qRel,
@@ -1009,26 +1008,19 @@
 
             if (qNum !== null) {
                 if (hasQuarterMap) {
-                    let cumRel = 0;
-                    let cumSpent = 0;
-                    let hasThroughQ = false;
-                    Object.entries(qMap).forEach(([k, qData]) => {
-                        const qk = parseInt(k, 10);
-                        if (!isNaN(qk) && qk <= qNum && qData) {
-                            hasThroughQ = true;
-                            cumRel += Number(qData.released_budget || 0);
-                            cumSpent += Number(qData.spent || 0);
-                        }
-                    });
-                    if (hasThroughQ) {
-                        const qBal = Math.min(bal, Math.max(0, cumRel - cumSpent));
-                        return { rel: cumRel, spent: cumSpent, bal: qBal };
+                    const qData = qMap[qNum] ?? qMap[String(qNum)] ?? null;
+                    if (qData) {
+                        const qRel = Number(qData.released_budget || 0);
+                        const qSpent = Number(qData.spent || 0);
+                        const qBal = Math.min(bal, Math.max(0, qData.released_balance !== undefined ? Number(qData.released_balance || 0) : (qRel - qSpent)));
+                        return { rel: qRel, spent: qSpent, bal: qBal };
                     }
+                    // POL Head has budgets recorded in OTHER quarter(s), not in selected quarter -> PKR 0
                     return { rel: 0, spent: 0, bal: 0 };
                 }
 
                 const pqNum = parsePolQuarterNum(h.quarter);
-                if (pqNum !== null && qNum < pqNum) {
+                if (pqNum !== null && pqNum !== qNum) {
                     return { rel: 0, spent: 0, bal: 0 };
                 }
             }
