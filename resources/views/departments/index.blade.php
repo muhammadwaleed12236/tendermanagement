@@ -509,9 +509,9 @@
                     </div>
                     <form method="GET" action="{{ route('departments.index') }}" class="dcc-controls-bar">
                         <input type="hidden" name="per_page" value="{{ $perPage }}">
-                        <div class="dcc-search-wrap">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" name="search" value="{{ $search }}" placeholder="Search departments or cost center..." class="dcc-search-input">
+                        <div class="dcc-search-wrap" style="position: relative;">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs" style="position: absolute; left: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 2;"></i>
+                            <input type="text" name="search" value="{{ $search }}" placeholder="Search departments or cost center..." class="dcc-search-input" style="padding: 0 14px 0 38px;">
                         </div>
 
                         <select name="status" onchange="this.form.submit()" class="dcc-select">
@@ -621,9 +621,9 @@
             @endif
 
             <!-- Lock PDF Separated Rounded Table -->
-            <div x-show="viewMode === 'list'" class="dcc-table-card">
+            <div x-show="viewMode === 'list'" class="dcc-table-card" style="margin-top: 18px; padding: 18px 20px;">
                 @if((Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage')) && $departments->count() > 0)
-                    <div class="flex items-center justify-between gap-2 mb-2.5 px-1">
+                    <div class="flex items-center justify-between gap-3" style="margin-bottom: 14px; padding: 4px 4px 10px 4px;">
                         <span class="text-[12px] font-bold text-[#0B2863]">Showing {{ $departments->count() }} department(s) on this page</span>
                         <button type="button"
                                 class="erp-bulk-del-btn"

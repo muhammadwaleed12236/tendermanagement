@@ -874,6 +874,7 @@
                         'inactive' => 'Status: Inactive',
                     ];
                     $sortLabels = [
+                        'latest_updated' => 'Sort by: Latest Entry / Updated',
                         'budget_desc' => 'Sort by: Annual Budget (High to Low)',
                         'budget_asc' => 'Sort by: Annual Budget (Low to High)',
                         'expenditure_desc' => 'Sort by: Expenditure (High to Low)',
@@ -881,7 +882,7 @@
                         'name_asc' => 'Sort by: Department Name (A-Z)',
                     ];
                     $curStatusLabel = $statusLabels[$status] ?? 'Status: All Statuses';
-                    $curSortLabel = $sortLabels[$sort] ?? 'Sort by: Annual Budget (High to Low)';
+                    $curSortLabel = $sortLabels[$sort] ?? 'Sort by: Latest Entry / Updated';
                 @endphp
 
                 <form method="GET" action="{{ route('department-budgets.index') }}" id="dbaFilterForm" class="dba-controls-row">

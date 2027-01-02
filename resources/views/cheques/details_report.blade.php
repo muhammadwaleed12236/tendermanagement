@@ -532,11 +532,14 @@
                     @php
                         $prevOs = (float) ($deptMeta['previous_os_amount'] ?? ($selectedBatch?->previous_os_amount ?? 0));
                         $prevOsDateStr = $deptMeta['previous_os_date'] ?? ($selectedBatch?->previous_os_date?->format('Y-m-d') ?? null);
-                        $cashAdvanceItems = !empty($deptMeta['cash_advance_entries'])
-                            ? $deptMeta['cash_advance_entries']
-                            : ($selectedBatch ? $selectedBatch->cashAdvanceList() : []);
+                        $cashAdvanceItems = array_key_exists('batch_cash_advance_entries', $deptMeta ?? [])
+                            ? ($deptMeta['batch_cash_advance_entries'] ?? [])
+                            : (!empty($deptMeta['cash_advance_entries'])
+                                ? $deptMeta['cash_advance_entries']
+                                : ($selectedBatch ? $selectedBatch->cashAdvanceList() : []));
                         $cashAdv = collect($cashAdvanceItems)->sum(fn ($x) => (float) ($x['amount'] ?? 0));
                         $paidAmt = (float) ($deptMeta['paid_amount'] ?? ($selectedBatch?->paid_amount ?? 0));
+                        $paidDateStr = $deptMeta['paid_amount_date'] ?? ($selectedBatch?->paid_amount_date?->format('Y-m-d') ?? null);
                         $finalBal = round($summaryS1['amount_to_paid_department'] - $summaryS1['online_fee'] - $prevOs - $advanceData['net_advance'] - $cashAdv - $paidAmt, 2);
                     @endphp
                     <div x-show="activeTab !== 'office_record'" style="display:flex;flex-direction:column;gap:8px;">
@@ -616,7 +619,7 @@
                             <div class="chq-ps-row" style="background:#F0FDF4;border-color:#BBF7D0;">
                                 <span class="chq-ps-left">
                                     <span class="chq-ps-ico" style="background:#DCFCE7;color:#15803D;"><i class="fa-solid fa-check-double"></i></span>
-                                    <span>Paid Amount</span>
+                                    <span>Paid Amount{{ !empty($paidDateStr) ? ' (' . \Carbon\Carbon::parse($paidDateStr)->format('d M y') . ')' : '' }}</span>
                                 </span>
                                 <span style="font-weight:900;color:#15803D;">Rs. {{ number_format($paidAmt, 0) }}</span>
                             </div>

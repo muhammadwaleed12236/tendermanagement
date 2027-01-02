@@ -126,7 +126,7 @@ class NotificationService
             message: "Tender #{$tender->effective_tender_no} ({$mode}) added for {$deptName}. Deadline: {$deadline}.",
             type: 'tender_new',
             level: 'info',
-            actionUrl: route('tenders.show', $tender),
+            actionUrl: route('tenders.bidding-prep', $tender),
             actionText: 'View Tender',
             icon: 'tender'
         );
@@ -148,7 +148,7 @@ class NotificationService
             message: $msg,
             type: 'tender_stage',
             level: $isQualified ? 'success' : 'danger',
-            actionUrl: route('tenders.show', $tender),
+            actionUrl: route('tenders.bidding-prep', $tender),
             actionText: 'Review Stage',
             icon: 'stage'
         );
@@ -170,7 +170,7 @@ class NotificationService
             message: $msg,
             type: 'tender_outcome',
             level: $isWon ? 'success' : 'warning',
-            actionUrl: route('tenders.show', $tender),
+            actionUrl: $isWon ? route('tenders.award-documents', $tender) : route('tenders.bidding-prep', $tender),
             actionText: $isWon ? 'Upload Letters' : 'View Tender',
             icon: $isWon ? 'award' : 'lost'
         );
@@ -188,7 +188,7 @@ class NotificationService
             message: "{$label} attached for Won Tender #{$tender->effective_tender_no}. {$statusMsg}",
             type: 'tender_docs',
             level: $tender->isDocumentsCompleted() ? 'success' : 'info',
-            actionUrl: route('tenders.show', $tender),
+            actionUrl: route('tenders.award-documents', $tender),
             actionText: 'View Documents',
             icon: 'document'
         );
@@ -204,7 +204,7 @@ class NotificationService
             message: "{$type} security details updated. Current Status: {$status}. Amount: PKR " . number_format((float)($tender->bid_security_amount ?? 0), 2),
             type: 'bid_security',
             level: 'info',
-            actionUrl: route('tenders.show', $tender),
+            actionUrl: route('tenders.bidding-prep', $tender),
             actionText: 'View Security Details',
             icon: 'security'
         );
@@ -327,7 +327,7 @@ class NotificationService
                     message: "'{$tender->title}' is {$hoursText}. Ensure all bids and documentation are submitted in time.",
                     type: 'tender_deadline',
                     level: 'warning',
-                    actionUrl: route('tenders.show', $tender),
+                    actionUrl: route('tenders.bidding-prep', $tender),
                     actionText: 'View Tender',
                     icon: 'clock',
                     uniqueKey: $uniqueKey
@@ -354,7 +354,7 @@ class NotificationService
                     message: "Tender #{$tender->effective_tender_no} ('{$tender->title}') is WON, but {$missingStr} is still missing. Please upload documents to complete records.",
                     type: 'tender_docs_pending',
                     level: 'warning',
-                    actionUrl: route('tenders.show', $tender),
+                    actionUrl: route('tenders.award-documents', $tender),
                     actionText: 'Upload Documents',
                     icon: 'alert',
                     uniqueKey: $uniqueKey
@@ -380,7 +380,7 @@ class NotificationService
                     message: "Tender #{$tender->effective_tender_no}: {$tender->bid_security_type} of PKR " . number_format((float)($tender->bid_security_amount ?? 0), 2) . " is {$diff}. Please renew or request release.",
                     type: 'bid_security_expiring',
                     level: $isExpired ? 'danger' : 'warning',
-                    actionUrl: route('tenders.show', $tender),
+                    actionUrl: route('tenders.bidding-prep', $tender),
                     actionText: 'View Security',
                     icon: 'security',
                     uniqueKey: $uniqueKey

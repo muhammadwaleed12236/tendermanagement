@@ -195,6 +195,14 @@ class NotificationController extends Controller
         if ($path !== '' && preg_match('#^/bills/(\d+)$#', $path, $m)) {
             return route('bills.invoice-design', ['bill' => (int) $m[1]]);
         }
+        if ($path !== '' && preg_match('#^/tenders/(\d+)$#', $path, $m)) {
+            $tender = \App\Models\Tender::find((int) $m[1]);
+            if ($tender) {
+                return $tender->tender_outcome === 'won'
+                    ? route('tenders.award-documents', $tender)
+                    : route('tenders.bidding-prep', $tender);
+            }
+        }
         return $url;
     }
 }

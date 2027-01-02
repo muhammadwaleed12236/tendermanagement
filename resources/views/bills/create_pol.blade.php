@@ -717,7 +717,7 @@
                                 </div>
                                 <div class="pol-span-9">
                                     <label class="pol-field-label" for="department_select">Department Name <span class="text-red-600">*</span></label>
-                                    <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="pol-select">
+                                    <select name="department_id" id="department_select" required onchange="window.polQuarterManuallyChanged = false; updateDepartmentDetails()" class="pol-select">
                                         <option value="">-- Select Department --</option>
                                         @foreach($departments as $dept)
                                             @php
@@ -732,7 +732,7 @@
                                                 $uniqueDeptHeads = \App\Models\DepartmentBudgetHead::consolidateUniqueHeads($dept->budgetHeads, $editingPolHeadId);
                                                 $polHeadsJson = $uniqueDeptHeads
                                                     ->filter(fn ($h) => $h->isPolHead() || ($editingPolHeadId && (int) $h->id === $editingPolHeadId))
-                                                    ->map(function ($h) use ($isEditingThisDept, $editingPolHeadId, $billBackAmount, $editingQtrNum) {
+                                                    ->map(function ($h) use ($dept, $bill, $isEditingThisDept, $editingPolHeadId, $billBackAmount, $editingQtrNum) {
                                                         $primaryQtrNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
                                                             ?? ($h->quarters
                                                                 ->sortByDesc(fn ($q) => (float) ($q->released_budget ?? 0) + (float) ($q->original_budget ?? 0))
@@ -745,6 +745,16 @@
                                                             $headSpent = max(0, $headSpent - $billBackAmount);
                                                         }
                                                         $headBal = $isSameHead ? max(0, $headRel - $headSpent) : (float) ($h->released_balance ?? 0);
+                                                        $billsByQ = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
+                                                        foreach ($dept->bills->where('budget_head_id', $h->id)->where('status', '!=', 'cancelled') as $hb) {
+                                                            if ($isSameHead && $bill && (int) $hb->id === (int) $bill->id) {
+                                                                continue;
+                                                            }
+                                                            $bq = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($hb->quarter)
+                                                                ?? ($hb->invoice_date ? \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber(\App\Models\Bill::determineQuarter($hb->invoice_date)) : null)
+                                                                ?? 1;
+                                                            $billsByQ[$bq] += (float) ($hb->net_amount ?? 0);
+                                                        }
                                                         return [
                                                             'id' => $h->id,
                                                             'code' => (string) ($h->head_code ?? ''),
@@ -754,20 +764,25 @@
                                                             'released_balance' => $headBal,
                                                             'quarter' => $primaryQtrLabel,
                                                             'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : null,
-                                                            'quarters' => $h->quarters->mapWithKeys(function ($q) use ($isSameHead, $billBackAmount, $editingQtrNum) {
+                                                            'quarters' => $h->quarters->mapWithKeys(function ($q) use ($h, $isSameHead, $billBackAmount, $editingQtrNum, $billsByQ, $headBal) {
+                                                                $qn = (int) $q->quarter_number;
                                                                 $qRel = (float) ($q->released_budget ?? 0);
-                                                                $qSpent = (float) ($q->expenditure ?? 0);
-                                                                $isSameQtr = $isSameHead && $editingQtrNum !== null && (int) $q->quarter_number === (int) $editingQtrNum;
-                                                                if ($isSameQtr) {
-                                                                    $qSpent = max(0, $qSpent - $billBackAmount);
+                                                                $qSpent = max((float) ($q->expenditure ?? 0), (float) ($billsByQ[$qn] ?? 0.0));
+                                                                $cumRelUpToQ = (float) $h->quarters->where('quarter_number', '<=', $qn)->sum('released_budget');
+                                                                $cumStoredExpUpToQ = (float) $h->quarters->where('quarter_number', '<=', $qn)->sum('expenditure');
+                                                                if ($isSameHead && $editingQtrNum !== null && $qn >= (int) $editingQtrNum) {
+                                                                    $cumStoredExpUpToQ = max(0.0, $cumStoredExpUpToQ - $billBackAmount);
                                                                 }
-                                                                $rawQBal = (float) ($q->released_budget_balance ?? max(0, $qRel - $qSpent));
-                                                                $qBal = $isSameQtr ? max(0, $rawQBal + $billBackAmount) : $rawQBal;
+                                                                $cumBillsUpToQ = 0.0;
+                                                                for ($k = 1; $k <= $qn; $k++) {
+                                                                    $cumBillsUpToQ += (float) ($billsByQ[$k] ?? 0.0);
+                                                                }
+                                                                $qBal = min($headBal, max(0.0, $cumRelUpToQ - max($cumStoredExpUpToQ, $cumBillsUpToQ)));
                                                                 return [
-                                                                    (int) $q->quarter_number => [
+                                                                    $qn => [
                                                                         'released_budget' => $qRel,
                                                                         'spent' => $qSpent,
-                                                                        'released_balance' => $qBal,
+                                                                        'released_balance' => round($qBal, 2),
                                                                     ],
                                                                 ];
                                                             })->all(),
@@ -998,8 +1013,7 @@
             return null;
         }
 
-        function getPolHeadMetrics(h) {
-            const qNum = parsePolQuarterNum(document.getElementById('quarter_select')?.value || '');
+        function getPolHeadMetricsForQuarter(h, qNum) {
             const qMap = h && h.quarters ? h.quarters : null;
             const hasQuarterMap = Boolean(qMap && Object.keys(qMap).length > 0);
             const rel = Number(h.released_budget ?? h.allocated_budget ?? 0);
@@ -1013,18 +1027,23 @@
                         const qRel = Number(qData.released_budget || 0);
                         const qSpent = Number(qData.spent || 0);
                         const qBal = Math.min(bal, Math.max(0, qData.released_balance !== undefined ? Number(qData.released_balance || 0) : (qRel - qSpent)));
-                        return { rel: qRel, spent: qSpent, bal: qBal };
+                        return { rel: qRel, spent: qSpent, bal: qBal, hasQuarterEntry: qRel > 0.009 || qBal > 0.009 };
                     }
                     // POL Head has budgets recorded in OTHER quarter(s), not in selected quarter -> PKR 0
-                    return { rel: 0, spent: 0, bal: 0 };
+                    return { rel: 0, spent: 0, bal: 0, hasQuarterEntry: false };
                 }
 
                 const pqNum = parsePolQuarterNum(h.quarter);
                 if (pqNum !== null && pqNum !== qNum) {
-                    return { rel: 0, spent: 0, bal: 0 };
+                    return { rel: 0, spent: 0, bal: 0, hasQuarterEntry: false };
                 }
             }
-            return { rel, spent, bal };
+            return { rel, spent, bal, hasQuarterEntry: rel > 0.009 || bal > 0.009 };
+        }
+
+        function getPolHeadMetrics(h) {
+            const qNum = parsePolQuarterNum(document.getElementById('quarter_select')?.value || '');
+            return getPolHeadMetricsForQuarter(h, qNum);
         }
 
         function populatePolHeadOptions(preserveSelection = false) {
@@ -1072,7 +1091,7 @@
             populatePolHeadOptions(preserveSelection);
         }
 
-        function updateDepartmentDetails() {
+        function updateDepartmentDetails(isInitialHydrate = false) {
             const deptSel = document.getElementById('department_select');
             const ccInput = document.getElementById('cost_center_input');
             const opt = deptSel?.options[deptSel.selectedIndex];
@@ -1080,6 +1099,29 @@
             if (opt && opt.value) {
                 const cc = opt.getAttribute('data-cost-center') || opt.getAttribute('data-code') || '';
                 if (ccInput && cc) ccInput.value = cc;
+
+                const shouldPreserveQuarter = (isInitialHydrate && (polIsEditMode || @json(!empty(old('quarter'))))) || window.polQuarterManuallyChanged;
+                if (!shouldPreserveQuarter) {
+                    let heads = [];
+                    try { heads = JSON.parse(opt.getAttribute('data-heads') || '[]'); } catch (e) { heads = []; }
+                    const qSel = document.getElementById('quarter_select');
+                    if (qSel && heads.length > 0) {
+                        const quarterOrder = [
+                            { num: 1, label: '1st Qtr' },
+                            { num: 2, label: '2nd Qtr' },
+                            { num: 3, label: '3rd Qtr' },
+                            { num: 4, label: '4th Qtr' },
+                        ];
+                        const firstActiveQ = quarterOrder.find(q =>
+                            heads.some(h => getPolHeadMetricsForQuarter(h, q.num).bal > 0.009)
+                        ) || quarterOrder.find(q =>
+                            heads.some(h => getPolHeadMetricsForQuarter(h, q.num).hasQuarterEntry)
+                        );
+                        if (firstActiveQ) {
+                            qSel.value = firstActiveQ.label;
+                        }
+                    }
+                }
             }
             populatePolHeadOptions(false);
             if (typeof syncOrganizationBadgeFromDept === 'function') syncOrganizationBadgeFromDept();
@@ -1307,7 +1349,7 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             updatePolCompanyContext(false);
-            updateDepartmentDetails();
+            updateDepartmentDetails(true);
             const initHeadId = @json((string) ($initialBudgetHeadId ?? ''));
             const headSel = document.getElementById('budget_head_select');
             if (headSel && initHeadId) {

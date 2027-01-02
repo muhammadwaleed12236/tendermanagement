@@ -1377,7 +1377,7 @@
                                     <td style="color: #111827; font-weight: 800; white-space: nowrap;">PKR {{ number_format($totalAllocated, 2) }}</td>
                                     <td style="color: #DC2626; font-weight: 900; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('expenditure'), 2) }}</td>
                                     <td style="color: #0052B4; font-weight: 800; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('released_budget'), 2) }}</td>
-                                    <td style="color: #15803D; font-weight: 800; white-space: nowrap;">PKR {{ number_format($availableReleased, 2) }}</td>
+                                    <td style="color: #15803D; font-weight: 800; white-space: nowrap;">PKR {{ number_format(max(0, $fourQuarterSummary->sum('released_budget') - $fourQuarterSummary->sum('expenditure')), 2) }}</td>
                                     <td class="ds-total-spacer"></td>
                                 </tr>
                             </tfoot>

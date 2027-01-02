@@ -60,15 +60,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/tenders/reports', [TenderController::class, 'reports'])->name('tenders.reports');
         Route::get('/tenders/reports/export', [TenderController::class, 'exportReports'])->name('tenders.reports.export');
         Route::get('/tenders/pipeline', [TenderController::class, 'pipeline'])->name('tenders.pipeline');
+        Route::get('/tenders/{tender}/bidding-prep', [TenderController::class, 'biddingPrep'])->name('tenders.bidding-prep');
+        Route::get('/tenders/{tender}/award-documents', [TenderController::class, 'awardDocuments'])->name('tenders.award-documents');
     });
     Route::middleware(['permission:tenders.create|tenders.manage'])->group(function () {
         Route::get('/tenders/create', [TenderController::class, 'create'])->name('tenders.create');
         Route::post('/tenders', [TenderController::class, 'store'])->name('tenders.store');
     });
     Route::middleware(['permission:tenders.manage|tenders.create'])->group(function () {
-        Route::get('/tenders/{tender}/bidding-prep', [TenderController::class, 'biddingPrep'])->name('tenders.bidding-prep');
         Route::post('/tenders/{tender}/bidding-prep', [TenderController::class, 'saveBiddingPrep'])->name('tenders.bidding-prep.store');
-        Route::get('/tenders/{tender}/award-documents', [TenderController::class, 'awardDocuments'])->name('tenders.award-documents');
         Route::post('/tenders/{tender}/award-documents/loi', [TenderController::class, 'saveLoi'])->name('tenders.award-documents.loi');
         Route::post('/tenders/{tender}/award-documents/performance-security', [TenderController::class, 'saveAwardPerformanceSecurity'])->name('tenders.award-documents.ps');
         Route::post('/tenders/{tender}/award-documents/award-letter', [TenderController::class, 'saveAwardLetter'])->name('tenders.award-documents.award');

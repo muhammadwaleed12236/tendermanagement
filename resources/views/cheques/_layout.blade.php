@@ -925,11 +925,11 @@
 
         /* Clean Highlight & Smooth Blink Effect for Key Summary Figures (Balance Amount, Vendor Total Profit, Remaining Advance) */
         @keyframes chqBalTextBlink {
-            0%, 100% {
+            0%, 20%, 80%, 100% {
                 opacity: 1;
             }
             50% {
-                opacity: 0.24;
+                opacity: 0.35;
             }
         }
         .chq-bal-amt-badge {
@@ -953,7 +953,7 @@
             border-color: rgba(248, 113, 113, 0.45);
         }
         .chq-bal-amt-badge > span {
-            animation: chqBalTextBlink 1.4s ease-in-out infinite;
+            animation: chqBalTextBlink 3.2s ease-in-out infinite;
         }
         .chq-bal-amt-dot {
             width: 7px;

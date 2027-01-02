@@ -48,10 +48,67 @@ class ChequeController extends Controller
             });
         }
 
-        $txs = $query->with('department')->orderBy('transaction_date', 'desc')->get();
+        $txs = $query->with('department')->orderBy('transaction_date', 'desc')->orderBy('id', 'desc')->get();
         $totalDebit = ChequeReconciliationService::roundRupee((float) $txs->sum(fn ($t) => $t->debit_value));
         $totalCredit = ChequeReconciliationService::roundRupee((float) $txs->sum(fn ($t) => $t->credit_value));
         $netAdvance = ChequeReconciliationService::roundRupee($totalDebit - $totalCredit);
+
+        $isCashMode = static fn (?string $mode): bool => strtolower(trim((string) ($mode ?? ''))) === 'cash';
+
+        $cashDebits = ChequeReconciliationService::roundRupee((float) $txs->filter(fn ($t) => $isCashMode($t->payment_mode))->sum(fn ($t) => $t->debit_value));
+        $cashCreditsExplicit = ChequeReconciliationService::roundRupee((float) $txs->filter(fn ($t) => $isCashMode($t->payment_mode))->sum(fn ($t) => $t->credit_value));
+        $onlineDebits = ChequeReconciliationService::roundRupee((float) $txs->reject(fn ($t) => $isCashMode($t->payment_mode))->sum(fn ($t) => $t->debit_value));
+        $onlineCreditsExplicit = ChequeReconciliationService::roundRupee((float) $txs->reject(fn ($t) => $isCashMode($t->payment_mode) || $t->payment_mode === 'Cheque Billing Summary')->sum(fn ($t) => $t->credit_value));
+
+        $onlineOpen = max(0.0, ChequeReconciliationService::roundRupee($onlineDebits - $onlineCreditsExplicit));
+        $cashOpen = max(0.0, ChequeReconciliationService::roundRupee($cashDebits - $cashCreditsExplicit));
+        $targetNet = max(0.0, $netAdvance);
+        $poolToDeduct = max(0.0, ChequeReconciliationService::roundRupee(($onlineOpen + $cashOpen) - $targetNet));
+        if ($poolToDeduct > 0) {
+            $dedFromOnline = min($onlineOpen, $poolToDeduct);
+            $onlineOpen = ChequeReconciliationService::roundRupee($onlineOpen - $dedFromOnline);
+            $remPool = ChequeReconciliationService::roundRupee($poolToDeduct - $dedFromOnline);
+            if ($remPool > 0) {
+                $cashOpen = max(0.0, ChequeReconciliationService::roundRupee($cashOpen - $remPool));
+            }
+        }
+
+        $onlineLatestTx = $onlineOpen > 0
+            ? $txs->first(fn ($t) => !$isCashMode($t->payment_mode) && (float) $t->debit_value > 0)
+            : null;
+        $onlineAdvanceDate = $onlineLatestTx?->transaction_date?->format('Y-m-d');
+
+        $cashAdvanceEntries = [];
+        if ($cashOpen > 0) {
+            $recoveredCash = max(0.0, ChequeReconciliationService::roundRupee($cashDebits - $cashOpen));
+            foreach ($txs->reverse() as $t) {
+                if (!$isCashMode($t->payment_mode) || (float) $t->debit_value <= 0) {
+                    continue;
+                }
+                $dAmt = ChequeReconciliationService::roundRupee((float) $t->debit_value);
+                if ($recoveredCash >= $dAmt) {
+                    $recoveredCash = ChequeReconciliationService::roundRupee($recoveredCash - $dAmt);
+                    continue;
+                }
+                if ($recoveredCash > 0) {
+                    $dAmt = ChequeReconciliationService::roundRupee($dAmt - $recoveredCash);
+                    $recoveredCash = 0.0;
+                }
+                if ($dAmt > 0) {
+                    $cashAdvanceEntries[] = [
+                        'amount' => $dAmt,
+                        'date' => $t->transaction_date?->format('Y-m-d'),
+                    ];
+                }
+            }
+            if (empty($cashAdvanceEntries)) {
+                $fallbackCashTx = $txs->first(fn ($t) => $isCashMode($t->payment_mode));
+                $cashAdvanceEntries[] = [
+                    'amount' => $cashOpen,
+                    'date' => $fallbackCashTx?->transaction_date?->format('Y-m-d'),
+                ];
+            }
+        }
 
         $byDepartment = $txs->groupBy(fn ($t) => (int) ($t->department_id ?? 0))
             ->map(function ($rows) {
@@ -85,6 +142,10 @@ class ChequeController extends Controller
             'total_debit' => $totalDebit,
             'total_credit' => $totalCredit,
             'net_advance' => $netAdvance,
+            'online_advance_amount' => $onlineOpen,
+            'online_advance_date' => $onlineAdvanceDate,
+            'cash_advance_amount' => $cashOpen,
+            'cash_advance_entries' => $cashAdvanceEntries,
             'by_department' => $byDepartment,
             'rows' => $rows,
             'settled_by_batch' => $settledTx !== null,
@@ -1586,33 +1647,65 @@ class ChequeController extends Controller
         $s1Items = $toObjects($sheet1Raw);
         $s2Items = $toObjects(!empty($sheet2Raw) ? $sheet2Raw : $sheet1Raw);
 
-        $cashEntries = $this->normalizeCashAdvanceEntries(
+        $fallbackEntryDate = Carbon::today()->toDateString();
+        if ($request->filled('entry_date')) {
+            try {
+                $fallbackEntryDate = Carbon::parse((string) $request->input('entry_date'))->toDateString();
+            } catch (\Throwable) {
+                $fallbackEntryDate = Carbon::today()->toDateString();
+            }
+        } elseif ($request->filled('batch_id')) {
+            $bEntryDate = ChequeBatch::find((int) $request->input('batch_id'))?->entry_date;
+            if ($bEntryDate) {
+                $fallbackEntryDate = $bEntryDate->toDateString();
+            }
+        }
+
+        $cashEntriesRaw = $this->normalizeCashAdvanceEntries(
             $request->input('cash_advance_entries_json'),
             $request->input('cash_advance_amount'),
             $request->input('cash_advance_date')
         )['entries'];
 
+        $cashEntriesBatch = collect($cashEntriesRaw)
+            ->filter(fn ($e) => (float) ($e['amount'] ?? 0) > 0)
+            ->map(fn ($e) => [
+                'amount' => ChequeReconciliationService::roundRupee((float) $e['amount']),
+                'date' => !empty($e['date']) ? $e['date'] : $fallbackEntryDate,
+            ])
+            ->values()
+            ->all();
+
         $advanceData = $this->getAdvanceSummary($deptId, $cc, $request->filled('batch_id') ? (int) $request->input('batch_id') : null);
-        $advDate = null;
-        if (!empty($advanceData['rows'][0]['date'])) {
-            try {
-                $advDate = Carbon::parse($advanceData['rows'][0]['date'])->format('Y-m-d');
-            } catch (\Throwable) {
-                $advDate = null;
-            }
-        }
+        $onlineAdvAmt = (float) ($advanceData['online_advance_amount'] ?? 0);
+        $advDate = $onlineAdvAmt > 0 ? ($advanceData['online_advance_date'] ?? null) : null;
+
+        $cashEntriesCombined = array_values(array_merge(
+            $advanceData['cash_advance_entries'] ?? [],
+            $cashEntriesBatch
+        ));
+
+        $prevOsAmt = (float) $request->input('previous_os_amount', 0);
+        $prevOsDate = $prevOsAmt > 0
+            ? ($request->input('previous_os_date') ?: $fallbackEntryDate)
+            : null;
+
+        $paidAmt = (float) $request->input('paid_amount', 0);
+        $paidDate = $paidAmt > 0
+            ? ($request->input('paid_amount_date') ?: $fallbackEntryDate)
+            : null;
 
         $meta = [
             'cost_center' => $cc !== '' ? $cc : 'ALL',
             'department_name' => $dn !== '' ? $dn : 'Department',
             'online_fee_per_cheque' => (float) $request->input('online_fee_per_cheque', 100),
-            'previous_os_amount' => (float) $request->input('previous_os_amount', 0),
-            'previous_os_date' => $request->input('previous_os_date') ?: null,
-            'advance_amount' => (float) ($advanceData['net_advance'] ?? 0),
+            'previous_os_amount' => $prevOsAmt,
+            'previous_os_date' => $prevOsDate,
+            'advance_amount' => $onlineAdvAmt,
             'advance_date' => $advDate,
-            'cash_advance_entries' => $cashEntries,
-            'paid_amount' => (float) $request->input('paid_amount', 0),
-            'paid_amount_date' => $request->input('paid_amount_date') ?: null,
+            'cash_advance_entries' => $cashEntriesCombined,
+            'paid_amount' => $paidAmt,
+            'paid_amount_date' => $paidDate,
         ];
 
         $slug = trim((string) preg_replace('/[^A-Za-z0-9\-]+/', '-', strtolower(trim(($cc ?: 'cheques') . '-' . ($dn ?: 'report')))), '-');
@@ -1717,44 +1810,47 @@ class ChequeController extends Controller
         $onlineFeePerCheque = (float) ($selectedBatch?->online_fee_per_cheque ?? 100.0);
 
         foreach ($batches as $b) {
+            $bDate = $b->entry_date?->format('Y-m-d');
             $p = (float) ($b->previous_os_amount ?? 0);
             if ($p > 0) {
                 $prevOs += $p;
-                $prevOsDate = $prevOsDate ?: $b->previous_os_date?->format('Y-m-d');
+                $prevOsDate = $prevOsDate ?: ($b->previous_os_date?->format('Y-m-d') ?: $bDate);
             }
             $pa = (float) ($b->paid_amount ?? 0);
             if ($pa > 0) {
                 $paidAmount += $pa;
-                $paidDate = $b->paid_amount_date?->format('Y-m-d') ?: $paidDate;
+                $paidDate = $b->paid_amount_date?->format('Y-m-d') ?: ($bDate ?: $paidDate);
             }
             foreach ($b->cashAdvanceList() as $ca) {
                 if ((float) ($ca['amount'] ?? 0) > 0) {
-                    $cashAdvances[] = $ca;
+                    $cashAdvances[] = [
+                        'amount' => ChequeReconciliationService::roundRupee((float) $ca['amount']),
+                        'date' => !empty($ca['date']) ? $ca['date'] : $bDate,
+                    ];
                 }
             }
         }
 
         $advanceData = $this->getAdvanceSummary($filterDeptId, $filterCc, $selectedBatch?->id);
-        $advDate = null;
-        if (!empty($advanceData['rows'][0]['date'])) {
-            try {
-                $advDate = Carbon::parse($advanceData['rows'][0]['date'])->format('Y-m-d');
-            } catch (\Throwable) {
-                $advDate = null;
-            }
-        }
+        $onlineAdvAmt = (float) ($advanceData['online_advance_amount'] ?? 0);
+        $advDate = $onlineAdvAmt > 0 ? ($advanceData['online_advance_date'] ?? null) : null;
+        $combinedCashAdvances = array_values(array_merge(
+            $advanceData['cash_advance_entries'] ?? [],
+            $cashAdvances
+        ));
 
         return [
             'cost_center' => $costCenter !== '' ? $costCenter : 'ALL',
             'department_name' => $deptName !== '' ? $deptName : 'All Departments',
             'online_fee_per_cheque' => $onlineFeePerCheque,
             'previous_os_amount' => ChequeReconciliationService::roundRupee($prevOs),
-            'previous_os_date' => $prevOsDate,
-            'advance_amount' => (float) ($advanceData['net_advance'] ?? 0),
+            'previous_os_date' => $prevOs > 0 ? $prevOsDate : null,
+            'advance_amount' => $onlineAdvAmt,
             'advance_date' => $advDate,
-            'cash_advance_entries' => $cashAdvances,
+            'cash_advance_entries' => $combinedCashAdvances,
+            'batch_cash_advance_entries' => $cashAdvances,
             'paid_amount' => ChequeReconciliationService::roundRupee($paidAmount),
-            'paid_amount_date' => $paidDate,
+            'paid_amount_date' => $paidAmount > 0 ? $paidDate : null,
         ];
     }
 

@@ -386,25 +386,23 @@ class QuarterlyBudgetImportService
         $existingQuarters = $existingHead->quarters()->get()->keyBy('quarter_number');
         $priorQuartersRel = (float) $existingQuarters->filter(fn ($qr) => (int) $qr->quarter_number < $quarterNumber)->sum('released_budget');
         $priorQuartersStoredExp = (float) $existingQuarters->filter(fn ($qr) => (int) $qr->quarter_number < $quarterNumber)->sum('expenditure');
-        $priorBillsSum = 0.0;
-        for ($qq = 1; $qq < $quarterNumber; $qq++) {
-            $priorBillsSum += $billsByQ[$qq];
-        }
-        $priorEffectiveExp = max($priorQuartersStoredExp, $priorBillsSum);
 
         if ($importMode === 'incremental') {
             $existingSameQ = $existingQuarters->get($quarterNumber);
             $quarterRelValue = round(($existingSameQ ? (float) $existingSameQ->released_budget : 0.0) + $releasedBudget, 2);
-            $existingSameNonBill = $existingSameQ ? max(0.0, (float) $existingSameQ->expenditure - $quarterBillSum) : 0.0;
-            $quarterExpValue = round($quarterBillSum + $existingSameNonBill + $expenditure, 2);
+            $quarterExpValue = round(($existingSameQ ? (float) $existingSameQ->expenditure : 0.0) + $expenditure, 2);
         } else {
-            // Cumulative YTD (default): preserve Q1 release when Q2+ enters an incremental (< prior) tranche
+            // Cumulative YTD (default): preserve Q1 release & expenditure exactly as entered in each quarterly sheet
             if ($priorQuartersRel > 0 && $releasedBudget > 0 && $releasedBudget < $priorQuartersRel) {
                 $quarterRelValue = round($releasedBudget, 2);
             } else {
                 $quarterRelValue = round(max(0.0, $releasedBudget - $priorQuartersRel), 2);
             }
-            $quarterExpValue = round($quarterBillSum + max(0.0, $expenditure - $priorEffectiveExp - $quarterBillSum), 2);
+            if ($priorQuartersStoredExp > 0 && $expenditure > 0 && $expenditure < $priorQuartersStoredExp) {
+                $quarterExpValue = round($expenditure, 2);
+            } else {
+                $quarterExpValue = round(max(0.0, $expenditure - $priorQuartersStoredExp), 2);
+            }
         }
 
         DepartmentBudgetHeadQuarter::updateOrCreate(
@@ -419,7 +417,7 @@ class QuarterlyBudgetImportService
                 'released_budget' => $quarterRelValue,
                 'ytd_released_budget' => $releasedBudget,
                 'expenditure' => $quarterExpValue,
-                'ytd_expenditure' => max($totalLinkedBillSum, $expenditure),
+                'ytd_expenditure' => round($priorQuartersStoredExp + $quarterExpValue, 2),
                 'released_budget_balance' => $releasedBalance,
                 'remarks' => $remarks,
             ]
@@ -475,21 +473,15 @@ class QuarterlyBudgetImportService
 
         $runningRel = 0.0;
         $runningExp = 0.0;
-        $unallocatedBills = 0.0;
-        foreach ([1, 2, 3, 4] as $qn) {
-            if (!$qRows->contains(fn ($qr) => (int) $qr->quarter_number === $qn)) {
-                $unallocatedBills += $billsByQ[$qn];
-            }
-        }
 
         foreach ($qRows as $qr) {
             $qn = (int) $qr->quarter_number;
-            $qBills = $billsByQ[$qn] ?? 0.0;
-            $qExp = round(max($qBills, (float) $qr->expenditure), 2);
+            // Preserve each quarter's entered/imported statement expenditure cleanly (never overwrite Q1=0 with later bills)
+            $qExp = round(max(0.0, (float) $qr->expenditure), 2);
             $qRel = round(max(0.0, (float) $qr->released_budget), 2);
             $runningRel += $qRel;
             $runningExp += $qExp;
-            $qRunningBal = round(max(0.0, $runningRel - $runningExp - $unallocatedBills), 2);
+            $qRunningBal = round(max(0.0, $runningRel - $runningExp), 2);
 
             $qr->update([
                 'financial_year' => $cleanYear,
@@ -503,7 +495,7 @@ class QuarterlyBudgetImportService
         }
 
         $latestQNum = (int) ($qRows->last()->quarter_number ?? (DepartmentBudgetHeadQuarter::normalizeQuarterNumber($head->quarter) ?? 1));
-        $totalExp = round(max($totalLinkedBillSum, $runningExp + $unallocatedBills), 2);
+        $totalExp = round(max($totalLinkedBillSum, $runningExp), 2);
         $totalRel = round($runningRel, 2);
 
         $updates = [

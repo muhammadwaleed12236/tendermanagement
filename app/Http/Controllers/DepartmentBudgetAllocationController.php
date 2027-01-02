@@ -21,13 +21,16 @@ class DepartmentBudgetAllocationController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
         $status = $request->query('status', 'all');
-        $sort = $request->query('sort', 'budget_desc');
+        $sort = $request->query('sort', 'latest_updated');
         $perPage = (int) $request->query('per_page', 10);
         if (!in_array($perPage, [10, 25, 50, 100], true)) {
             $perPage = 10;
         }
 
-        $allDepartments = Department::with(['budgetHeads', 'bills', 'releases'])->orderBy('id', 'asc')->get();
+        $allDepartments = Department::with(['budgetHeads.quarters', 'bills', 'releases'])
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get();
 
         $enriched = $allDepartments->map(function (Department $dept) {
             $originalBudget = $dept->originalBudgetTotal();
@@ -41,6 +44,19 @@ class DepartmentBudgetAllocationController extends Controller
 
             $displayStatus = $isOverutilized ? 'Overutilized' : ucfirst($dept->status);
 
+            $timestamps = [
+                $dept->updated_at?->timestamp ?? 0,
+                $dept->created_at?->timestamp ?? 0,
+                $dept->budgetHeads->max('updated_at')?->timestamp ?? 0,
+                $dept->budgetHeads->max('created_at')?->timestamp ?? 0,
+                $dept->budgetHeads->flatMap->quarters->max('updated_at')?->timestamp ?? 0,
+                $dept->budgetHeads->flatMap->quarters->max('created_at')?->timestamp ?? 0,
+                $dept->releases->max('updated_at')?->timestamp ?? 0,
+                $dept->releases->max('created_at')?->timestamp ?? 0,
+                $dept->bills->max('updated_at')?->timestamp ?? 0,
+            ];
+            $latestActivityTs = (int) max($timestamps);
+
             return [
                 'department' => $dept,
                 'original_budget' => $originalBudget,
@@ -51,6 +67,7 @@ class DepartmentBudgetAllocationController extends Controller
                 'is_overutilized' => $isOverutilized,
                 'display_status' => $displayStatus,
                 'invoices_count' => $dept->bills->count(),
+                'latest_activity_ts' => $latestActivityTs,
             ];
         });
 
@@ -88,11 +105,12 @@ class DepartmentBudgetAllocationController extends Controller
 
         // Apply sorting
         $sorted = match ($sort) {
+            'budget_desc' => $filtered->sortByDesc('original_budget'),
             'budget_asc' => $filtered->sortBy('original_budget'),
             'expenditure_desc' => $filtered->sortByDesc('expenditure'),
             'utilization_desc' => $filtered->sortByDesc('utilization_pct'),
             'name_asc' => $filtered->sortBy(fn ($item) => strtolower($item['department']->name)),
-            default => $filtered->sortByDesc('original_budget'),
+            default => $filtered->sortByDesc(fn ($item) => sprintf('%012d_%010d', (int) ($item['latest_activity_ts'] ?? 0), (int) $item['department']->id)),
         };
 
         $sortedValues = $sorted->values();
@@ -575,17 +593,7 @@ class DepartmentBudgetAllocationController extends Controller
                 ]);
             }
 
-            $qBillSum = (float) Bill::where('budget_head_id', $head->id)
-                ->where('status', '!=', 'cancelled')
-                ->get(['quarter', 'invoice_date', 'net_amount'])
-                ->filter(function ($lb) use ($qNum) {
-                    $bq = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($lb->quarter)
-                        ?? ($lb->invoice_date ? DepartmentBudgetHeadQuarter::normalizeQuarterNumber(Bill::determineQuarter($lb->invoice_date)) : null)
-                        ?? 1;
-                    return $bq === $qNum;
-                })->sum('net_amount');
-
-            // Save strictly this quarter's own released_budget & expenditure, then reconcile annual + Q1..Q4 totals
+            // Save strictly this quarter's own released_budget & expenditure as entered, then reconcile annual totals
             DepartmentBudgetHeadQuarter::updateOrCreate(
                 [
                     'department_budget_head_id' => $head->id,
@@ -596,7 +604,7 @@ class DepartmentBudgetAllocationController extends Controller
                     'financial_year' => $year,
                     'quarter_label' => $canonicalQuarter,
                     'released_budget' => round($releasedBudget, 2),
-                    'expenditure' => round(max($qBillSum, $expenditure), 2),
+                    'expenditure' => round($expenditure, 2),
                     'remarks' => $validated['remarks'] ?? null,
                 ]
             );

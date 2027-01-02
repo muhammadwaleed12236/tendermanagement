@@ -1246,6 +1246,7 @@
                     _token: '{{ csrf_token() }}',
                     export_type: exportType || 'combined',
                     batch_id: this.batchId || '',
+                    entry_date: this.entryDate || '',
                     department_id: this.departmentId || '',
                     cost_center: this.costCenter || '',
                     department_name: this.departmentName || '',

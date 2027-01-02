@@ -1252,7 +1252,7 @@
                                 </div>
                                 <div>
                                     <label class="bill-field-label" for="department_select">Department Name <span class="bill-req">*</span></label>
-                                    <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="bill-select">
+                                    <select name="department_id" id="department_select" required onchange="window.quarterManuallyChanged = false; updateDepartmentDetails()" class="bill-select">
                                         <option value="">-- Select Department --</option>
                                         @foreach($departments as $dept)
                                             @php
@@ -1263,7 +1263,7 @@
                                                 $uniqueDeptHeads = \App\Models\DepartmentBudgetHead::consolidateUniqueHeads($dept->budgetHeads, $editingHeadId ?: null)
                                                     ->reject(fn ($h) => $h->isPolHead() && !($isEditingThisDept && $editingHeadId > 0 && (int) $h->id === $editingHeadId));
 
-                                                $deptHeadsJson = $uniqueDeptHeads->map(function ($h) use ($isEditingThisDept, $editingHeadId, $billBackAmount, $editingQuarterNum) {
+                                                $deptHeadsJson = $uniqueDeptHeads->map(function ($h) use ($dept, $isEditingThisDept, $editingBill, $editingHeadId, $billBackAmount, $editingQuarterNum) {
                                                     $primaryQtrNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
                                                         ?? ($h->quarters
                                                             ->sortByDesc(fn ($q) => (float) ($q->released_budget ?? 0) + (float) ($q->original_budget ?? 0))
@@ -1278,6 +1278,17 @@
                                                     }
                                                     $headBal = $isSameHead ? max(0, $headRel - $headSpent) : (float) $h->released_balance;
 
+                                                    $billsByQ = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
+                                                    foreach ($dept->bills->where('budget_head_id', $h->id)->where('status', '!=', 'cancelled') as $hb) {
+                                                        if ($isSameHead && $editingBill && (int) $hb->id === (int) $editingBill->id) {
+                                                            continue;
+                                                        }
+                                                        $bq = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($hb->quarter)
+                                                            ?? ($hb->invoice_date ? \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber(\App\Models\Bill::determineQuarter($hb->invoice_date)) : null)
+                                                            ?? 1;
+                                                        $billsByQ[$bq] += (float) ($hb->net_amount ?? 0);
+                                                    }
+
                                                     return [
                                                         'id' => $h->id,
                                                         'code' => (string) ($h->head_code ?? ''),
@@ -1288,20 +1299,25 @@
                                                         'spent' => $headSpent,
                                                         'released_balance' => $headBal,
                                                         'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : null,
-                                                        'quarters' => $h->quarters->mapWithKeys(function ($q) use ($isSameHead, $billBackAmount, $editingQuarterNum) {
+                                                        'quarters' => $h->quarters->mapWithKeys(function ($q) use ($h, $isSameHead, $billBackAmount, $editingQuarterNum, $billsByQ, $headBal) {
+                                                            $qn = (int) $q->quarter_number;
                                                             $qRel = (float) ($q->released_budget ?? 0);
-                                                            $qSpent = (float) ($q->expenditure ?? 0);
-                                                            $isSameQtr = $isSameHead && $editingQuarterNum !== null && (int) $q->quarter_number === (int) $editingQuarterNum;
-                                                            if ($isSameQtr) {
-                                                                $qSpent = max(0, $qSpent - $billBackAmount);
+                                                            $qSpent = max((float) ($q->expenditure ?? 0), (float) ($billsByQ[$qn] ?? 0.0));
+                                                            $cumRelUpToQ = (float) $h->quarters->where('quarter_number', '<=', $qn)->sum('released_budget');
+                                                            $cumStoredExpUpToQ = (float) $h->quarters->where('quarter_number', '<=', $qn)->sum('expenditure');
+                                                            if ($isSameHead && $editingQuarterNum !== null && $qn >= (int) $editingQuarterNum) {
+                                                                $cumStoredExpUpToQ = max(0.0, $cumStoredExpUpToQ - $billBackAmount);
                                                             }
-                                                            $rawQBal = (float) ($q->released_budget_balance ?? max(0, $qRel - $qSpent));
-                                                            $qBal = $isSameQtr ? max(0, $rawQBal + $billBackAmount) : $rawQBal;
+                                                            $cumBillsUpToQ = 0.0;
+                                                            for ($k = 1; $k <= $qn; $k++) {
+                                                                $cumBillsUpToQ += (float) ($billsByQ[$k] ?? 0.0);
+                                                            }
+                                                            $qBal = min($headBal, max(0.0, $cumRelUpToQ - max($cumStoredExpUpToQ, $cumBillsUpToQ)));
                                                             return [
-                                                                (int) $q->quarter_number => [
+                                                                $qn => [
                                                                     'released_budget' => $qRel,
                                                                     'spent' => $qSpent,
-                                                                    'released_balance' => $qBal,
+                                                                    'released_balance' => round($qBal, 2),
                                                                 ],
                                                             ];
                                                         })->all(),
@@ -2093,8 +2109,7 @@
             return parseQuarterNumFromLabel(document.getElementById('quarter_select')?.value || '');
         }
 
-        function getHeadQuarterMetrics(h) {
-            const qNum = getSelectedQuarterNumber();
+        function getHeadMetricsForQuarter(h, qNum) {
             const qMap = h && h.quarters ? h.quarters : null;
             const hasQuarterMap = Boolean(qMap && Object.keys(qMap).length > 0);
             const annualRel = parseFloat(h.released_budget ?? h.allocated_budget ?? 0) || 0;
@@ -2123,6 +2138,10 @@
                 }
             }
             return { rel: annualRel, spent: annualSpent, bal: annualBal, hasQuarterEntry: annualRel > 0.009 || annualBal > 0.009 };
+        }
+
+        function getHeadQuarterMetrics(h) {
+            return getHeadMetricsForQuarter(h, getSelectedQuarterNumber());
         }
 
         function erpBillRound(v) {
@@ -2335,6 +2354,27 @@
                 try {
                     currentDeptHeads = JSON.parse(opt.getAttribute('data-heads') || '[]');
                 } catch (e) { currentDeptHeads = []; }
+            }
+
+            const shouldPreserveQuarter = (isInitialHydrate && (initialHydrateState.is_edit || initialHydrateState.has_old)) || window.quarterManuallyChanged;
+            if (opt && opt.value && !shouldPreserveQuarter && currentDeptHeads.length > 0) {
+                const qSel = document.getElementById('quarter_select');
+                if (qSel) {
+                    const quarterOrder = [
+                        { num: 1, label: '1st Qtr' },
+                        { num: 2, label: '2nd Qtr' },
+                        { num: 3, label: '3rd Qtr' },
+                        { num: 4, label: '4th Qtr' },
+                    ];
+                    const firstActiveQ = quarterOrder.find(q =>
+                        currentDeptHeads.some(h => getHeadMetricsForQuarter(h, q.num).bal > 0.009)
+                    ) || quarterOrder.find(q =>
+                        currentDeptHeads.some(h => getHeadMetricsForQuarter(h, q.num).hasQuarterEntry)
+                    );
+                    if (firstActiveQ) {
+                        qSel.value = firstActiveQ.label;
+                    }
+                }
             }
 
             if (isInitialHydrate && (initialHydrateState.is_edit || initialHydrateState.has_old)) {

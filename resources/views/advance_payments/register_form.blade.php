@@ -184,8 +184,16 @@
                                     </div>
                                 </div>
 
-                                {{-- Row 5: Reference No. (Optional) + Status Info --}}
-                                <div style="grid-column:1 / -1;">
+                                {{-- Row 5: Payment Mode * | Reference No. (Optional) --}}
+                                <div>
+                                    <label class="adv-label">Payment Mode <span class="req">*</span></label>
+                                    <select name="payment_mode" required class="adv-select">
+                                        @foreach(\App\Http\Controllers\AdvancePaymentController::PAYMENT_MODES as $pm)
+                                            <option value="{{ $pm }}" {{ old('payment_mode', $transaction?->payment_mode ?: 'Online Transfer') === $pm ? 'selected' : '' }}>{{ $pm }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
                                     <label class="adv-label">Reference No. <span style="color:#64748B;font-weight:600;">(Optional)</span></label>
                                     <input type="text" name="reference_no" value="{{ old('reference_no', $transaction?->reference_no ?? '') }}" class="adv-input" placeholder="Enter Cheque Batch No. (e.g. CHQ-2026-0001), Slip No., or Reference No. (Optional)">
                                 </div>

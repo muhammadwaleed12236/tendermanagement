@@ -855,7 +855,17 @@ class BillController extends Controller
                     $headBalance = 0.0;
                 } else {
                     $cumRelUpToQ = (float) $budgetHead->quarters->where('quarter_number', '<=', $qNum)->sum('released_budget');
-                    $spentUpToQ = (float) $budgetHead->quarters->where('quarter_number', '<=', $qNum)->sum('expenditure');
+                    $storedExpUpToQ = (float) $budgetHead->quarters->where('quarter_number', '<=', $qNum)->sum('expenditure');
+                    $billsUpToQ = (float) \App\Models\Bill::where('budget_head_id', $budgetHead->id)
+                        ->where('status', '!=', 'cancelled')
+                        ->get(['quarter', 'invoice_date', 'net_amount'])
+                        ->filter(function ($lb) use ($qNum) {
+                            $bq = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($lb->quarter)
+                                ?? ($lb->invoice_date ? \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber(\App\Models\Bill::determineQuarter($lb->invoice_date)) : null)
+                                ?? 1;
+                            return $bq <= $qNum;
+                        })->sum('net_amount');
+                    $spentUpToQ = max($storedExpUpToQ, $billsUpToQ);
                     $cumBalThroughQ = max(0.0, $cumRelUpToQ - $spentUpToQ);
                     $headBalance = min((float) $budgetHead->released_balance, $cumBalThroughQ);
                 }
@@ -1370,10 +1380,21 @@ class BillController extends Controller
                             $effectiveHeadBalance = 0.0;
                         } else {
                             $cumRelUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('released_budget');
-                            $spentUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
+                            $storedExpUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
                             if ($oldQNum !== null && $oldQNum <= $editQNum) {
-                                $spentUpToQ = max(0.0, $spentUpToQ - $oldNetAmount);
+                                $storedExpUpToQ = max(0.0, $storedExpUpToQ - $oldNetAmount);
                             }
+                            $billsUpToQ = (float) \App\Models\Bill::where('budget_head_id', $newHead->id)
+                                ->where('id', '!=', $bill->id)
+                                ->where('status', '!=', 'cancelled')
+                                ->get(['quarter', 'invoice_date', 'net_amount'])
+                                ->filter(function ($lb) use ($editQNum) {
+                                    $bq = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($lb->quarter)
+                                        ?? ($lb->invoice_date ? \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber(\App\Models\Bill::determineQuarter($lb->invoice_date)) : null)
+                                        ?? 1;
+                                    return $bq <= $editQNum;
+                                })->sum('net_amount');
+                            $spentUpToQ = max($storedExpUpToQ, $billsUpToQ);
                             $effectiveHeadBalance = min($effectiveAnnualBal, max(0.0, $cumRelUpToQ - $spentUpToQ));
                         }
                     } else {
@@ -1392,7 +1413,17 @@ class BillController extends Controller
                             $effectiveHeadBalance = 0.0;
                         } else {
                             $cumRelUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('released_budget');
-                            $spentUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
+                            $storedExpUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
+                            $billsUpToQ = (float) \App\Models\Bill::where('budget_head_id', $newHead->id)
+                                ->where('status', '!=', 'cancelled')
+                                ->get(['quarter', 'invoice_date', 'net_amount'])
+                                ->filter(function ($lb) use ($editQNum) {
+                                    $bq = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($lb->quarter)
+                                        ?? ($lb->invoice_date ? \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber(\App\Models\Bill::determineQuarter($lb->invoice_date)) : null)
+                                        ?? 1;
+                                    return $bq <= $editQNum;
+                                })->sum('net_amount');
+                            $spentUpToQ = max($storedExpUpToQ, $billsUpToQ);
                             $effectiveHeadBalance = min((float) $newHead->released_balance, max(0.0, $cumRelUpToQ - $spentUpToQ));
                         }
                     } else {
@@ -3002,7 +3033,7 @@ class BillController extends Controller
     }
 
     /**
-     * Synchronize annual and active quarterly budget head expenditure and remaining balance cleanly.
+     * Synchronize annual head expenditure and remaining balance cleanly without overwriting imported quarterly statement expenditures.
      */
     private function adjustBudgetHeadExpenditure(\App\Models\DepartmentBudgetHead $head, float $delta, ?string $quarterLabel = null): void
     {
@@ -3010,30 +3041,20 @@ class BillController extends Controller
             return;
         }
 
-        $qNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($quarterLabel ?: $head->quarter);
-        $quarterRow = $qNum !== null
-            ? $head->quarters()->where('quarter_number', $qNum)->first()
-            : null;
-        if (!$quarterRow && $quarterLabel === null) {
-            $quarterRow = $head->quarters()->reorder('quarter_number', 'desc')->first();
-        }
-
-        if ($quarterRow) {
-            $quarterRow->update([
-                'expenditure' => round(max(0, (float) $quarterRow->expenditure + $delta), 2),
+        if ($head->client_released_balance !== null) {
+            $head->update([
+                'client_released_balance' => round(max(0, (float) $head->client_released_balance - $delta), 2),
             ]);
         }
 
-        $newExp = round(max(0, (float) $head->expenditure + $delta), 2);
-        $headUpdates = ['expenditure' => $newExp];
-        if ($head->client_released_balance !== null) {
-            $headUpdates['client_released_balance'] = round(max(0, (float) $head->client_released_balance - $delta), 2);
-        }
-        $head->update($headUpdates);
-
-        // Keep cumulative YTD figures, quarter expenditures, and balances cleanly reconciled
+        // Preserve DepartmentBudgetHeadQuarter::expenditure strictly as imported/updated in quarterly sheets;
+        // reconcile annual head expenditure as max(active bills, sum of imported quarter expenditures)
         if ($head->quarters()->exists()) {
             app(\App\Services\QuarterlyBudgetImportService::class)->reconcileHeadTotals($head);
+        } else {
+            $head->update([
+                'expenditure' => round(max(0, (float) $head->expenditure + $delta), 2),
+            ]);
         }
     }
 }

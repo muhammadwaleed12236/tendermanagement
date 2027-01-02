@@ -492,9 +492,9 @@ class ChequeSpreadsheetService
                 continue;
             }
 
-            // Capture Sheet-2 footer rows ("TOTAL", "ONLINE", "BALANCE AMOUNT", "PREVIOUS O/S", "ADVANCE PAYMENT", "CASH ADVANCE PAYMENT", "PAID AMOUNT")
+            // Capture Sheet-2 footer rows ("TOTAL", "ONLINE", "BALANCE AMOUNT", "PREVIOUS O/S", "ONLINE ADVANCE PAYMENT" / "ADVANCE PAYMENT", "CASH ADVANCE PAYMENT", "PAID AMOUNT")
             $footerLabel = mb_strtoupper(preg_replace('/\s+/', ' ', trim((string) ($r[12] ?? ($r[11] ?? '')))));
-            if (preg_match('/^(TOTAL|ONLINE|BALANCE AMOUNT|PREVIOUS O\/S|ADVANCE PAYMENT|CASH ADVANCE PAYMENT|PAID AMOUNT)$/', $footerLabel)
+            if (preg_match('/^(TOTAL|ONLINE|BALANCE AMOUNT|PREVIOUS O\/S|ONLINE ADVANCE PAYMENT|ADVANCE PAYMENT|CASH ADVANCE PAYMENT|PAID AMOUNT)$/', $footerLabel)
                 && trim((string) ($r[$col['company'] ?? (1 + $colOffset)] ?? '')) === '') {
                 $footerDateRaw = trim((string) ($r[11] ?? ''));
                 $footerDate = $footerDateRaw !== '' ? (self::parseDate($footerDateRaw)?->toDateString()) : null;
@@ -999,7 +999,7 @@ class ChequeSpreadsheetService
         $curRow++;
         $merges[] = "M{$curRow}:N{$curRow}";
         $cRowCells = [];
-        $addFooterDateCell($curRow, $meta['previous_os_date'] ?? null, $cRowCells);
+        $addFooterDateCell($curRow, $prevOs > 0 ? ($meta['previous_os_date'] ?? null) : null, $cRowCells);
         $cRowCells["M{$curRow}"] = self::cellStr("M{$curRow}", 'PREVIOUS O/S', 15);
         $cRowCells["N{$curRow}"] = self::cellEmpty("N{$curRow}", 16);
         $cRowCells["O{$curRow}"] = self::cellNum("O{$curRow}", $prevOs, 19);
@@ -1011,8 +1011,8 @@ class ChequeSpreadsheetService
         $curRow++;
         $merges[] = "M{$curRow}:N{$curRow}";
         $cRowCells = [];
-        $addFooterDateCell($curRow, $meta['advance_date'] ?? null, $cRowCells);
-        $cRowCells["M{$curRow}"] = self::cellStr("M{$curRow}", 'ADVANCE PAYMENT', 15);
+        $addFooterDateCell($curRow, $advAmt > 0 ? ($meta['advance_date'] ?? null) : null, $cRowCells);
+        $cRowCells["M{$curRow}"] = self::cellStr("M{$curRow}", 'ONLINE ADVANCE PAYMENT', 15);
         $cRowCells["N{$curRow}"] = self::cellEmpty("N{$curRow}", 16);
         $cRowCells["O{$curRow}"] = self::cellNum("O{$curRow}", $advAmt, 19);
         $rows[] = ['r' => $curRow, 'ht' => 23.25, 'cells' => $cRowCells];
@@ -1027,7 +1027,7 @@ class ChequeSpreadsheetService
             $curRow++;
             $merges[] = "M{$curRow}:N{$curRow}";
             $cRowCells = [];
-            $addFooterDateCell($curRow, $ca['date'] ?? null, $cRowCells);
+            $addFooterDateCell($curRow, $caAmt > 0 ? ($ca['date'] ?? null) : null, $cRowCells);
             $cRowCells["M{$curRow}"] = self::cellStr("M{$curRow}", 'CASH ADVANCE PAYMENT', 15);
             $cRowCells["N{$curRow}"] = self::cellEmpty("N{$curRow}", 16);
             $cRowCells["O{$curRow}"] = self::cellNum("O{$curRow}", $caAmt, 19);
@@ -1052,25 +1052,25 @@ class ChequeSpreadsheetService
         $rPaid = $rBal2 + 1;
         $merges[] = "M{$rPaid}:N{$rPaid}";
         $paidAmt = (float) ($meta['paid_amount'] ?? 0);
-        $rows[] = [
-            'r' => $rPaid,
-            'ht' => 23.25,
-            'cells' => [
-                "M{$rPaid}" => self::cellStr("M{$rPaid}", 'PAID AMOUNT', 15),
-                "N{$rPaid}" => self::cellEmpty("N{$rPaid}", 16),
-                "O{$rPaid}" => self::cellNum("O{$rPaid}", $paidAmt, 19),
-            ],
-        ];
+        $paidRowCells = [];
+        $addFooterDateCell($rPaid, $paidAmt > 0 ? ($meta['paid_amount_date'] ?? null) : null, $paidRowCells);
+        $paidRowCells["M{$rPaid}"] = self::cellStr("M{$rPaid}", 'PAID AMOUNT', 15);
+        $paidRowCells["N{$rPaid}"] = self::cellEmpty("N{$rPaid}", 16);
+        $paidRowCells["O{$rPaid}"] = self::cellNum("O{$rPaid}", $paidAmt, 19);
+        $rows[] = ['r' => $rPaid, 'ht' => 23.25, 'cells' => $paidRowCells];
 
         $rBal3 = $rPaid + 1;
         $merges[] = "M{$rBal3}:N{$rBal3}";
-        $cRowCells = [];
-        $addFooterDateCell($rBal3, $meta['paid_amount_date'] ?? null, $cRowCells);
         $bal3Val = ChequeReconciliationService::roundRupee($bal2Val - $paidAmt);
-        $cRowCells["M{$rBal3}"] = self::cellStr("M{$rBal3}", 'BALANCE AMOUNT', 15);
-        $cRowCells["N{$rBal3}"] = self::cellEmpty("N{$rBal3}", 16);
-        $cRowCells["O{$rBal3}"] = self::cellFormula("O{$rBal3}", "O{$rBal2}-O{$rPaid}", $bal3Val, 19);
-        $rows[] = ['r' => $rBal3, 'ht' => 23.25, 'cells' => $cRowCells];
+        $rows[] = [
+            'r' => $rBal3,
+            'ht' => 23.25,
+            'cells' => [
+                "M{$rBal3}" => self::cellStr("M{$rBal3}", 'BALANCE AMOUNT', 15),
+                "N{$rBal3}" => self::cellEmpty("N{$rBal3}", 16),
+                "O{$rBal3}" => self::cellFormula("O{$rBal3}", "O{$rBal2}-O{$rPaid}", $bal3Val, 19),
+            ],
+        ];
 
         // Exact reference Sheet 2 column widths (with comfy 12-13.5 widths on amount cols so Excel never shows ###)
         $cols = [

@@ -92,7 +92,7 @@
     }
     @media (min-width: 1120px) {
         .chq-top2-compact { grid-template-columns: minmax(0, 1.84fr) minmax(0, 0.92fr); }
-        .chq-basic-fields-row { grid-template-columns: minmax(122px, 1.02fr) minmax(94px, 0.80fr) minmax(190px, 1.68fr) minmax(118px, 0.94fr) minmax(90px, 0.76fr); }
+        .chq-basic-fields-row { grid-template-columns: minmax(132px, 1.05fr) minmax(108px, 0.85fr) minmax(230px, 2.05fr) minmax(132px, 1.05fr); }
         .chq-edit-bottom-split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
         .chq-proc-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
@@ -384,13 +384,10 @@
                             <label class="chq-label">Entry Date <span class="text-red-600">*</span></label>
                             <input type="date" name="entry_date" x-model="entryDate" required class="chq-input">
                         </div>
-
-                        <!-- Remarks -->
-                        <div>
-                            <label class="chq-label">Remarks</label>
-                            <input type="text" name="remarks" x-model="remarks" placeholder="Optional batch notes..." class="chq-input">
-                        </div>
                     </div>
+                    @if($isEdit)
+                        <input type="hidden" name="remarks" x-model="remarks">
+                    @endif
                 </div>
             </div>
 

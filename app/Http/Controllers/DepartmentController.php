@@ -39,8 +39,8 @@ class DepartmentController extends Controller
             $query->where('status', $status);
         }
 
-        $departments = (clone $query)->orderBy('id', 'asc')->paginate($perPage)->withQueryString();
-        $cardDepartments = (clone $query)->orderBy('id', 'asc')->get();
+        $departments = (clone $query)->orderByDesc('updated_at')->orderByDesc('id')->paginate($perPage)->withQueryString();
+        $cardDepartments = (clone $query)->orderByDesc('updated_at')->orderByDesc('id')->get();
 
         $totalDepartments = Department::count();
         $activeDepartments = Department::where('status', 'active')->count();
@@ -365,20 +365,15 @@ class DepartmentController extends Controller
             4 => 'Additional budget allocation for 4th Qtr.',
         ];
 
-        $runningPool = 0.0;
-        $fourQuarterSummary = collect([1, 2, 3, 4])->map(function (int $qNum) use ($yearQuarterRows, $qOrigByQtr, $qRelByQtr, $qExpByQtr, $fiscalDates, $defaultDescriptions, &$runningPool) {
+        $fourQuarterSummary = collect([1, 2, 3, 4])->map(function (int $qNum) use ($yearQuarterRows, $qOrigByQtr, $qRelByQtr, $fiscalDates, $defaultDescriptions) {
             $matching = $yearQuarterRows->where('quarter_number', $qNum);
             $original = round($qOrigByQtr[$qNum] ?? 0.0, 2);
             $released = round($qRelByQtr[$qNum] ?? 0.0, 2);
-            $expenditure = round($qExpByQtr[$qNum] ?? 0.0, 2);
-            $hasAllocation = $matching->isNotEmpty() || $original > 0 || $released > 0;
-            $hasActivity = $hasAllocation || $expenditure > 0;
+            // Four-Quarter Summary displays strictly each quarter's entered/imported expenditure (not live bills added in Create Bill)
+            $expenditure = round((float) $matching->sum('expenditure'), 2);
+            $hasAllocation = $matching->isNotEmpty() || $original > 0 || $released > 0 || $expenditure > 0;
 
-            $runningPool += ($released - $expenditure);
-            $balance = $hasActivity ? round(max(0.0, $released - $expenditure), 2) : 0.0;
-            if (!$hasAllocation && $expenditure > 0 && $runningPool >= 0) {
-                $balance = round($runningPool, 2);
-            }
+            $balance = $hasAllocation ? round(max(0.0, $released - $expenditure), 2) : 0.0;
             $latestUpdated = $matching->max('updated_at');
             $customRemark = $matching->pluck('remarks')->filter()->first();
 
@@ -391,9 +386,7 @@ class DepartmentController extends Controller
                     : ($fiscalDates[$qNum] ?? '—'),
                 'description' => $hasAllocation
                     ? ($customRemark ?: ($defaultDescriptions[$qNum] ?? ('Quarterly budget update for ' . DepartmentBudgetHeadQuarter::fullQuarterName($qNum) . '.')))
-                    : ($expenditure > 0
-                        ? ('Bills expenditure recorded during ' . DepartmentBudgetHeadQuarter::fullQuarterName($qNum) . ' against carry-forward budget.')
-                        : ('No quarterly import recorded yet for ' . DepartmentBudgetHeadQuarter::fullQuarterName($qNum) . '.')),
+                    : ('No quarterly import recorded yet for ' . DepartmentBudgetHeadQuarter::fullQuarterName($qNum) . '.'),
                 'has_data' => $hasAllocation,
                 'original_budget' => $original,
                 'expenditure' => $expenditure,
