@@ -331,7 +331,7 @@ class DepartmentBudgetAllocationController extends Controller
             abort(403, 'Unauthorized.');
         }
 
-        $departments = Department::with('budgetHeads')->orderBy('code')->get();
+        $departments = Department::with(['budgetHeads.quarters', 'budgetHeads.bills'])->orderBy('code')->get();
         $selectedDepartmentId = $request->query('department_id');
         $backUrl = $this->resolveSafeReturnUrl($request, route('department-budgets.index'));
 
@@ -453,12 +453,12 @@ class DepartmentBudgetAllocationController extends Controller
             abort(403, 'Unauthorized.');
         }
 
-        $departments = Department::with('budgetHeads')->orderBy('code')->get();
+        $departments = Department::with(['budgetHeads.quarters', 'budgetHeads.bills'])->orderBy('code')->get();
         $requestedHeadId = $request->query('head_id');
         if ($requestedHeadId) {
-            $editingHead = $department->budgetHeads()->where('id', (int) $requestedHeadId)->firstOrFail();
+            $editingHead = $department->budgetHeads()->with(['quarters', 'bills'])->where('id', (int) $requestedHeadId)->firstOrFail();
         } else {
-            $editingHead = $department->budgetHeads()->orderByDesc('updated_at')->orderByDesc('id')->first();
+            $editingHead = $department->budgetHeads()->with(['quarters', 'bills'])->orderByDesc('updated_at')->orderByDesc('id')->first();
         }
 
         $backUrl = $this->resolveSafeReturnUrl($request, route('department-budgets.index'));
@@ -510,15 +510,43 @@ class DepartmentBudgetAllocationController extends Controller
 
             if ($budgetHeadId) {
                 $head = DepartmentBudgetHead::where('department_id', $department->id)->findOrFail($budgetHeadId);
+
+                // Backfill legacy head snapshot into its original quarter BEFORE overwriting fields on quarter switch
+                if ($head->quarters()->count() === 0 && ((float) $head->released_budget > 0 || (float) $head->expenditure > 0)) {
+                    $legacyQNum = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($head->quarter) ?? 1;
+                    if ($legacyQNum !== $qNum) {
+                        $legacyBills = Bill::where('budget_head_id', $head->id)->where('status', '!=', 'cancelled')->get(['quarter', 'invoice_date', 'net_amount']);
+                        $legacyQBillSum = (float) $legacyBills->filter(function ($lb) use ($legacyQNum) {
+                            $bq = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($lb->quarter)
+                                ?? ($lb->invoice_date ? DepartmentBudgetHeadQuarter::normalizeQuarterNumber(Bill::determineQuarter($lb->invoice_date)) : null)
+                                ?? 1;
+                            return $bq === $legacyQNum;
+                        })->sum('net_amount');
+                        $legacyOtherBills = (float) $legacyBills->sum('net_amount') - $legacyQBillSum;
+                        $legacyExp = max($legacyQBillSum, max(0.0, (float) $head->expenditure - max(0.0, $legacyOtherBills)));
+                        DepartmentBudgetHeadQuarter::create([
+                            'department_budget_head_id' => $head->id,
+                            'department_id' => $department->id,
+                            'financial_year' => DepartmentBudgetHeadQuarter::stripFyPrefix((string) $head->year) ?: $year,
+                            'quarter_number' => $legacyQNum,
+                            'quarter_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($legacyQNum),
+                            'released_budget' => (float) $head->released_budget,
+                            'ytd_released_budget' => (float) $head->released_budget,
+                            'expenditure' => $legacyExp,
+                            'ytd_expenditure' => $legacyExp,
+                            'released_budget_balance' => max(0.0, (float) $head->released_budget - $legacyExp),
+                            'remarks' => $head->remarks,
+                        ]);
+                    }
+                }
+
+                $effectiveOrig = $originalBudget > 0 ? $originalBudget : ((float) $head->original_budget > 0 ? (float) $head->original_budget : 0.0);
                 $head->update([
                     'year' => $year,
-                    'quarter' => $canonicalQuarter,
                     'head_code' => $headCode,
                     'head_name' => $headName,
                     'bill_to_name' => ($validated['bill_to_name'] ?? null) ?: ($head->bill_to_name ?: $department->cost_center_description),
-                    'original_budget' => $originalBudget,
-                    'expenditure' => $expenditure,
-                    'released_budget' => $releasedBudget,
+                    'original_budget' => $effectiveOrig,
                     'client_released_balance' => null,
                     'max_one_bill_limit' => (isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null,
                     'remarks' => $validated['remarks'] ?? null,
@@ -547,10 +575,17 @@ class DepartmentBudgetAllocationController extends Controller
                 ]);
             }
 
-            $priorQuartersRel = (float) $head->quarters()->where('quarter_number', '<', $qNum)->sum('released_budget');
-            $priorQuartersExp = (float) $head->quarters()->where('quarter_number', '<', $qNum)->sum('expenditure');
-            $useCumulativeDelta = $head->import_mode === 'cumulative_ytd' || $priorQuartersRel > 0 || $priorQuartersExp > 0;
+            $qBillSum = (float) Bill::where('budget_head_id', $head->id)
+                ->where('status', '!=', 'cancelled')
+                ->get(['quarter', 'invoice_date', 'net_amount'])
+                ->filter(function ($lb) use ($qNum) {
+                    $bq = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($lb->quarter)
+                        ?? ($lb->invoice_date ? DepartmentBudgetHeadQuarter::normalizeQuarterNumber(Bill::determineQuarter($lb->invoice_date)) : null)
+                        ?? 1;
+                    return $bq === $qNum;
+                })->sum('net_amount');
 
+            // Save strictly this quarter's own released_budget & expenditure, then reconcile annual + Q1..Q4 totals
             DepartmentBudgetHeadQuarter::updateOrCreate(
                 [
                     'department_budget_head_id' => $head->id,
@@ -560,14 +595,13 @@ class DepartmentBudgetAllocationController extends Controller
                     'department_id' => $department->id,
                     'financial_year' => $year,
                     'quarter_label' => $canonicalQuarter,
-                    'released_budget' => $useCumulativeDelta ? max(0, $releasedBudget - $priorQuartersRel) : $releasedBudget,
-                    'ytd_released_budget' => $useCumulativeDelta ? $releasedBudget : null,
-                    'expenditure' => $useCumulativeDelta ? max(0, $expenditure - $priorQuartersExp) : $expenditure,
-                    'ytd_expenditure' => $useCumulativeDelta ? $expenditure : null,
-                    'released_budget_balance' => max(0, $releasedBudget - $expenditure),
+                    'released_budget' => round($releasedBudget, 2),
+                    'expenditure' => round(max($qBillSum, $expenditure), 2),
                     'remarks' => $validated['remarks'] ?? null,
                 ]
             );
+
+            app(QuarterlyBudgetImportService::class)->reconcileHeadTotals($head);
 
             $department->update([
                 'budget_allocated' => (float) $department->budgetHeads()->sum('original_budget'),

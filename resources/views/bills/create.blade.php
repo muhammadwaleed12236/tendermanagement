@@ -2112,20 +2112,29 @@
 
             if (qNum !== null) {
                 if (hasQuarterMap) {
-                    const qData = qMap[qNum] ?? qMap[String(qNum)] ?? null;
-                    if (qData) {
-                        const qRel = parseFloat(qData.released_budget ?? 0) || 0;
-                        const qSpent = parseFloat(qData.spent ?? 0) || 0;
-                        const qBal = Math.min(annualBal, Math.max(0, parseFloat(qData.released_balance ?? (qRel - qSpent)) || 0));
-                        return { rel: qRel, spent: qSpent, bal: qBal, hasQuarterEntry: qRel > 0.009 || qBal > 0.009 };
+                    // Cumulative carry-forward through selected quarter (Q1 unspent budget rolls into Q2/Q3/Q4)
+                    let cumRel = 0;
+                    let cumSpent = 0;
+                    let hasThroughQ = false;
+                    Object.entries(qMap).forEach(([k, qData]) => {
+                        const qk = parseInt(k, 10);
+                        if (!isNaN(qk) && qk <= qNum && qData) {
+                            hasThroughQ = true;
+                            cumRel += parseFloat(qData.released_budget ?? 0) || 0;
+                            cumSpent += parseFloat(qData.spent ?? 0) || 0;
+                        }
+                    });
+                    if (hasThroughQ) {
+                        const qBal = Math.min(annualBal, Math.max(0, cumRel - cumSpent));
+                        return { rel: cumRel, spent: cumSpent, bal: qBal, hasQuarterEntry: cumRel > 0.009 || qBal > 0.009 };
                     }
-                    // Head has budgets recorded in OTHER quarter(s), not the currently selected quarter
+                    // Head has budgets recorded ONLY in later quarter(s) beyond the selected quarter
                     return { rel: 0, spent: 0, bal: 0, hasQuarterEntry: false };
                 }
 
-                // Legacy head without per-quarter table rows: scope to its primary quarter only
+                // Legacy head without per-quarter table rows: carry forward from primary_quarter onward
                 const pqNum = parseQuarterNumFromLabel(h.primary_quarter);
-                if (pqNum !== null && pqNum !== qNum) {
+                if (pqNum !== null && qNum < pqNum) {
                     return { rel: 0, spent: 0, bal: 0, hasQuarterEntry: false };
                 }
             }

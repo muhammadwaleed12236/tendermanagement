@@ -179,14 +179,27 @@ class DepartmentController extends Controller
         }
 
         $activeHeadIds = $yearBudgetHeads->pluck('id')->all();
+        $matchesSelectedYear = function (?string $rawYear) use ($selectedYear, $selectedYearNorm): bool {
+            if ($selectedYear === 'all') {
+                return true;
+            }
+            $hk = DepartmentBudgetHeadQuarter::normalizeYearKey((string) $rawYear);
+            if ($hk === $selectedYearNorm) {
+                return true;
+            }
+            if (preg_match('/^(\d{4})(?:-(\d{4}))?$/', $selectedYearNorm, $ym)) {
+                $startYear = $ym[1];
+                return strlen($selectedYearNorm) > 4
+                    ? ($hk === $startYear)
+                    : str_starts_with($hk, $startYear . '-');
+            }
+            return false;
+        };
+
         $yearQuarterRows = DepartmentBudgetHeadQuarter::where('department_id', $department->id)
             ->whereIn('department_budget_head_id', $activeHeadIds)
-            ->get();
-        if ($selectedYear !== 'all') {
-            $yearQuarterRows = $yearQuarterRows->filter(
-                fn (DepartmentBudgetHeadQuarter $q) => DepartmentBudgetHeadQuarter::normalizeYearKey($q->financial_year) === $selectedYearNorm
-            );
-        }
+            ->get()
+            ->filter(fn (DepartmentBudgetHeadQuarter $q) => $matchesSelectedYear($q->financial_year));
 
         $maxImportedQuarter = (int) ($yearQuarterRows->max('quarter_number') ?? 0);
         if ($maxImportedQuarter === 0 && $yearBudgetHeads->isNotEmpty()) {
@@ -216,6 +229,7 @@ class DepartmentController extends Controller
         foreach ($yearFilteredBills as $b) {
             $bQNum = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($b->quarter)
                 ?? ($b->bill_date ? DepartmentBudgetHeadQuarter::normalizeQuarterNumber(\App\Models\Bill::determineQuarter($b->bill_date->toDateString())) : null)
+                ?? ($b->invoice_date ? DepartmentBudgetHeadQuarter::normalizeQuarterNumber(\App\Models\Bill::determineQuarter($b->invoice_date->toDateString())) : null)
                 ?? 1;
             $amt = (float) ($b->net_amount ?? 0);
             $billsByQuarter[$bQNum] = ($billsByQuarter[$bQNum] ?? 0.0) + $amt;
@@ -224,14 +238,15 @@ class DepartmentController extends Controller
             }
         }
 
-        // Attribute per-quarter allocations & baseline non-bill expenditure cleanly without zeroing prior quarters
+        // Attribute per-quarter allocations & exact non-duplicating bill expenditure per head
         $qOrigByQtr = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
         $qRelByQtr = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
         $qExpByQtr = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
+        $reconciledPerHead = [];
+
         foreach ($yearBudgetHeads as $h) {
-            $qRows = (($selectedYear === 'all')
-                ? $h->quarters
-                : $h->quarters->filter(fn ($qr) => DepartmentBudgetHeadQuarter::normalizeYearKey($qr->financial_year) === $selectedYearNorm))
+            $qRows = $h->quarters
+                ->filter(fn ($qr) => $matchesSelectedYear($qr->financial_year))
                 ->filter(fn ($qr) => (int) $qr->quarter_number >= 1 && (int) $qr->quarter_number <= 4)
                 ->sortBy('quarter_number')
                 ->values();
@@ -244,41 +259,51 @@ class DepartmentController extends Controller
                 ? (int) $qRows->last()->quarter_number
                 : ($headPrimaryQ ?: 1);
 
-            // Original Budget stays anchored to the earliest quarter the head entered (updating Q2 never zeroes Q1 Orig)
-            $qOrigByQtr[$firstQ] += (float) $h->original_budget;
+            // Annual Original Budget ceiling stays visible across every allocated quarter (Q1..Q4) without zeroing
+            if ($qRows->isNotEmpty()) {
+                foreach ($qRows as $qr) {
+                    $qOrigByQtr[(int) $qr->quarter_number] += (float) $h->original_budget;
+                }
+            } else {
+                $qOrigByQtr[$firstQ] += (float) $h->original_budget;
+            }
 
             // Released Budget: preserve earlier quarters' releases and reconcile any delta on latest quarter
+            $headPerQRel = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
             $headRelTarget = (float) $h->released_budget;
             if ($qRows->isNotEmpty()) {
                 $qRelSum = (float) $qRows->sum('released_budget');
                 if (abs($qRelSum - $headRelTarget) < 0.05) {
                     foreach ($qRows as $qr) {
-                        $qn = (int) $qr->quarter_number;
-                        $qRelByQtr[$qn] += (float) $qr->released_budget;
+                        $headPerQRel[(int) $qr->quarter_number] += (float) $qr->released_budget;
                     }
                 } else {
                     $remainingRel = $headRelTarget;
                     foreach ($qRows as $qr) {
                         $qn = (int) $qr->quarter_number;
                         $take = min($remainingRel, max(0.0, (float) $qr->released_budget));
-                        $qRelByQtr[$qn] += $take;
+                        $headPerQRel[$qn] += $take;
                         $remainingRel = max(0.0, $remainingRel - $take);
                     }
                     if ($remainingRel > 0.001) {
-                        $qRelByQtr[$latestQ] += $remainingRel;
+                        $headPerQRel[$latestQ] += $remainingRel;
                     }
                 }
             } else {
-                $qRelByQtr[$latestQ] += $headRelTarget;
+                $headPerQRel[$latestQ] += $headRelTarget;
+            }
+            foreach ($headPerQRel as $qn => $val) {
+                $qRelByQtr[$qn] += $val;
             }
 
-            // Expenditure: credit bills to their exact bill quarter, and preserve stored quarter non-bill expenditure chronologically
+            // Expenditure: credit bills strictly to their own bill quarter, and avoid duplicating Q1 bills into Q2/Q3/Q4
+            $headPerQExp = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
             $headBills = $billsByHeadQuarter[$h->id] ?? [];
             $headBillsTotal = array_sum($headBills);
             foreach ($headBills as $qn => $qAmt) {
                 $qnInt = (int) $qn;
                 if ($qnInt >= 1 && $qnInt <= 4) {
-                    $qExpByQtr[$qnInt] += $qAmt;
+                    $headPerQExp[$qnInt] += (float) $qAmt;
                 }
             }
             $nonBillExp = max(0.0, (float) $h->expenditure - $headBillsTotal);
@@ -289,16 +314,25 @@ class DepartmentController extends Controller
                         $qn = (int) $qr->quarter_number;
                         $qStoredNonBill = max(0.0, (float) $qr->expenditure - (float) ($headBills[$qn] ?? 0.0));
                         $takeExp = min($remainingNonBill, $qStoredNonBill);
-                        $qExpByQtr[$qn] += $takeExp;
+                        $headPerQExp[$qn] += $takeExp;
                         $remainingNonBill = max(0.0, $remainingNonBill - $takeExp);
                     }
                     if ($remainingNonBill > 0.001) {
-                        $qExpByQtr[$latestQ] += $remainingNonBill;
+                        $headPerQExp[$latestQ] += $remainingNonBill;
                     }
                 } else {
-                    $qExpByQtr[$latestQ] += $nonBillExp;
+                    $headPerQExp[$latestQ] += $nonBillExp;
                 }
             }
+            foreach ($headPerQExp as $qn => $val) {
+                $qExpByQtr[$qn] += $val;
+            }
+
+            $reconciledPerHead[$h->id] = [
+                'qRows' => $qRows->keyBy('quarter_number'),
+                'rel' => $headPerQRel,
+                'exp' => $headPerQExp,
+            ];
         }
         // Include unheaded bills under their recorded quarter cleanly
         foreach ($yearFilteredBills->whereNull('budget_head_id') as $ub) {
@@ -306,9 +340,9 @@ class DepartmentController extends Controller
             $qExpByQtr[$ubQ] += (float) ($ub->net_amount ?? 0);
         }
 
-        // Reconcile Current Budget Position KPIs directly with Four-Quarter Budget Summary Totals
+        // Reconcile Current Budget Position KPIs & Summary Footer directly (annual Original ceiling is NOT multiplied by quarters)
         if ($yearBudgetHeads->isNotEmpty()) {
-            $totalAllocated = round(array_sum($qOrigByQtr), 2);
+            $totalAllocated = round((float) $yearBudgetHeads->sum('original_budget'), 2);
             $totalReleased = round(array_sum($qRelByQtr), 2);
             $totalSpent = round(array_sum($qExpByQtr), 2);
             $availableReleased = round(max(0.0, $totalReleased - $totalSpent), 2);
@@ -368,26 +402,39 @@ class DepartmentController extends Controller
             ];
         });
 
-        $headQuartersMap = $yearBudgetHeads->mapWithKeys(function ($head) use ($fiscalDates, $billsByHeadQuarter) {
-            $qByNum = $head->quarters->keyBy('quarter_number');
-            $headBills = $billsByHeadQuarter[$head->id] ?? [];
-            $quarters = collect([1, 2, 3, 4])->map(function (int $qNum) use ($qByNum, $fiscalDates, $headBills) {
+        $headQuartersMap = $yearBudgetHeads->mapWithKeys(function ($head) use ($fiscalDates, $reconciledPerHead) {
+            $rec = $reconciledPerHead[$head->id] ?? null;
+            $qByNum = $rec ? $rec['qRows'] : $head->quarters->keyBy('quarter_number');
+            $relArr = $rec ? $rec['rel'] : [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
+            $expArr = $rec ? $rec['exp'] : [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
+
+            $runYtdRel = 0.0;
+            $runYtdExp = 0.0;
+            $quarters = collect([1, 2, 3, 4])->map(function (int $qNum) use ($qByNum, $fiscalDates, $relArr, $expArr, &$runYtdRel, &$runYtdExp) {
                 $qRow = $qByNum->get($qNum);
-                $qExp = isset($headBills[$qNum]) ? (float) $headBills[$qNum] : ($qRow ? (float) $qRow->expenditure : 0.0);
+                $qRel = round((float) ($relArr[$qNum] ?? 0.0), 2);
+                $qExp = round((float) ($expArr[$qNum] ?? 0.0), 2);
+                $runYtdRel = round($runYtdRel + $qRel, 2);
+                $runYtdExp = round($runYtdExp + $qExp, 2);
+                $qBal = round(max(0.0, $qRel - $qExp), 2);
                 return [
                     'quarter_number' => $qNum,
                     'short_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qNum),
                     'quarter_name' => DepartmentBudgetHeadQuarter::fullQuarterName($qNum),
-                    'has_data' => $qRow !== null || $qExp > 0,
+                    'has_data' => $qRow !== null || $qRel > 0 || $qExp > 0,
                     'date_label' => $qRow && $qRow->updated_at ? $qRow->updated_at->format('d-M-Y') : ($fiscalDates[$qNum] ?? '—'),
-                    'released_budget' => $qRow ? (float) $qRow->released_budget : 0.0,
+                    'released_budget' => $qRel,
                     'expenditure' => $qExp,
-                    'ytd_released_budget' => $qRow ? (float) $qRow->ytd_released_budget : 0.0,
-                    'ytd_expenditure' => $qRow ? (float) $qRow->ytd_expenditure : 0.0,
-                    'released_budget_balance' => $qRow ? (float) $qRow->released_budget_balance : 0.0,
+                    'ytd_released_budget' => $runYtdRel,
+                    'ytd_expenditure' => $runYtdExp,
+                    'released_budget_balance' => ($qRow === null && $qExp > 0) ? round(max(0.0, $runYtdRel - $runYtdExp), 2) : $qBal,
                     'remarks' => $qRow?->remarks ?: '—',
                 ];
             })->values();
+
+            $headTotalRel = round(array_sum($relArr), 2);
+            $headTotalExp = round(array_sum($expArr), 2);
+            $headTotalBal = round(max(0.0, $headTotalRel - $headTotalExp), 2);
 
             return [
                 $head->id => [
@@ -397,46 +444,43 @@ class DepartmentController extends Controller
                     'head_code' => $head->head_code ?: '-',
                     'head_name' => $head->head_name,
                     'original_budget' => (float) $head->original_budget,
-                    'expenditure' => (float) $head->expenditure,
-                    'released_budget' => (float) $head->released_budget,
-                    'released_balance' => (float) $head->released_balance,
+                    'expenditure' => $headTotalExp,
+                    'released_budget' => $headTotalRel,
+                    'released_balance' => $headTotalBal,
                     'quarters' => $quarters,
                 ],
             ];
         });
 
         $currentReqUri = $request->getRequestUri();
-        $budgetHeadsPayload = $yearBudgetHeads->map(function ($head) use ($department, $currentReqUri, $billsByHeadQuarter) {
+        $budgetHeadsPayload = $yearBudgetHeads->map(function ($head) use ($department, $currentReqUri, $reconciledPerHead) {
+            $rec = $reconciledPerHead[$head->id] ?? null;
+            $qByNum = $rec ? $rec['qRows'] : $head->quarters->keyBy('quarter_number');
+            $relArr = $rec ? $rec['rel'] : [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
+            $expArr = $rec ? $rec['exp'] : [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0];
+
             $qByLabel = [];
-            $headBills = $billsByHeadQuarter[$head->id] ?? [];
-            foreach ($head->quarters as $qRow) {
-                $qn = (int) $qRow->quarter_number;
-                $lbl = DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qn);
-                $rel = (float) $qRow->released_budget;
-                $exp = isset($headBills[$qn]) ? (float) $headBills[$qn] : (float) $qRow->expenditure;
-                $bal = max(0, $rel - $exp);
-                $qByLabel[$lbl] = [
-                    'released_budget' => $rel,
-                    'expenditure' => $exp,
-                    'released_balance' => $bal,
-                    'utilization_pct' => $rel > 0 ? round(($exp / $rel) * 100, 1) : 0.0,
-                ];
-            }
-            // Add quarters with bills even if head wasn't re-imported in that quarter
-            foreach ($headBills as $qn => $qAmt) {
-                $lbl = DepartmentBudgetHeadQuarter::canonicalQuarterLabel((int) $qn);
-                if (!isset($qByLabel[$lbl]) && $qAmt > 0) {
+            foreach ([1, 2, 3, 4] as $qn) {
+                $qRow = $qByNum->get($qn);
+                $rel = round((float) ($relArr[$qn] ?? 0.0), 2);
+                $exp = round((float) ($expArr[$qn] ?? 0.0), 2);
+                if ($qRow !== null || $rel > 0 || $exp > 0) {
+                    $lbl = DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qn);
+                    $bal = round(max(0.0, $rel - $exp), 2);
                     $qByLabel[$lbl] = [
-                        'released_budget' => 0.0,
-                        'expenditure' => (float) $qAmt,
-                        'released_balance' => 0.0,
-                        'utilization_pct' => 0.0,
+                        'released_budget' => $rel,
+                        'expenditure' => $exp,
+                        'released_balance' => $bal,
+                        'utilization_pct' => $rel > 0 ? round(($exp / $rel) * 100, 1) : 0.0,
                     ];
                 }
             }
 
-            $base = (float) $head->released_budget > 0 ? (float) $head->released_budget : (float) $head->original_budget;
-            $utilPct = $base > 0 ? round(((float) $head->expenditure / $base) * 100, 1) : 0.0;
+            $headTotalRel = round(array_sum($relArr), 2);
+            $headTotalExp = round(array_sum($expArr), 2);
+            $headTotalBal = round(max(0.0, $headTotalRel - $headTotalExp), 2);
+            $base = $headTotalRel > 0 ? $headTotalRel : (float) $head->original_budget;
+            $utilPct = $base > 0 ? round(($headTotalExp / $base) * 100, 1) : 0.0;
 
             return [
                 'id' => $head->id,
@@ -445,9 +489,9 @@ class DepartmentController extends Controller
                 'head_code' => $head->head_code ?: '-',
                 'head_name' => $head->head_name,
                 'original_budget' => (float) $head->original_budget,
-                'expenditure' => (float) $head->expenditure,
-                'released_budget' => (float) $head->released_budget,
-                'released_balance' => (float) $head->released_balance,
+                'expenditure' => $headTotalExp,
+                'released_budget' => $headTotalRel,
+                'released_balance' => $headTotalBal,
                 'utilization_pct' => $utilPct,
                 'quarters_map' => $qByLabel,
                 'edit_url' => route('department-budgets.edit', [

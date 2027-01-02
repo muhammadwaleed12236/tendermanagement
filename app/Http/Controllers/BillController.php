@@ -849,10 +849,19 @@ class BillController extends Controller
         }
 
         if ($budgetHead) {
-            $qRow = $qNum !== null ? $budgetHead->quarters->firstWhere('quarter_number', $qNum) : null;
-            $headBalance = $qRow ? (float) $qRow->released_budget_balance : (float) $budgetHead->released_balance;
-            if ($budgetHead->client_released_balance === null) {
-                $headBalance = min($headBalance, (float) $budgetHead->released_balance);
+            if ($qNum !== null && $budgetHead->quarters->isNotEmpty()) {
+                $cumRelUpToQ = (float) $budgetHead->quarters->where('quarter_number', '<=', $qNum)->sum('released_budget');
+                $spentUpToQ = (float) $budgetHead->quarters->where('quarter_number', '<=', $qNum)->sum('expenditure');
+                $cumBalThroughQ = max(0.0, $cumRelUpToQ - $spentUpToQ);
+                $headBalance = min((float) $budgetHead->released_balance, $cumBalThroughQ);
+            } else {
+                $headBalance = (float) $budgetHead->released_balance;
+                if ($qNum !== null) {
+                    $pq = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($budgetHead->quarter);
+                    if ($pq !== null && $qNum < $pq) {
+                        $headBalance = 0.0;
+                    }
+                }
             }
             if ($headBalance <= 0.009 || $totalPayable > ($headBalance + 0.009)) {
                 $headLabel = $budgetHead->head_name ?: ($budgetHead->head_code ?: 'Selected Head');
@@ -1341,14 +1350,33 @@ class BillController extends Controller
 
         // 1. Account Head Budget Validation on Edit (without double-counting current bill)
         $newHead = null;
+        $editQuarterStr = $validated['quarter'] ?? $bill->quarter;
+        $editQNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($editQuarterStr);
+        $oldQNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($bill->quarter);
         if ($newHeadId) {
-            $newHead = \App\Models\DepartmentBudgetHead::where('department_id', $department->id)->find($newHeadId);
+            $newHead = \App\Models\DepartmentBudgetHead::where('department_id', $department->id)->with('quarters')->find($newHeadId);
             if ($newHead) {
                 if ($oldHeadId == $newHeadId) {
                     // Previously saved bill was already added to expenditure, so calculate available balance excluding this bill
-                    $effectiveHeadBalance = max(0, (float)$newHead->released_budget - max(0, (float)$newHead->expenditure - $oldNetAmount));
+                    $effectiveAnnualBal = max(0, (float) $newHead->released_budget - max(0, (float) $newHead->expenditure - $oldNetAmount));
+                    if ($editQNum !== null && $newHead->quarters->isNotEmpty()) {
+                        $cumRelUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('released_budget');
+                        $spentUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
+                        if ($oldQNum !== null && $oldQNum <= $editQNum) {
+                            $spentUpToQ = max(0.0, $spentUpToQ - $oldNetAmount);
+                        }
+                        $effectiveHeadBalance = min($effectiveAnnualBal, max(0.0, $cumRelUpToQ - $spentUpToQ));
+                    } else {
+                        $effectiveHeadBalance = $effectiveAnnualBal;
+                    }
                 } else {
-                    $effectiveHeadBalance = (float) $newHead->released_balance;
+                    if ($editQNum !== null && $newHead->quarters->isNotEmpty()) {
+                        $cumRelUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('released_budget');
+                        $spentUpToQ = (float) $newHead->quarters->where('quarter_number', '<=', $editQNum)->sum('expenditure');
+                        $effectiveHeadBalance = min((float) $newHead->released_balance, max(0.0, $cumRelUpToQ - $spentUpToQ));
+                    } else {
+                        $effectiveHeadBalance = (float) $newHead->released_balance;
+                    }
                 }
 
                 if ($totalPayable > ($effectiveHeadBalance + 0.009)) {
@@ -1381,37 +1409,8 @@ class BillController extends Controller
             return back()->withInput()->withErrors(['department_id' => $errorMsg])->with('error', $errorMsg);
         }
 
-        // Manage budget head expenditure adjustment after validation passes
+        $oldQuarterStr = $bill->quarter;
         $targetQuarterStr = $validated['quarter'] ?? $bill->quarter;
-        if ($oldHeadId && $oldHeadId != $newHeadId) {
-            $oldHead = \App\Models\DepartmentBudgetHead::find($oldHeadId);
-            if ($oldHead) {
-                $this->adjustBudgetHeadExpenditure($oldHead, -$oldNetAmount, $bill->quarter);
-            }
-        }
-        if ($newHeadId) {
-            $newHead = \App\Models\DepartmentBudgetHead::find($newHeadId);
-            if ($newHead) {
-                if ($oldHeadId == $newHeadId) {
-                    if ($targetQuarterStr && $bill->quarter && $targetQuarterStr !== $bill->quarter) {
-                        $this->adjustBudgetHeadExpenditure($newHead, -$oldNetAmount, $bill->quarter);
-                        $this->adjustBudgetHeadExpenditure($newHead, $totalPayable, $targetQuarterStr);
-                    } else {
-                        $diff = $totalPayable - $oldNetAmount;
-                        if (abs($diff) > 0.0001) {
-                            $this->adjustBudgetHeadExpenditure($newHead, $diff, $targetQuarterStr);
-                        }
-                    }
-                } else {
-                    $this->adjustBudgetHeadExpenditure($newHead, $totalPayable, $targetQuarterStr);
-                }
-            }
-        } elseif ($oldHeadId) {
-            $oldHead = \App\Models\DepartmentBudgetHead::find($oldHeadId);
-            if ($oldHead) {
-                $this->adjustBudgetHeadExpenditure($oldHead, -$oldNetAmount, $bill->quarter);
-            }
-        }
 
         $docPath = $bill->attachment_path;
         if ($request->hasFile('attachment')) {
@@ -1508,6 +1507,37 @@ class BillController extends Controller
             $bill->items()->create($item);
         }
 
+        // Reconcile budget head expenditure AFTER bill update persists so quarterly totals see updated rows
+        if ($oldHeadId && $oldHeadId != $newHeadId) {
+            $oldHead = \App\Models\DepartmentBudgetHead::find($oldHeadId);
+            if ($oldHead) {
+                $this->adjustBudgetHeadExpenditure($oldHead, -$oldNetAmount, $oldQuarterStr);
+            }
+        }
+        if ($newHeadId) {
+            $newHead = \App\Models\DepartmentBudgetHead::find($newHeadId);
+            if ($newHead) {
+                if ($oldHeadId == $newHeadId) {
+                    if ($targetQuarterStr && $oldQuarterStr && $targetQuarterStr !== $oldQuarterStr) {
+                        $this->adjustBudgetHeadExpenditure($newHead, -$oldNetAmount, $oldQuarterStr);
+                        $this->adjustBudgetHeadExpenditure($newHead, $totalPayable, $targetQuarterStr);
+                    } else {
+                        $diff = $totalPayable - $oldNetAmount;
+                        if (abs($diff) > 0.0001) {
+                            $this->adjustBudgetHeadExpenditure($newHead, $diff, $targetQuarterStr);
+                        }
+                    }
+                } else {
+                    $this->adjustBudgetHeadExpenditure($newHead, $totalPayable, $targetQuarterStr);
+                }
+            }
+        } elseif ($oldHeadId) {
+            $oldHead = \App\Models\DepartmentBudgetHead::find($oldHeadId);
+            if ($oldHead) {
+                $this->adjustBudgetHeadExpenditure($oldHead, -$oldNetAmount, $oldQuarterStr);
+            }
+        }
+
         \App\Models\ActivityLog::record(
             action: 'updated',
             module: 'Bills',
@@ -1574,16 +1604,21 @@ class BillController extends Controller
 
     protected function deleteSingleBill(Bill $bill): string
     {
-        if ($bill->budget_head_id) {
-            $head = \App\Models\DepartmentBudgetHead::find($bill->budget_head_id);
-            if ($head) {
-                $this->adjustBudgetHeadExpenditure($head, -((float) $bill->net_amount), $bill->quarter);
-            }
-        }
-
+        $oldHeadId = $bill->budget_head_id;
+        $oldAmount = (float) $bill->net_amount;
+        $oldQuarter = $bill->quarter;
         $billNo = (string) $bill->bill_number;
+
         $bill->items()->delete();
         $bill->delete();
+
+        // Adjust budget head expenditure AFTER bill deletion so reconcileHeadTotals excludes this deleted bill
+        if ($oldHeadId) {
+            $head = \App\Models\DepartmentBudgetHead::find($oldHeadId);
+            if ($head) {
+                $this->adjustBudgetHeadExpenditure($head, -$oldAmount, $oldQuarter);
+            }
+        }
 
         return $billNo;
     }
@@ -2948,13 +2983,6 @@ class BillController extends Controller
             return;
         }
 
-        $newExp = round(max(0, (float) $head->expenditure + $delta), 2);
-        $headUpdates = ['expenditure' => $newExp];
-        if ($head->client_released_balance !== null) {
-            $headUpdates['client_released_balance'] = round(max(0, (float) $head->client_released_balance - $delta), 2);
-        }
-        $head->update($headUpdates);
-
         $qNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($quarterLabel ?: $head->quarter);
         $quarterRow = $qNum !== null
             ? $head->quarters()->where('quarter_number', $qNum)->first()
@@ -2964,14 +2992,21 @@ class BillController extends Controller
         }
 
         if ($quarterRow) {
-            $qUpdates = [
+            $quarterRow->update([
                 'expenditure' => round(max(0, (float) $quarterRow->expenditure + $delta), 2),
-                'released_budget_balance' => round(max(0, (float) $quarterRow->released_budget_balance - $delta), 2),
-            ];
-            if ($quarterRow->ytd_expenditure !== null) {
-                $qUpdates['ytd_expenditure'] = round(max(0, (float) $quarterRow->ytd_expenditure + $delta), 2);
-            }
-            $quarterRow->update($qUpdates);
+            ]);
+        }
+
+        $newExp = round(max(0, (float) $head->expenditure + $delta), 2);
+        $headUpdates = ['expenditure' => $newExp];
+        if ($head->client_released_balance !== null) {
+            $headUpdates['client_released_balance'] = round(max(0, (float) $head->client_released_balance - $delta), 2);
+        }
+        $head->update($headUpdates);
+
+        // Keep cumulative YTD figures, quarter expenditures, and balances cleanly reconciled
+        if ($head->quarters()->exists()) {
+            app(\App\Services\QuarterlyBudgetImportService::class)->reconcileHeadTotals($head);
         }
     }
 }

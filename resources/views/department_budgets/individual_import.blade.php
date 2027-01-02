@@ -11,36 +11,100 @@
                 'code' => $d->code,
                 'name' => $d->name,
                 'bill_to' => $d->cost_center_description ?: $d->name,
-                'heads' => $d->budgetHeads->map(fn ($h) => [
-                    'id' => $h->id,
-                    'year' => $h->year,
-                    'quarter' => $h->quarter ?: '2nd Qtr',
-                    'head_code' => strtoupper(trim((string) $h->head_code)),
-                    'head_name' => $h->head_name,
-                    'bill_to_name' => $h->bill_to_name ?: ($d->cost_center_description ?: $d->name),
-                    'original_budget' => (float) $h->original_budget,
-                    'expenditure' => (float) $h->expenditure,
-                    'released_budget' => (float) $h->released_budget,
-                    'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : '',
-                    'remarks' => (string) ($h->remarks ?? ''),
-                ])->values(),
+                'heads' => $d->budgetHeads->map(function ($h) use ($d) {
+                    $qMap = [];
+                    foreach ($h->quarters ?? collect() as $qr) {
+                        $lbl = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel((int) $qr->quarter_number);
+                        $qMap[$lbl] = [
+                            'released_budget' => (float) $qr->released_budget,
+                            'expenditure' => (float) $qr->expenditure,
+                        ];
+                    }
+                    $billsByQ = [];
+                    foreach (($h->relationLoaded('bills') ? $h->bills : collect())->where('status', '!=', 'cancelled') as $b) {
+                        $qn = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($b->quarter)
+                            ?? ($b->invoice_date ? \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber(\App\Models\Bill::determineQuarter($b->invoice_date)) : null)
+                            ?? 1;
+                        $lbl = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qn);
+                        $billsByQ[$lbl] = ($billsByQ[$lbl] ?? 0.0) + (float) ($b->net_amount ?? 0);
+                    }
+                    return [
+                        'id' => $h->id,
+                        'year' => $h->year,
+                        'quarter' => $h->quarter ?: '1st Qtr',
+                        'head_code' => strtoupper(trim((string) $h->head_code)),
+                        'head_name' => $h->head_name,
+                        'bill_to_name' => $h->bill_to_name ?: ($d->cost_center_description ?: $d->name),
+                        'original_budget' => (float) $h->original_budget,
+                        'expenditure' => (float) $h->expenditure,
+                        'released_budget' => (float) $h->released_budget,
+                        'released_balance' => (float) $h->released_balance,
+                        'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : '',
+                        'remarks' => (string) ($h->remarks ?? ''),
+                        'quarters_map' => $qMap,
+                        'bills_by_q' => $billsByQ,
+                    ];
+                })->values(),
             ];
         })->values();
+
+        $initEditQuarter = old('quarter', $editingHead?->quarter ?: '2nd Qtr');
+        $initEditQNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($initEditQuarter) ?? 1;
+        $initEditQRow = $editingHead && $editingHead->relationLoaded('quarters')
+            ? $editingHead->quarters->firstWhere('quarter_number', $initEditQNum)
+            : null;
+        $initEditExp = $initEditQRow ? (float) $initEditQRow->expenditure : (float) ($editingHead?->expenditure ?? 0);
+        $initEditRel = $initEditQRow ? (float) $initEditQRow->released_budget : (float) ($editingHead?->released_budget ?? 0);
+
+        $editQuartersMap = [];
+        $editBillsByQ = [];
+        if ($isEdit && $editingHead) {
+            $editingHeadQuarters = $editingHead->relationLoaded('quarters') ? $editingHead->quarters : $editingHead->quarters()->get();
+            foreach ($editingHeadQuarters as $qr) {
+                $lbl = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel((int) $qr->quarter_number);
+                $editQuartersMap[$lbl] = [
+                    'released_budget' => (float) $qr->released_budget,
+                    'expenditure' => (float) $qr->expenditure,
+                ];
+            }
+            $editingHeadBills = $editingHead->relationLoaded('bills')
+                ? $editingHead->bills
+                : \App\Models\Bill::where('budget_head_id', $editingHead->id)->get(['quarter', 'invoice_date', 'net_amount', 'status']);
+            foreach ($editingHeadBills->where('status', '!=', 'cancelled') as $b) {
+                $qn = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($b->quarter)
+                    ?? ($b->invoice_date ? \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber(\App\Models\Bill::determineQuarter($b->invoice_date)) : null)
+                    ?? 1;
+                $lbl = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qn);
+                $editBillsByQ[$lbl] = ($editBillsByQ[$lbl] ?? 0.0) + (float) ($b->net_amount ?? 0);
+            }
+            // If legacy head had no quarter rows yet, preserve its current quarter values safely under its quarter label
+            if ($editingHeadQuarters->isEmpty() && ((float) $editingHead->released_budget > 0 || (float) $editingHead->expenditure > 0)) {
+                $legQ = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel(
+                    \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($editingHead->quarter) ?? 1
+                );
+                $editQuartersMap[$legQ] = [
+                    'released_budget' => (float) $editingHead->released_budget,
+                    'expenditure' => (float) $editingHead->expenditure,
+                ];
+            }
+        }
 
         $editConfig = $isEdit ? [
             'isEdit' => true,
             'budgetHeadId' => old('budget_head_id', $editingHead?->id ?? ''),
             'financialYear' => old('financial_year', \App\Models\DepartmentBudgetHeadQuarter::stripFyPrefix($editingHead?->year ?: '2026-2027')),
-            'quarter' => old('quarter', $editingHead?->quarter ?: '2nd Qtr'),
+            'quarter' => $initEditQuarter,
             'departmentId' => (string) ($editingDepartment?->id ?? ''),
             'headCode' => old('head_code', $editingHead?->head_code ?? ''),
             'headName' => old('head_name', $editingHead?->head_name ?? ''),
             'billToName' => old('bill_to_name', $editingHead?->bill_to_name ?: ($editingDepartment?->cost_center_description ?? '')),
             'originalBudget' => (float) old('original_budget', $editingHead?->original_budget ?? ($editingDepartment?->budget_allocated ?? 0)),
-            'expenditure' => (float) old('expenditure', $editingHead?->expenditure ?? 0),
-            'releaseBudget' => (float) old('release_budget', $editingHead?->released_budget ?? 0),
+            'expenditure' => (float) old('expenditure', $initEditExp),
+            'releaseBudget' => (float) old('release_budget', $initEditRel),
             'maxOneBillLimit' => old('max_one_bill_limit', $editingHead?->max_one_bill_limit !== null ? (float) $editingHead->max_one_bill_limit : ''),
             'remarks' => (string) old('remarks', $editingHead?->remarks ?? ''),
+            'quartersMap' => $editQuartersMap,
+            'billsByQ' => $editBillsByQ,
         ] : [
             'isEdit' => false,
             'budgetHeadId' => '',
@@ -54,6 +118,8 @@
             'expenditure' => (float) old('expenditure', 0),
             'releaseBudget' => (float) old('release_budget', 0),
             'remarks' => (string) old('remarks', ''),
+            'quartersMap' => [],
+            'billsByQ' => [],
         ];
     @endphp
 
@@ -533,7 +599,7 @@
 
                             <div>
                                 <label class="ii-label">Quarter <span class="ii-req">*</span></label>
-                                <select name="quarter" x-model="quarter" required class="ii-select">
+                                <select name="quarter" x-model="quarter" @change="onQuarterChange()" required class="ii-select">
                                     <option value="1st Qtr">1st Qtr</option>
                                     <option value="2nd Qtr">2nd Qtr</option>
                                     <option value="3rd Qtr">3rd Qtr</option>
@@ -682,9 +748,12 @@
                                 <i class="fa-solid fa-circle-check" style="color:#15803D; font-size:16px;"></i>
                                 <span>
                                     Original Budget: <strong x-text="'PKR ' + formatMoney(originalBudget)"></strong>
-                                    &nbsp;|&nbsp; Released Budget: <strong x-text="'PKR ' + formatMoney(releaseBudget)"></strong>
-                                    &nbsp;&minus;&nbsp; Expenditure: <strong x-text="'PKR ' + formatMoney(expenditure)"></strong>
-                                    = Released Balance: <strong x-text="'PKR ' + formatMoney(newAvailableBalance)"></strong>
+                                    &nbsp;|&nbsp; <span x-text="quarter"></span> Release: <strong x-text="'PKR ' + formatMoney(releaseBudget)"></strong>
+                                    <template x-if="otherQuartersReleased > 0">
+                                        <span>&nbsp;(+ Prior/Other Qtrs: <strong x-text="'PKR ' + formatMoney(otherQuartersReleased)"></strong>)</span>
+                                    </template>
+                                    &nbsp;&minus;&nbsp; Total Expenditure: <strong x-text="'PKR ' + formatMoney(otherQuartersExpenditure + Math.max(0, Number(expenditure) || 0))"></strong>
+                                    = Total Released Balance: <strong x-text="'PKR ' + formatMoney(newAvailableBalance)"></strong>
                                 </span>
                             </div>
                         @else
@@ -733,6 +802,8 @@
                 releaseBudget: Number(config.releaseBudget) || 0,
                 maxOneBillLimit: config.maxOneBillLimit !== undefined ? config.maxOneBillLimit : '',
                 remarks: config.remarks || '',
+                quartersMap: config.quartersMap || {},
+                billsByQ: config.billsByQ || {},
                 currentHeadBalance: 0,
 
                 init() {
@@ -754,14 +825,50 @@
                     return this.departments.find(d => String(d.id) === String(this.departmentId)) || null;
                 },
 
+                get otherQuartersReleased() {
+                    if (!this.isEdit) return 0;
+                    return Object.entries(this.quartersMap || {}).reduce((sum, [qLbl, qObj]) => {
+                        if (qLbl === this.quarter) return sum;
+                        return sum + (Number(qObj?.released_budget) || 0);
+                    }, 0);
+                },
+
+                get otherQuartersExpenditure() {
+                    if (!this.isEdit) return 0;
+                    let sum = 0;
+                    ['1st Qtr', '2nd Qtr', '3rd Qtr', '4th Qtr'].forEach(qLbl => {
+                        if (qLbl === this.quarter) return;
+                        const qExp = Number(this.quartersMap?.[qLbl]?.expenditure || 0);
+                        const bExp = Number(this.billsByQ?.[qLbl] || 0);
+                        sum += Math.max(qExp, bExp);
+                    });
+                    return sum;
+                },
+
                 get newAvailableBalance() {
                     const exp = Math.max(0, Number(this.expenditure) || 0);
                     const rel = Math.max(0, Number(this.releaseBudget) || 0);
                     if (this.isEdit) {
-                        return Math.max(0, rel - exp);
+                        const totalRel = this.otherQuartersReleased + rel;
+                        const totalExp = this.otherQuartersExpenditure + exp;
+                        return Math.max(0, totalRel - totalExp);
                     }
                     const base = Number(this.currentHeadBalance) || 0;
                     return Math.max(0, base + rel - exp);
+                },
+
+                onQuarterChange() {
+                    if (!this.isEdit) return;
+                    const qData = this.quartersMap ? (this.quartersMap[this.quarter] || null) : null;
+                    const bExp = Number(this.billsByQ ? (this.billsByQ[this.quarter] || 0) : 0);
+                    if (qData) {
+                        this.releaseBudget = Number(qData.released_budget) || 0;
+                        this.expenditure = Math.max(Number(qData.expenditure) || 0, bExp);
+                    } else {
+                        // Brand new quarter row on existing head: start release at 0 & only this quarter's bills (never duplicate Q1 exp)
+                        this.releaseBudget = 0;
+                        this.expenditure = bExp;
+                    }
                 },
 
                 onDepartmentChange() {
@@ -791,7 +898,9 @@
                     const cleanFy = String(this.financialYear || '').replace(/^\s*FY\s+/i, '').trim();
                     const match = (dept.heads || []).find(h => h.head_code === code && String(h.year || '').replace(/^\s*FY\s+/i, '').trim() === cleanFy);
                     if (match) {
-                        this.currentHeadBalance = Math.max(0, (Number(match.released_budget) || 0) - (Number(match.expenditure) || 0));
+                        this.currentHeadBalance = match.released_balance !== undefined
+                            ? Math.max(0, Number(match.released_balance) || 0)
+                            : Math.max(0, (Number(match.released_budget) || 0) - (Number(match.expenditure) || 0));
                         if (!this.headName) this.headName = match.head_name;
                         if (!this.originalBudget) this.originalBudget = Number(match.original_budget) || 0;
                         if (!this.maxOneBillLimit && match.max_one_bill_limit) this.maxOneBillLimit = match.max_one_bill_limit;

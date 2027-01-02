@@ -200,20 +200,40 @@ class DepartmentBudgetHeadController extends Controller
         ]);
 
         $qNum = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($budgetHead->quarter) ?? 1;
-        DepartmentBudgetHeadQuarter::updateOrCreate(
-            [
-                'department_budget_head_id' => $budgetHead->id,
-                'quarter_number' => $qNum,
-            ],
-            [
-                'department_id' => $budgetHead->department_id,
-                'financial_year' => $budgetHead->year ?: '2026-2027',
-                'quarter_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qNum),
-                'released_budget' => (float) $budgetHead->released_budget,
-                'expenditure' => (float) $budgetHead->expenditure,
-                'released_budget_balance' => max(0, (float) $budgetHead->released_budget - (float) $budgetHead->expenditure),
-            ]
-        );
+        $existingQuartersCount = $budgetHead->quarters()->count();
+        if ($existingQuartersCount <= 1) {
+            DepartmentBudgetHeadQuarter::updateOrCreate(
+                [
+                    'department_budget_head_id' => $budgetHead->id,
+                    'quarter_number' => $qNum,
+                ],
+                [
+                    'department_id' => $budgetHead->department_id,
+                    'financial_year' => $budgetHead->year ?: '2026-2027',
+                    'quarter_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qNum),
+                    'released_budget' => (float) $budgetHead->released_budget,
+                    'expenditure' => (float) $budgetHead->expenditure,
+                ]
+            );
+        } else {
+            // Preserve prior quarters and adjust delta onto latest quarter cleanly
+            $priorRel = (float) $budgetHead->quarters()->where('quarter_number', '<', $qNum)->sum('released_budget');
+            $priorExp = (float) $budgetHead->quarters()->where('quarter_number', '<', $qNum)->sum('expenditure');
+            DepartmentBudgetHeadQuarter::updateOrCreate(
+                [
+                    'department_budget_head_id' => $budgetHead->id,
+                    'quarter_number' => $qNum,
+                ],
+                [
+                    'department_id' => $budgetHead->department_id,
+                    'financial_year' => $budgetHead->year ?: '2026-2027',
+                    'quarter_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qNum),
+                    'released_budget' => max(0.0, (float) $budgetHead->released_budget - $priorRel),
+                    'expenditure' => max(0.0, (float) $budgetHead->expenditure - $priorExp),
+                ]
+            );
+        }
+        $budgetHead = app(\App\Services\QuarterlyBudgetImportService::class)->reconcileHeadTotals($budgetHead);
         if ($budgetHead->department) {
             $budgetHead->department->update([
                 'budget_allocated' => (float) $budgetHead->department->budgetHeads()->sum('original_budget'),

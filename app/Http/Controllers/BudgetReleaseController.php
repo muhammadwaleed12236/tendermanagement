@@ -117,6 +117,10 @@ class BudgetReleaseController extends Controller
         $headAllocations = [];
         $totalHeadAmount = 0;
 
+        $releaseQNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($validated['quarter']) ?? 1;
+        $releaseQLabel = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel($releaseQNum);
+        $releaseYearClean = \App\Models\DepartmentBudgetHeadQuarter::stripFyPrefix($validated['financial_year']) ?: '2026-2027';
+
         if (!empty($validated['heads'])) {
             foreach ($validated['heads'] as $headId => $headData) {
                 $headAmount = (float) ($headData['amount'] ?? 0);
@@ -131,9 +135,39 @@ class BudgetReleaseController extends Controller
                             'previous_released' => (float) $head->released_budget,
                             'new_released' => (float) $head->released_budget + $headAmount,
                         ];
-                        // Increment head's released_budget
-                        $head->released_budget = (float) $head->released_budget + $headAmount;
-                        $head->save();
+
+                        // Preserve prior quarter snapshot if none existed before adding new release slice
+                        if ($head->quarters()->count() === 0 && ((float) $head->released_budget > 0 || (float) $head->expenditure > 0)) {
+                            $legacyQ = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($head->quarter) ?? 1;
+                            if ($legacyQ !== $releaseQNum) {
+                                \App\Models\DepartmentBudgetHeadQuarter::create([
+                                    'department_budget_head_id' => $head->id,
+                                    'department_id' => $targetDept->id,
+                                    'financial_year' => \App\Models\DepartmentBudgetHeadQuarter::stripFyPrefix((string) $head->year) ?: $releaseYearClean,
+                                    'quarter_number' => $legacyQ,
+                                    'quarter_label' => \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel($legacyQ),
+                                    'released_budget' => (float) $head->released_budget,
+                                    'expenditure' => (float) $head->expenditure,
+                                    'released_budget_balance' => max(0.0, (float) $head->released_budget - (float) $head->expenditure),
+                                ]);
+                            }
+                        }
+
+                        $qRow = $head->quarters()->where('quarter_number', $releaseQNum)->first();
+                        \App\Models\DepartmentBudgetHeadQuarter::updateOrCreate(
+                            [
+                                'department_budget_head_id' => $head->id,
+                                'quarter_number' => $releaseQNum,
+                            ],
+                            [
+                                'department_id' => $targetDept->id,
+                                'financial_year' => \App\Models\DepartmentBudgetHeadQuarter::stripFyPrefix((string) $head->year) ?: $releaseYearClean,
+                                'quarter_label' => $releaseQLabel,
+                                'released_budget' => ($qRow ? (float) $qRow->released_budget : 0.0) + $headAmount,
+                                'expenditure' => $qRow ? (float) $qRow->expenditure : 0.0,
+                            ]
+                        );
+                        app(\App\Services\QuarterlyBudgetImportService::class)->reconcileHeadTotals($head);
 
                         $totalHeadAmount += $headAmount;
                     }
@@ -191,13 +225,26 @@ class BudgetReleaseController extends Controller
         $ref = (string) $release->reference_no;
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($release) {
+            $relQNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($release->quarter);
             if (!empty($release->head_allocations) && is_array($release->head_allocations)) {
                 foreach ($release->head_allocations as $alloc) {
                     if (isset($alloc['head_id'], $alloc['amount'])) {
                         $head = \App\Models\DepartmentBudgetHead::find($alloc['head_id']);
                         if ($head) {
-                            $head->released_budget = max(0, (float) $head->released_budget - (float) $alloc['amount']);
-                            $head->save();
+                            if ($relQNum !== null) {
+                                $qRow = $head->quarters()->where('quarter_number', $relQNum)->first();
+                                if ($qRow) {
+                                    $qRow->update([
+                                        'released_budget' => max(0.0, (float) $qRow->released_budget - (float) $alloc['amount']),
+                                    ]);
+                                }
+                            }
+                            if ($head->quarters()->exists()) {
+                                app(\App\Services\QuarterlyBudgetImportService::class)->reconcileHeadTotals($head);
+                            } else {
+                                $head->released_budget = max(0, (float) $head->released_budget - (float) $alloc['amount']);
+                                $head->save();
+                            }
                         }
                     }
                 }
