@@ -35,6 +35,7 @@
     $sbCanColorTheme = $sbUser && $sbUser->hasPermission('settings.color_theme');
     $sbCanFontSystem = $sbUser && $sbUser->hasPermission('settings.font_system');
     $sbCanPopupLanguage = $sbUser && ($sbUser->isAdmin() || $sbUser->hasPermission('settings.popup_language'));
+    $sbCanEmailSmtp = $sbUser && ($sbUser->isAdmin() || $sbUser->hasPermission('settings.email_smtp'));
     $sbCanBackup = $sbUser && $sbUser->hasPermission('settings.backup');
     $sbCanCompanyProfile = $sbUser && $sbUser->hasPermission('company.profile');
 
@@ -638,6 +639,15 @@
                         </span>
                         <span class="erp-flyout-sep"></span>
                         <span class="erp-flyout-label">Popup Language Setting</span>
+                    </a>
+                @endif
+                @if($sbCanEmailSmtp)
+                    <a href="{{ route('settings.email-smtp') }}" class="erp-flyout-item {{ request()->routeIs('settings.email-smtp*') ? 'is-sub-active' : '' }}">
+                        <span class="erp-flyout-ico">
+                            <i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i>
+                        </span>
+                        <span class="erp-flyout-sep"></span>
+                        <span class="erp-flyout-label">Email &amp; SMTP Setting</span>
                     </a>
                 @endif
                 @if(($sbUser && ($sbUser->isAdmin() || $sbUser->hasPermission('settings.dashboard_widgets'))))

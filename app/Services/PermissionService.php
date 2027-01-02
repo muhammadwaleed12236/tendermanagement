@@ -137,6 +137,7 @@ class PermissionService
             'settings.color_theme' => 'Color Theme Setting (Custom Colors & Module Themes)',
             'settings.font_system' => 'Font System Setting (Font Family, Size & Weights)',
             'settings.popup_language' => 'Popup Language Setting (English / Roman Urdu)',
+            'settings.email_smtp' => 'Email & SMTP Setting (Password Reset & Mail Server)',
             'settings.dashboard_widgets' => 'Dashboard Widgets Setup (Customize Bottom 4 Boxes)',
             'settings.backup' => 'Complete Data Backup & Safe Restore',
             'company.profile' => 'Company Profile & Overview',

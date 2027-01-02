@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Notifications\ErpResetPasswordNotification;
 
 class User extends Authenticatable
 {
@@ -272,5 +273,13 @@ class User extends Authenticatable
     public function bills(): HasMany
     {
         return $this->hasMany(Bill::class, 'vendor_id');
+    }
+
+    /**
+     * Send the branded Al-Madina Enterprises ERP password reset notification.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ErpResetPasswordNotification((string) $token));
     }
 }

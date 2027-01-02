@@ -391,5 +391,13 @@
         <path d="M16.5 11.2v4.9l3.5 2.1" stroke="#0B2863" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="16.5" cy="15.8" r="1.8" fill="url(#qa3dCoral)"/>
         @break
+
+    @case('email_smtp')
+        <ellipse cx="16" cy="28.2" rx="10.4" ry="1.8" fill="#021236" opacity="0.28"/>
+        <rect x="3.5" y="6.8" width="24.5" height="17.5" rx="3.2" fill="url(#qa3dWhite)" stroke="#FFFFFF" stroke-width="0.95"/>
+        <path d="M4.2 8.2L15.7 16.5L27.3 8.2" stroke="url(#qa3dSky)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="24" cy="22.5" r="5.2" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="1.15"/>
+        <path d="M22.2 22.6l1.3 1.4 2.8-2.9" stroke="#78350F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        @break
 @endswitch
 </svg>

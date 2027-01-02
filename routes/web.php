@@ -512,6 +512,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/settings/popup-language', [\App\Http\Controllers\PopupLanguageSettingsController::class, 'index'])->name('settings.popup-language');
     Route::post('/settings/popup-language/save', [\App\Http\Controllers\PopupLanguageSettingsController::class, 'save'])->name('settings.popup-language.save');
 
+    // Outgoing Email & SMTP Setting (Password Reset & Mail Delivery)
+    Route::get('/settings/email-smtp', [\App\Http\Controllers\EmailSettingsController::class, 'index'])->name('settings.email-smtp');
+    Route::post('/settings/email-smtp/save', [\App\Http\Controllers\EmailSettingsController::class, 'save'])->name('settings.email-smtp.save');
+    Route::post('/settings/email-smtp/test', [\App\Http\Controllers\EmailSettingsController::class, 'sendTest'])->name('settings.email-smtp.test');
+
     // Dashboard 4-Box Widgets Customization Setup
     Route::get('/settings/dashboard-widgets', [\App\Http\Controllers\DashboardWidgetController::class, 'index'])->name('settings.dashboard-widgets');
     Route::post('/settings/dashboard-widgets/save', [\App\Http\Controllers\DashboardWidgetController::class, 'save'])->name('settings.dashboard-widgets.save');

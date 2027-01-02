@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Al-Madina Enterprises | ERP — Sign In</title>
+        <title>{{ $pageTitle ?? 'Al-Madina Enterprises | ERP — Sign In' }}</title>
 
         <!-- Inter Font Family (Strict No Italic Standard) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
