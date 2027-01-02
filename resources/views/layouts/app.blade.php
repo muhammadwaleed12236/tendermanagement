@@ -110,6 +110,10 @@
                 --erp-label-size: {{ $erpFonts['label_size'] }}px;
             }
 
+            [x-cloak] {
+                display: none !important;
+            }
+
             html, body {
                 font-family: var(--erp-font-family) !important;
                 background-color: var(--erp-page-bg) !important;
@@ -788,6 +792,8 @@
                 z-index: 2;
                 width: 26px;
                 height: 26px;
+                padding: 0;
+                box-sizing: border-box;
                 border-radius: 999px;
                 border: 1.5px solid rgba(255, 255, 255, 0.72);
                 background: rgba(255, 255, 255, 0.14);
@@ -802,6 +808,10 @@
                 cursor: pointer;
                 flex-shrink: 0;
                 transition: background 0.15s ease, border-color 0.15s ease;
+            }
+            .erp-flyout-close svg {
+                display: block;
+                flex-shrink: 0;
             }
             .erp-flyout-close:hover {
                 background: rgba(255, 255, 255, 0.28);
@@ -2425,6 +2435,7 @@
         </div>
 
         @include('partials.erp_global_popup')
+        @include('partials.erp_bulk_delete_helper')
         @include('partials.erp_tender_reminder_modal')
         @include('bills.partials.document_design_runtime')
 

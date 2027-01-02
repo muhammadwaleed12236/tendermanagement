@@ -161,15 +161,15 @@
         .tdl-stat-card {
             position: relative;
             overflow: hidden;
-            border-radius: 20px;
-            padding: 15px 14px 24px;
+            border-radius: 18px;
+            padding: 10px 14px 16px;
             display: flex;
             align-items: center;
             justify-content: flex-start;
             gap: 13px;
             border: 2px solid #93C5FD;
             text-decoration: none;
-            min-height: 108px;
+            min-height: 86px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
@@ -187,7 +187,7 @@
             right: 0;
             bottom: 0;
             width: 100%;
-            height: 26px;
+            height: 18px;
             pointer-events: none;
             z-index: 1;
         }
@@ -207,15 +207,15 @@
         .tdl-stat-icon {
             position: relative;
             z-index: 2;
-            width: 58px;
-            height: 58px;
-            border-radius: 15px;
+            width: 50px;
+            height: 50px;
+            border-radius: 13px;
             border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-size: 26px;
+            font-size: 22px;
             box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -241,7 +241,7 @@
         .tdl-card-purple .tdl-stat-label { color: #4C1D95; }
         .tdl-card-red    .tdl-stat-label { color: #991B1B; }
 
-        .tdl-stat-val { font-size: 29px; font-weight: 800; color: #0B2863; line-height: 1.08; margin-top: 3px; text-align: center; }
+        .tdl-stat-val { font-size: 26px; font-weight: 800; color: #0B2863; line-height: 1.08; margin-top: 2px; text-align: center; }
         .tdl-card-green  .tdl-stat-val { color: #064E3B; }
         .tdl-card-amber  .tdl-stat-val { color: #78350F; }
         .tdl-card-purple .tdl-stat-val { color: #4C1D95; }

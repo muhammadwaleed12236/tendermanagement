@@ -2271,4 +2271,45 @@ class TenderController extends Controller
 
         return redirect()->back()->with('success', 'Tender deleted successfully.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $tenders = Tender::whereIn('id', $ids)->get();
+        if ($tenders->isEmpty()) {
+            return redirect()->back()->with('error', 'No matching active records found to delete.');
+        }
+
+        $deletedNos = [];
+        \Illuminate\Support\Facades\DB::transaction(function () use ($tenders, &$deletedNos) {
+            foreach ($tenders as $t) {
+                $deletedNos[] = $t->tender_no;
+                $t->delete();
+            }
+        });
+
+        $deletedCount = count($deletedNos);
+        ActivityLog::record(
+            'delete',
+            'Tender',
+            "Bulk deleted {$deletedCount} tender(s): " . implode(', ', $deletedNos),
+            null
+        );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "{$deletedCount} selected tender(s) deleted successfully.");
+        }
+
+        return redirect()->back()->with('success', "{$deletedCount} selected tender(s) deleted successfully.");
+    }
 }

@@ -202,7 +202,7 @@ class ChequeReconciliationService
                         'token_number' => $rawToken,
                         'token_key' => $tokKey,
                         'source' => 'agpr_entries',
-                        'message' => "Duplicate Token #{$rawToken} for vendor \"{$company}\" — this token already exists in AGPR cheque entries.",
+                        'message' => "Duplicate Token #{$rawToken} for vendor \"{$company}\" — this token already exists in cheque entries.",
                     ];
                     break;
                 }
@@ -302,12 +302,12 @@ class ChequeReconciliationService
     public static function taxModeLabel(string $mode): string
     {
         return match (self::normalizeTaxMode($mode)) {
-            self::TAX_MODE_GST_18_20 => '18% GST (20% AGPR)',
-            self::TAX_MODE_GST_18_80 => '18% GST (80% AGPR)',
-            self::TAX_MODE_GST_18_100 => '18% GST (100% AGPR)',
-            self::TAX_MODE_SST_15_20 => '15% SST (20% AGPR)',
-            self::TAX_MODE_SST_15_80 => '15% SST (80% AGPR)',
-            self::TAX_MODE_SST_15_100 => '15% SST (100% AGPR)',
+            self::TAX_MODE_GST_18_20 => '18% GST (20%)',
+            self::TAX_MODE_GST_18_80 => '18% GST (80%)',
+            self::TAX_MODE_GST_18_100 => '18% GST (100%)',
+            self::TAX_MODE_SST_15_20 => '15% SST (20%)',
+            self::TAX_MODE_SST_15_80 => '15% SST (80%)',
+            self::TAX_MODE_SST_15_100 => '15% SST (100%)',
             default => 'No Tax / POL',
         };
     }
@@ -337,6 +337,64 @@ class ChequeReconciliationService
             return 'without_tax';
         }
         return 'custom';
+    }
+
+    /**
+     * Extract normalized Account Head key and display label for a Bill.
+     * Combined multi-bill payments require bills within the same Vendor & same Head of Account (e.g. Water + Water).
+     *
+     * @return array{key: string, label: string}
+     */
+    public static function billAccountHeadInfo(Bill $bill): array
+    {
+        $code = trim((string) ($bill->head_code ?: ($bill->budgetHead?->head_code ?? '')));
+        $headOfAcc = trim((string) ($bill->head_of_account ?? ''));
+        $desc = trim((string) ($bill->head_description ?: ($bill->budgetHead?->description ?? '')));
+        $pol = strtolower(trim((string) ($bill->pol_table_type ?? '')));
+
+        if ($headOfAcc !== '') {
+            $label = $headOfAcc;
+        } elseif ($code !== '' && $desc !== '') {
+            $label = "{$code} - {$desc}";
+        } elseif ($desc !== '') {
+            $label = $desc;
+        } elseif ($code !== '') {
+            $label = $code;
+        } elseif ($pol !== '') {
+            $label = match ($pol) {
+                'pol_charges' => 'POL Charges',
+                'cng' => 'CNG',
+                'generator' => 'Generator',
+                default => strtoupper(str_replace('_', ' ', $pol)),
+            };
+        } else {
+            $label = 'Standard / General';
+        }
+
+        $rawDesc = $desc !== '' ? $desc : $headOfAcc;
+        if ($rawDesc !== '') {
+            if ($code !== '') {
+                $rawDesc = trim((string) preg_replace('/^' . preg_quote($code, '/') . '\s*[-:]\s*/i', '', $rawDesc));
+            }
+            $rawDesc = trim((string) preg_replace('/^[a-z0-9]+(?:-[a-z0-9]+)*\s*[-:]\s+/i', '', $rawDesc));
+        }
+        $normDesc = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z0-9\s]/', ' ', mb_strtolower($rawDesc)) ?? ''));
+        $normCode = trim((string) preg_replace('/[^a-z0-9]/', '', mb_strtolower($code)));
+
+        if ($normDesc !== '') {
+            $key = $normDesc;
+        } elseif ($normCode !== '') {
+            $key = $normCode;
+        } elseif ($pol !== '') {
+            $key = 'pol:' . $pol;
+        } else {
+            $key = '';
+        }
+
+        return [
+            'key' => $key,
+            'label' => $label,
+        ];
     }
 
     /**
@@ -622,7 +680,7 @@ class ChequeReconciliationService
             $resolvedName = Department::find($departmentId)?->name;
         }
 
-        $billsQuery = Bill::with(['company', 'department'])
+        $billsQuery = Bill::with(['company', 'department', 'budgetHead'])
             ->whereNotIn('status', ['cancelled', 'rejected']);
 
         if ($departmentId || $normCc !== '') {
@@ -720,8 +778,10 @@ class ChequeReconciliationService
         $settledChequeMap = self::buildSettledBillChequeMap($allDeptBills->pluck('id')->all());
         $alreadySettledBillIds = array_fill_keys(array_keys($settledChequeMap), true);
 
+        // Only bills backed by an actual saved Cheque record are considered cleared in Cheque Reconciliation.
+        // Bills without a saved Cheque remain open so single or combined multi-bill matching can reconcile them.
         $openBills = $allDeptBills->filter(function ($b) use ($alreadySettledBillIds) {
-            return !isset($alreadySettledBillIds[$b->id]) && $b->status !== 'paid';
+            return !isset($alreadySettledBillIds[$b->id]);
         })->values();
 
         // 3. Score candidate exact/near-exact auto-matches (AGPR entry <-> Open Bill)
@@ -814,6 +874,44 @@ class ChequeReconciliationService
             $usedBillIds[$cand['bill']->id] = true;
         }
 
+        // 3b. Auto-detect Multi-Bill Combined matches (2..5 open bills of same Vendor summing cleanly to 1 unmatched Cheque, e.g. POL 4,000 + 6,000 = 10,000)
+        foreach ($agprEntries as $entry) {
+            if (isset($usedEntryIds[$entry->id])) {
+                continue;
+            }
+            $remainingSameCoBills = $openBills->filter(function ($b) use ($usedBillIds, $entry) {
+                if (isset($usedBillIds[$b->id])) {
+                    return false;
+                }
+                if (self::effectiveBillAmount($b) <= 0) {
+                    return false;
+                }
+                return self::companiesLikelyMatch($entry->company_name, $b->company?->company_name);
+            })->values()->all();
+
+            if (count($remainingSameCoBills) < 2) {
+                continue;
+            }
+
+            $comboHit = self::findBestCombinedSubsetForCheque($entry, $remainingSameCoBills);
+            if ($comboHit !== null) {
+                $comboBills = $comboHit['bills'];
+                $entryMatchMap[$entry->id] = [
+                    'bill' => $comboBills[0],
+                    'combined_bills' => $comboBills,
+                    'combined_bill_amount' => $comboHit['bill_amount'],
+                    'tax_mode' => $comboHit['tax_mode'],
+                    'expected_cheque' => $comboHit['expected_cheque'],
+                    'diff' => $comboHit['diff'],
+                    'match_source' => 'auto_combined',
+                ];
+                $usedEntryIds[$entry->id] = true;
+                foreach ($comboBills as $cb) {
+                    $usedBillIds[$cb->id] = true;
+                }
+            }
+        }
+
         // 4. Build enriched Sheet-1 & Sheet-2 rows for each AGPR entry
         $chequeRows = [];
         foreach ($agprEntries as $entry) {
@@ -822,13 +920,23 @@ class ChequeReconciliationService
 
             if ($match) {
                 $bill = $match['bill'];
-                $billAmt = self::effectiveBillAmount($bill);
+                $combinedBills = $match['combined_bills'] ?? [$bill];
+                $isCombinedAuto = count($combinedBills) > 1;
+                $combinedIds = $isCombinedAuto ? array_values(array_map(fn ($b) => (int) $b->id, $combinedBills)) : [];
+                $matchedBillNumStr = $isCombinedAuto
+                    ? implode(', ', array_map(fn ($b) => (string) $b->bill_number, $combinedBills))
+                    : (string) $bill->bill_number;
+                $billAmt = $isCombinedAuto
+                    ? (float) ($match['combined_bill_amount'] ?? array_sum(array_map(fn ($b) => self::effectiveBillAmount($b), $combinedBills)))
+                    : self::effectiveBillAmount($bill);
                 $taxMode = self::normalizeTaxMode($match['tax_mode']);
                 $calc = self::calculateRowFormulas($chqAmt, $billAmt, $taxMode);
                 $chequeRows[] = array_merge($calc, [
                     'agpr_entry_id' => $entry->id,
                     'bill_id' => $bill->id,
-                    'matched_bill_number' => $bill->bill_number,
+                    'combined_bill_ids' => $combinedIds,
+                    'is_combined_match' => $isCombinedAuto,
+                    'matched_bill_number' => $matchedBillNumStr,
                     'cost_center' => $entry->cost_center ?: ($bill->cost_center ?? ''),
                     'department_name' => $entry->department_name ?: ($bill->department?->name ?? ($bill->department_name ?? '')),
                     'company_name' => $bill->company?->company_name ?: $entry->company_name,
@@ -878,19 +986,25 @@ class ChequeReconciliationService
         foreach ($allDeptBills as $bill) {
             $billAmt = self::effectiveBillAmount($bill);
             $settledInfo = $settledChequeMap[$bill->id] ?? null;
-            $isSettledInBatch = $settledInfo !== null || $bill->status === 'paid';
+            $isSettledInBatch = ($settledInfo !== null);
             $isMatchedNow = isset($usedBillIds[$bill->id]);
 
             $matchedEntry = null;
+            $matchedEntryIsCombined = false;
             if ($isMatchedNow) {
                 foreach ($entryMatchMap as $eid => $m) {
-                    if ($m['bill']->id === $bill->id) {
-                        $matchedEntry = $agprEntries->firstWhere('id', $eid);
-                        break;
+                    $mBills = $m['combined_bills'] ?? [$m['bill']];
+                    foreach ($mBills as $mb) {
+                        if ((int) $mb->id === (int) $bill->id) {
+                            $matchedEntry = $agprEntries->firstWhere('id', $eid);
+                            $matchedEntryIsCombined = count($mBills) > 1;
+                            break 2;
+                        }
                     }
                 }
             }
 
+            $headInfo = self::billAccountHeadInfo($bill);
             $item = [
                 'id' => $bill->id,
                 'bill_number' => $bill->bill_number,
@@ -898,6 +1012,8 @@ class ChequeReconciliationService
                 'department_id' => $bill->department_id,
                 'department_name' => $bill->department?->name ?? ($bill->department_name ?: ($effectiveDeptName ?? '-')),
                 'cost_center' => $bill->cost_center ?: ($bill->department?->code ?? '-'),
+                'account_head_key' => $headInfo['key'],
+                'account_head_label' => $headInfo['label'],
                 'tax_type' => $bill->tax_type ?? 'without_tax',
                 'pol_table_type' => $bill->pol_table_type,
                 'gst_rate' => (float) ($bill->gst_rate ?? 0),
@@ -912,8 +1028,9 @@ class ChequeReconciliationService
                 'expected_cheque_sst100' => self::expectedChequeForMode($billAmt, self::TAX_MODE_SST_15_100),
                 'invoice_date' => $bill->invoice_date?->format('d-m-Y') ?? ($bill->created_at?->format('d-m-Y') ?? '-'),
                 'bill_status' => $bill->status,
+                'cleared_by_cheque' => $isSettledInBatch,
                 'reconcile_status' => $isSettledInBatch ? 'cleared' : ($isMatchedNow ? 'matched' : 'pending'),
-                'is_combined_match' => (bool) ($settledInfo['is_combined'] ?? false),
+                'is_combined_match' => (bool) ($settledInfo['is_combined'] ?? $matchedEntryIsCombined),
                 'matched_document_number' => $matchedEntry?->document_number ?? ($settledInfo['document_number'] ?? null),
                 'matched_token_number' => $matchedEntry?->token_number ?? ($settledInfo['token_number'] ?? null),
                 'matched_cheque_amount' => $matchedEntry
@@ -1126,7 +1243,7 @@ class ChequeReconciliationService
         }
 
         $pendingBills = $allDeptBills->filter(function (Bill $b) use ($alreadySettled, $linkedInUi) {
-            return !isset($alreadySettled[$b->id]) && $b->status !== 'paid' && !isset($linkedInUi[$b->id]);
+            return !isset($alreadySettled[$b->id]) && !isset($linkedInUi[$b->id]);
         })->values()->all();
 
         if ($targetBillId !== null) {
@@ -1164,9 +1281,21 @@ class ChequeReconciliationService
      */
     public static function pickBestModeForBillAndCheque(Bill $bill, float $chequeAmount, ?string $agprStatus = null): array
     {
-        $billAmt = self::effectiveBillAmount($bill);
+        return self::pickBestModeForAmountAndFamily(
+            self::effectiveBillAmount($bill),
+            self::billTaxFamily($bill),
+            $chequeAmount,
+            $agprStatus
+        );
+    }
+
+    /**
+     * Shared formula scorer for both single bills and combined multi-bill sums.
+     */
+    protected static function pickBestModeForAmountAndFamily(float $billAmt, string $family, float $chequeAmount, ?string $agprStatus = null): array
+    {
+        $billAmt = self::roundRupee($billAmt);
         $chequeAmt = self::roundRupee($chequeAmount);
-        $family = self::billTaxFamily($bill);
 
         $declaredModes = match ($family) {
             'gst' => [self::TAX_MODE_GST_18_20, self::TAX_MODE_GST_18_80, self::TAX_MODE_GST_18_100],
@@ -1175,7 +1304,6 @@ class ChequeReconciliationService
             default => [],
         };
 
-        // Strictly constrain to declared tax family (GST / SST / No Tax) when the bill explicitly specifies one!
         if (!empty($declaredModes)) {
             $candidateModes = $declaredModes;
         } else {
@@ -1206,6 +1334,89 @@ class ChequeReconciliationService
         }
 
         return $best;
+    }
+
+    /**
+     * Find a 2..5 bill subset from the same vendor & same Head of Account whose summed net/formula total matches an unmatched Cheque.
+     *
+     * @param  array<int, Bill>  $companyBills
+     * @return array<string, mixed>|null
+     */
+    protected static function findBestCombinedSubsetForCheque(ChequeAgprEntry $entry, array $companyBills): ?array
+    {
+        $chqAmt = self::roundRupee((float) $entry->cheque_amount);
+        if ($chqAmt <= 0 || count($companyBills) < 2) {
+            return null;
+        }
+
+        // Only allow auto-combining bills that belong to the SAME Head of Account (e.g. Water + Water)
+        $byHead = [];
+        foreach ($companyBills as $bill) {
+            $hKey = self::billAccountHeadInfo($bill)['key'];
+            $byHead[$hKey][] = $bill;
+        }
+
+        $hasExplicitBill = $entry->bill_amount !== null && (float) $entry->bill_amount > 0;
+        $explicitBill = $hasExplicitBill ? self::roundRupee((float) $entry->bill_amount) : 0.0;
+        $bestCombo = null;
+
+        foreach ($byHead as $headGroup) {
+            if (count($headGroup) < 2) {
+                continue;
+            }
+            $pool = array_slice(array_values($headGroup), 0, 12);
+            $n = count($pool);
+            $maxMask = 1 << $n;
+
+            for ($mask = 3; $mask < $maxMask; $mask++) {
+                $subset = [];
+                for ($i = 0; $i < $n; $i++) {
+                    if (($mask & (1 << $i)) !== 0) {
+                        $subset[] = $pool[$i];
+                    }
+                }
+                $cnt = count($subset);
+                if ($cnt < 2 || $cnt > 5) {
+                    continue;
+                }
+
+                $totalBill = 0.0;
+                $families = [];
+                foreach ($subset as $b) {
+                    $totalBill += self::effectiveBillAmount($b);
+                    $families[self::billTaxFamily($b)] = true;
+                }
+                $totalBill = self::roundRupee($totalBill);
+                $sharedFamily = count($families) === 1 ? (string) array_key_first($families) : 'mixed';
+
+                $bestMode = self::pickBestModeForAmountAndFamily($totalBill, $sharedFamily, $chqAmt, $entry->agpr_status);
+                $alignedTol = ($sharedFamily === 'without_tax')
+                    ? 5.0
+                    : max(20.0, min(100.0, self::roundRupee($totalBill * 0.01)));
+                $tol = $bestMode['aligned'] ? $alignedTol : 10.0;
+                $explicitMatch = $hasExplicitBill && abs($explicitBill - $totalBill) <= $alignedTol;
+
+                if ($bestMode['diff'] > $tol && !$explicitMatch) {
+                    continue;
+                }
+
+                $effectiveDiff = $explicitMatch ? min($bestMode['diff'], 0.0) : $bestMode['diff'];
+                // Lower diff wins; tie-breaker favors aligned tax family and smaller subset count
+                $rankScore = ($effectiveDiff * 10.0) + ($bestMode['aligned'] ? 0.0 : 5.0) + ($cnt * 0.1);
+                if ($bestCombo === null || $rankScore < $bestCombo['rank_score']) {
+                    $bestCombo = [
+                        'bills' => $subset,
+                        'bill_amount' => $totalBill,
+                        'tax_mode' => $bestMode['mode'],
+                        'expected_cheque' => $bestMode['expected'],
+                        'diff' => $effectiveDiff,
+                        'rank_score' => $rankScore,
+                    ];
+                }
+            }
+        }
+
+        return $bestCombo;
     }
 
     public static function inferModeFromKnownPair(float $billAmount, float $chequeAmount, ?string $agprStatus = null): string
@@ -1271,7 +1482,7 @@ class ChequeReconciliationService
     {
         $settledBillIds = array_keys(self::buildSettledBillChequeMap());
 
-        $query = Bill::with(['department', 'company'])
+        $query = Bill::with(['department', 'company', 'budgetHead'])
             ->whereNotIn('status', ['paid', 'cancelled', 'rejected'])
             ->when(!empty($settledBillIds), fn ($q) => $q->whereNotIn('id', $settledBillIds));
 
@@ -1304,6 +1515,7 @@ class ChequeReconciliationService
 
         return $bills->map(function (Bill $b) {
             $amt = self::effectiveBillAmount($b);
+            $headInfo = self::billAccountHeadInfo($b);
             return [
                 'id' => $b->id,
                 'bill_number' => $b->bill_number,
@@ -1311,6 +1523,8 @@ class ChequeReconciliationService
                 'department_name' => $b->department?->name ?? ($b->department_name ?: '-'),
                 'cost_center' => $b->cost_center ?: ($b->department?->code ?? '-'),
                 'company_name' => $b->company?->company_name ?? '-',
+                'account_head_key' => $headInfo['key'],
+                'account_head_label' => $headInfo['label'],
                 'tax_type' => $b->tax_type ?? 'without_tax',
                 'gst_rate' => (float) ($b->gst_rate ?? 0),
                 'gross_amount' => self::roundRupee((float) ($b->gross_amount ?? 0)),

@@ -1,5 +1,5 @@
 @component('cheques._layout', [
-    'title' => 'Pending Bills Report — Awaiting AGPR Cheque',
+    'title' => 'Pending Bills Report — Awaiting Cheque',
     'subtitle' => 'Bills Issued & Verified Yet Pending Cheque Release (Kept Separate From Sheet-1 & Sheet-2)',
     'backUrl' => route('cheques.list'),
     'backLabel' => 'Back to Cheque List',
@@ -45,13 +45,13 @@
             </div>
         </div>
 
-        <div class="chq-wave-kpi" style="border-color:#7C3AED;background:linear-gradient(180deg,#FFFFFF 0%,#F3EEFF 100%);">
-            <div class="chq-wave-kpi-icon" style="order:0;background:#7C3AED;border-bottom-color:#4c1d95;">
+        <div class="chq-wave-kpi" style="border-color:#0284C7;background:linear-gradient(180deg,#FFFFFF 0%,#E8F6FE 100%);">
+            <div class="chq-wave-kpi-icon" style="order:0;background:#0284C7;border-bottom-color:#0c4a6e;">
                 <i class="fa-solid fa-briefcase"></i>
             </div>
             <div class="chq-wave-kpi-body">
-                <div class="chq-wave-kpi-label" style="color:#5B21B6;">Companies</div>
-                <div class="chq-wave-kpi-val" style="color:#4C1D95;">{{ str_pad((string) $pendingBills->pluck('company_name')->unique()->count(), 2, '0', STR_PAD_LEFT) }}</div>
+                <div class="chq-wave-kpi-label" style="color:#0369A1;">Companies</div>
+                <div class="chq-wave-kpi-val" style="color:#0C4A6E;">{{ str_pad((string) $pendingBills->pluck('company_name')->unique()->count(), 2, '0', STR_PAD_LEFT) }}</div>
             </div>
         </div>
     </div>

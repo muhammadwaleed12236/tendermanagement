@@ -201,39 +201,78 @@ class ExpenseController extends Controller
         return view('finance.expenses.show', compact('expense'));
     }
 
-    /**
-     * Delete expense and revert bank balance
-     */
-    public function destroy(Expense $expense)
+    protected function deleteSingleVoucher(Expense $expense): array
     {
-        $voucherNo = $expense->voucher_no;
+        $voucherNo = (string) $expense->voucher_no;
         $amount = (float) $expense->amount;
-        $title = $expense->title;
+        $title = (string) $expense->title;
         $bankAccountId = $expense->bank_account_id;
         $status = $expense->status;
 
         DB::transaction(function () use ($expense, $status, $bankAccountId, $amount) {
-            // Revert bank balance if was paid and deducted
             if ($status === 'paid' && $bankAccountId) {
                 $account = BankAccount::lockForUpdate()->find($bankAccountId);
                 if ($account) {
                     $account->increment('current_balance', $amount);
                 }
-                // Delete associated bank transactions
                 BankTransaction::where('expense_id', $expense->id)->delete();
             }
-
             $expense->delete();
         });
+
+        return ['voucher_no' => $voucherNo, 'amount' => $amount, 'title' => $title];
+    }
+
+    /**
+     * Delete expense and revert bank balance
+     */
+    public function destroy(Expense $expense)
+    {
+        $meta = $this->deleteSingleVoucher($expense);
 
         ActivityLog::record(
             action: 'deleted',
             module: 'Finance',
-            description: "Deleted expense voucher [{$voucherNo}] '{$title}' of PKR " . number_format($amount, 2) . ".",
-            properties: ['voucher_no' => $voucherNo, 'amount' => $amount, 'title' => $title]
+            description: "Deleted expense voucher [{$meta['voucher_no']}] '{$meta['title']}' of PKR " . number_format($meta['amount'], 2) . ".",
+            properties: $meta
         );
 
-        return redirect()->route('expenses.index')->with('success', "Expense voucher [{$voucherNo}] deleted successfully.");
+        return redirect()->route('expenses.index')->with('success', "Expense voucher [{$meta['voucher_no']}] deleted successfully.");
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $vouchers = Expense::whereIn('id', $ids)->get();
+        if ($vouchers->isEmpty()) {
+            return redirect()->back()->with('error', 'No matching active records found to delete.');
+        }
+
+        $deletedNos = [];
+        foreach ($vouchers as $exp) {
+            $meta = $this->deleteSingleVoucher($exp);
+            $deletedNos[] = $meta['voucher_no'];
+        }
+
+        $deletedCount = count($deletedNos);
+        ActivityLog::record(
+            action: 'deleted',
+            module: 'Finance',
+            description: "Bulk deleted {$deletedCount} expense voucher(s): " . implode(', ', $deletedNos),
+            properties: ['count' => $deletedCount, 'voucher_nos' => $deletedNos]
+        );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "{$deletedCount} selected voucher(s) deleted successfully.");
+        }
+
+        return redirect()->route('expenses.index')->with('success', "{$deletedCount} selected voucher(s) deleted successfully.");
     }
 
     /**

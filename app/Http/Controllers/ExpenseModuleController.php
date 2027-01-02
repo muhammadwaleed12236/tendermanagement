@@ -1684,6 +1684,19 @@ class ExpenseModuleController extends Controller
         return redirect()->back()->with('success', "Record [{$expense->voucher_no}] cancelled & reversed with audit log.");
     }
 
+    protected function deleteSingleExpenseRecord(Expense $expense): string
+    {
+        $voucher = (string) $expense->voucher_no;
+        DB::transaction(function () use ($expense) {
+            ExpenseCashFlow::where('expense_id', $expense->id)->delete();
+            ExpenseReminder::where('expense_id', $expense->id)->delete();
+            $this->deleteStoredAttachment($expense->receipt_file);
+            $expense->delete();
+        });
+
+        return $voucher;
+    }
+
     public function destroy(string $category, Expense $expense)
     {
         $this->authorizeExpense('delete');
@@ -1697,14 +1710,7 @@ class ExpenseModuleController extends Controller
         }
 
         $meta = $this->categoryMeta($category);
-        $voucher = $expense->voucher_no;
-
-        DB::transaction(function () use ($expense) {
-            ExpenseCashFlow::where('expense_id', $expense->id)->delete();
-            ExpenseReminder::where('expense_id', $expense->id)->delete();
-            $this->deleteStoredAttachment($expense->receipt_file);
-            $expense->delete();
-        });
+        $voucher = $this->deleteSingleExpenseRecord($expense);
 
         ActivityLog::record(
             action: 'deleted',
@@ -1714,6 +1720,59 @@ class ExpenseModuleController extends Controller
         );
 
         return redirect()->back()->with('success', "{$meta['label']} [{$voucher}] permanently deleted.");
+    }
+
+    public function bulkDestroy(Request $request, string $category)
+    {
+        $this->authorizeExpense('delete');
+        $meta = $this->categoryMeta($category);
+
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $records = Expense::where('module_category', $category)->whereIn('id', $ids)->get();
+        if ($records->isEmpty()) {
+            return redirect()->back()->with('error', 'No matching active records found to delete.');
+        }
+
+        $isAdmin = Auth::user()?->isAdmin() ?? false;
+        $deletedVouchers = [];
+        $skippedCount = 0;
+
+        foreach ($records as $expense) {
+            if (!$isAdmin && ($expense->status === 'paid' || $expense->paid_amount_value > 0 || $expense->is_frozen)) {
+                $skippedCount++;
+                continue;
+            }
+            $deletedVouchers[] = $this->deleteSingleExpenseRecord($expense);
+        }
+
+        $deletedCount = count($deletedVouchers);
+        if ($deletedCount === 0) {
+            return redirect()->back()->with('error', 'Selected Paid or Frozen record(s) cannot be deleted directly without admin override.');
+        }
+
+        ActivityLog::record(
+            action: 'deleted',
+            module: 'Expenses',
+            description: "Bulk permanently deleted {$deletedCount} {$meta['label']} record(s): " . implode(', ', $deletedVouchers),
+            properties: ['count' => $deletedCount, 'admin_override' => $isAdmin]
+        );
+
+        $msg = "{$deletedCount} selected expense(s) deleted successfully.";
+        if ($skippedCount > 0) {
+            $msg .= " ({$skippedCount} paid/frozen record(s) skipped.)";
+        }
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', $msg);
+        }
+
+        return redirect()->back()->with('success', $msg);
     }
 
     /* --------------------------------------------------------------------- */

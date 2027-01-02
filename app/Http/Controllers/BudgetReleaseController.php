@@ -184,6 +184,30 @@ class BudgetReleaseController extends Controller
         return back()->with('success', $msg);
     }
 
+    protected function deleteSingleRelease(BudgetRelease $release): array
+    {
+        $deptName = $release->department ? $release->department->name : 'Department';
+        $amt = (float) $release->amount;
+        $ref = (string) $release->reference_no;
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($release) {
+            if (!empty($release->head_allocations) && is_array($release->head_allocations)) {
+                foreach ($release->head_allocations as $alloc) {
+                    if (isset($alloc['head_id'], $alloc['amount'])) {
+                        $head = \App\Models\DepartmentBudgetHead::find($alloc['head_id']);
+                        if ($head) {
+                            $head->released_budget = max(0, (float) $head->released_budget - (float) $alloc['amount']);
+                            $head->save();
+                        }
+                    }
+                }
+            }
+            $release->delete();
+        });
+
+        return ['department' => $deptName, 'amount' => $amt, 'reference' => $ref];
+    }
+
     /**
      * Remove a budget release
      */
@@ -193,33 +217,53 @@ class BudgetReleaseController extends Controller
             abort(403, 'Unauthorized.');
         }
 
-        $deptName = $release->department ? $release->department->name : 'Department';
-
-        // Rollback head allocations if any
-        if (!empty($release->head_allocations) && is_array($release->head_allocations)) {
-            foreach ($release->head_allocations as $alloc) {
-                if (isset($alloc['head_id'], $alloc['amount'])) {
-                    $head = \App\Models\DepartmentBudgetHead::find($alloc['head_id']);
-                    if ($head) {
-                        $head->released_budget = max(0, (float) $head->released_budget - (float) $alloc['amount']);
-                        $head->save();
-                    }
-                }
-            }
-        }
-
-        $amt = (float) $release->amount;
-        $ref = $release->reference_no;
-
-        $release->delete();
+        $meta = $this->deleteSingleRelease($release);
 
         \App\Models\ActivityLog::record(
             action: 'deleted',
             module: 'Departments',
-            description: "Deleted budget release of PKR " . number_format($amt, 2) . " (Ref: {$ref}) for [{$deptName}].",
-            properties: ['department' => $deptName, 'amount' => $amt, 'reference' => $ref]
+            description: "Deleted budget release of PKR " . number_format($meta['amount'], 2) . " (Ref: {$meta['reference']}) for [{$meta['department']}].",
+            properties: $meta
         );
 
-        return back()->with('success', "Budget release of PKR " . number_format($amt, 2) . " for {$deptName} deleted successfully.");
+        return back()->with('success', "Budget release of PKR " . number_format($meta['amount'], 2) . " for {$meta['department']} deleted successfully.");
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $releases = BudgetRelease::with('department')->whereIn('id', $ids)->get();
+        if ($releases->isEmpty()) {
+            return back()->with('error', 'No matching active records found to delete.');
+        }
+
+        $deletedCount = 0;
+        foreach ($releases as $rel) {
+            $this->deleteSingleRelease($rel);
+            $deletedCount++;
+        }
+
+        \App\Models\ActivityLog::record(
+            action: 'deleted',
+            module: 'Departments',
+            description: "Bulk deleted {$deletedCount} budget release tranche(s).",
+            properties: ['count' => $deletedCount]
+        );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "{$deletedCount} selected release(s) deleted successfully.");
+        }
+
+        return back()->with('success', "{$deletedCount} selected release(s) deleted successfully.");
     }
 }

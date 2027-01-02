@@ -327,7 +327,7 @@
 
         @media (min-width: 1120px) {
             .bill-top-grid {
-                grid-template-columns: minmax(0, 1.24fr) minmax(0, 1.05fr) minmax(0, 0.99fr);
+                grid-template-columns: minmax(0, 1.20fr) minmax(0, 1.00fr) minmax(0, 1.08fr);
                 grid-auto-rows: auto;
                 align-items: stretch;
             }
@@ -335,7 +335,7 @@
 
         @media (min-width: 1120px) and (max-width: 1380px) {
             .bill-top-grid {
-                grid-template-columns: minmax(0, 1.30fr) minmax(0, 0.99fr) minmax(0, 0.95fr);
+                grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.98fr) minmax(0, 1.06fr);
             }
             .erp-main-content .bill-top-grid .bill-curved-tab {
                 padding: 6px 7px 6px 9px !important;
@@ -541,8 +541,40 @@
 
         .bill-select {
             cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%230B2863'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 12px 12px;
+            padding-left: 8px;
             padding-right: 24px;
             text-overflow: ellipsis;
+        }
+        .bill-tax-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 5px;
+            align-items: end;
+        }
+        @media (min-width: 640px) {
+            .bill-tax-row {
+                grid-template-columns: minmax(116px, 1.26fr) minmax(62px, 0.73fr) minmax(89px, 1.04fr);
+            }
+        }
+        .erp-main-content .bill-tax-row .bill-field-label,
+        .bill-tax-row .bill-field-label {
+            font-size: 10.2px !important;
+            white-space: nowrap !important;
+        }
+        #tax_type_select {
+            font-size: 10.8px;
+            padding-left: 5px;
+            padding-right: 17px;
+            background-position: right 4px center;
+            background-size: 9px 9px;
         }
         .bill-select option,
         .bill-select option:checked {
@@ -764,7 +796,7 @@
         .bill-comp-grid {
             display: grid;
             grid-template-columns: repeat(1, minmax(0, 1fr));
-            gap: 6px;
+            gap: 4px;
             margin-top: 6px;
         }
 
@@ -778,13 +810,13 @@
             position: relative;
             overflow: hidden;
             border-radius: 16px;
-            padding: 9px 5px 12px;
+            padding: 10px 2px 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            min-height: 80px;
+            min-height: 98px;
             min-width: 0;
             box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
         }
@@ -795,7 +827,7 @@
             right: 0;
             bottom: 0;
             width: 100%;
-            height: 18px;
+            height: 20px;
             pointer-events: none;
             z-index: 1;
         }
@@ -803,16 +835,16 @@
         .bill-comp-icon {
             position: relative;
             z-index: 2;
-            width: 26px;
-            height: 26px;
-            border-radius: 9px;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
             border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             color: #FFFFFF;
-            font-size: 12px;
-            margin-bottom: 4px;
+            font-size: 16px;
+            margin-bottom: 6px;
             box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -844,23 +876,25 @@
         }
         .bill-comp-red .bill-comp-icon { background: #881E3F; border-bottom: 3px solid #4c0d21; box-shadow: 0 6px 14px rgba(136, 30, 63, 0.35); }
 
+        .erp-main-content .bill-comp-k,
         .bill-comp-k {
             position: relative;
             z-index: 2;
-            font-size: 9.5px;
+            font-size: 9.6px !important;
             font-weight: 800;
             line-height: 1.2;
-            letter-spacing: 0.005em;
-            white-space: normal;
+            letter-spacing: -0.025em;
+            white-space: nowrap !important;
+            max-width: 100%;
             text-align: center;
         }
 
         .bill-comp-v {
             position: relative;
             z-index: 2;
-            font-size: 11.5px;
-            font-weight: 800;
-            margin-top: 2px;
+            font-size: 14.5px;
+            font-weight: 900;
+            margin-top: 3px;
             white-space: nowrap;
             max-width: 100%;
             overflow: hidden;
@@ -1500,8 +1534,8 @@
                                     </span>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                    <div>
+                                <div class="bill-tax-row">
+                                    <div style="min-width:0;">
                                         <label class="bill-field-label" for="tax_type_select">Tax Mode</label>
                                         <select name="tax_type" id="tax_type_select" onchange="handleTaxModeChange()" class="bill-select">
                                             <option value="gst_18" {{ $initialTaxType === 'gst_18' ? 'selected' : '' }}>18% GST</option>
@@ -1510,7 +1544,7 @@
                                             <option value="custom" {{ $initialTaxType === 'custom' ? 'selected' : '' }}>Custom Rate</option>
                                         </select>
                                     </div>
-                                    <div>
+                                    <div style="min-width:0;">
                                         <label class="bill-field-label" for="gst_rate">Tax Rate (%)</label>
                                         <div class="bill-input-wrap">
                                             <input type="number" step="0.01" min="0" max="100" name="gst_rate" id="gst_rate"
@@ -1519,7 +1553,7 @@
                                             <button type="button" onclick="clearGstRate()" title="Set 0% Tax" class="bill-input-clear">&times;</button>
                                         </div>
                                     </div>
-                                    <div>
+                                    <div style="min-width:0;">
                                         <label class="bill-field-label" for="gst_amount">Tax Amount (PKR)</label>
                                         <input type="number" step="0.01" min="0" name="gst_amount" id="gst_amount"
                                                value="{{ $initialGstAmount }}" oninput="handleGstAmountChange()"
@@ -1566,7 +1600,7 @@
                                 </div>
                             </div>
 
-                            <div class="bill-card-body flex flex-col justify-between gap-2.5">
+                            <div class="bill-card-body flex flex-col justify-between gap-2.5" style="padding:13px 11px 14px;">
                                 <div id="budget-alert-banner" class="bill-comp-alert-box">
                                     <span id="budget-alert-text">Please select a target department to verify available (Released) Budget Balance.</span>
                                 </div>

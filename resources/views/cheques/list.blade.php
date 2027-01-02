@@ -78,20 +78,20 @@
         </div>
     </div>
 
-    <!-- Department-Wise AGPR Cheque Queue (Separated by Department) -->
+    <!-- Department-Wise Cheque Queue (Separated by Department) -->
     @if(!empty($agprDeptGroups))
-        <div class="chq-section-card is-purple no-print" x-data="{ openGroup: null }">
-            <div class="chq-section-bar-purple">
+        <div class="chq-section-card no-print" x-data="{ openGroup: null }">
+            <div class="chq-section-bar">
                 <div class="chq-tab-wrap">
-                    <div class="chq-tab-pill is-purple">
+                    <div class="chq-tab-pill is-blue">
                         <span class="chq-tab-ico"><i class="fa-solid fa-sitemap"></i></span>
-                        <span>AGPR Cheque Queue &mdash; Separated by Department</span>
+                        <span>Cheque Queue &mdash; Separated by Department</span>
                     </div>
                     <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#7C3AED" />
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                     </svg>
                 </div>
-                <span style="font-size:11.5px;font-weight:800;background:#EDE9FE;border:1px solid #C4B5FD;color:#5B21B6;padding:4px 12px;border-radius:9999px;">
+                <span style="font-size:11.5px;font-weight:800;background:#DBEAFE;border:1px solid #93C5FD;color:#0052B4;padding:4px 12px;border-radius:9999px;">
                     {{ count($agprDeptGroups) }} Departments &bull; {{ $agprTotalPending ?? 0 }} Unreconciled Cheques
                 </span>
             </div>
@@ -103,7 +103,7 @@
                                 <th style="width:62px;white-space:nowrap;">Sr. No.</th>
                                 <th>Cost Centre</th>
                                 <th>Department Name</th>
-                                <th>AGPR<br>Cheques</th>
+                                <th>Total<br>Cheques</th>
                                 <th>Formula<br>Matched Bills</th>
                                 <th>Pending<br>Bills</th>
                                 <th>Total Cheque<br>Amount</th>
@@ -116,7 +116,7 @@
                                     <td style="font-weight:800;color:#475569;">{{ str_pad((string) ($gIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                     <td style="font-weight:800;color:#0866D9;">{{ $grp['cost_center'] }}</td>
                                     <td style="font-weight:700;color:#0F172A;">{{ $grp['department_name'] }}</td>
-                                    <td><span style="padding:3px 9px;border-radius:9999px;background:#EDE9FE;color:#5B21B6;font-weight:800;font-size:11px;">{{ $grp['cheques_count'] }} Cheques</span></td>
+                                    <td><span style="padding:3px 9px;border-radius:9999px;background:#DBEAFE;color:#1D4ED8;font-weight:800;font-size:11px;">{{ $grp['cheques_count'] }} Cheques</span></td>
                                     <td><span style="padding:3px 9px;border-radius:9999px;background:#DCFCE7;color:#15803D;font-weight:800;font-size:11px;">{{ $grp['matched_count'] }} Matched</span></td>
                                     <td><span style="padding:3px 9px;border-radius:9999px;background:#FEE2E2;color:#B91C1C;font-weight:800;font-size:11px;">{{ $grp['pending_bills_count'] }} Pending</span></td>
                                     <td style="font-weight:800;color:#0B2863;">Rs. {{ number_format($grp['total_cheque_amount'], 0) }}</td>
@@ -126,11 +126,11 @@
                                                class="chq-btn chq-btn-blue" style="padding:5px 11px;font-size:11.5px;">
                                                 <i class="fa-solid fa-wand-magic-sparkles"></i> Reconcile &amp; Create
                                             </a>
-                                            <button type="button" @click="openGroup = (openGroup === {{ $gIdx }} ? null : {{ $gIdx }})" class="tr-act-btn tr-act-view" title="Inspect Department AGPR Cheques">
+                                            <button type="button" @click="openGroup = (openGroup === {{ $gIdx }} ? null : {{ $gIdx }})" class="tr-act-btn tr-act-view" title="Inspect Department Cheques">
                                                 <i class="fa-solid fa-eye text-[12px]"></i>
                                             </button>
                                             <form method="POST" action="{{ route('cheques.agpr.destroy-group') }}"
-                                                  data-confirm-msg="Remove all pending AGPR cheques for {{ $grp['department_name'] }}?"
+                                                  data-confirm-msg="Remove all pending cheques for {{ $grp['department_name'] }}?"
                                                   onsubmit="return window.confirmDelete(this, this.getAttribute('data-confirm-msg'))" style="display:inline;">
                                                 @csrf
                                                 @method('DELETE')
@@ -148,7 +148,7 @@
                                 <tr x-show="openGroup === {{ $gIdx }}" style="display:none;">
                                     <td colspan="8" style="background:#F8FAFC;padding:10px 14px;">
                                         <div style="font-size:11.5px;font-weight:800;color:#0B2863;margin-bottom:6px;text-align:left;">
-                                            Imported AGPR Cheques &mdash; {{ $grp['cost_center'] }} ({{ $grp['department_name'] }})
+                                            Imported Cheques &mdash; {{ $grp['cost_center'] }} ({{ $grp['department_name'] }})
                                         </div>
                                         <table class="chq-table-navy" style="font-size:11.5px;">
                                             <thead>
@@ -179,7 +179,7 @@
                                                         <td>{{ $ent['agpr_status'] ?: '-' }}</td>
                                                         <td>
                                                             <form method="POST" action="{{ route('cheques.agpr.destroy', $ent['id']) }}"
-                                                                  data-confirm-msg="Remove AGPR cheque {{ $ent['document_number'] }}?"
+                                                                  data-confirm-msg="Remove cheque {{ $ent['document_number'] }}?"
                                                                   onsubmit="return window.confirmDelete(this, this.getAttribute('data-confirm-msg'))" style="display:inline;">
                                                                 @csrf
                                                                 @method('DELETE')
@@ -271,16 +271,35 @@
                     <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                 </svg>
             </div>
-            <span style="font-size:11.5px;font-weight:800;background:#DBEAFE;border:1px solid #93C5FD;color:#0052B4;padding:3px 11px;border-radius:9999px;">
-                {{ number_format($batches->total()) }} Total Records
-            </span>
+            <div style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                @if((Auth::user()?->isAdmin() || Auth::user()?->hasPermission('cheques.delete')) && $batches->count() > 0)
+                    <button type="button"
+                            class="erp-bulk-del-btn no-print"
+                            style="height:30px;padding:0 12px;font-size:11.5px;border-radius:8px;"
+                            data-erp-bulk-btn
+                            data-target="#chequesBatchesTable"
+                            data-action="{{ route('cheques.batches.bulk-destroy') }}"
+                            data-label="cheque batch(es)">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span class="erp-bulk-btn-label">Bulk Delete</span>
+                    </button>
+                @endif
+                <span style="font-size:11.5px;font-weight:800;background:#DBEAFE;border:1px solid #93C5FD;color:#0052B4;padding:3px 11px;border-radius:9999px;">
+                    {{ number_format($batches->total()) }} Total Records
+                </span>
+            </div>
         </div>
 
         <div class="chq-card-body">
             <div class="tr-table-wrap">
-                <table class="chq-table-navy">
+                <table id="chequesBatchesTable" class="chq-table-navy">
                     <thead>
                         <tr>
+                            @if((Auth::user()?->isAdmin() || Auth::user()?->hasPermission('cheques.delete')) && $batches->count() > 0)
+                                <th class="erp-bulk-cell no-print" style="display:none;width:40px;">
+                                    <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                </th>
+                            @endif
                             <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                             <th>Batch No.</th>
                             <th>Entry Date</th>
@@ -298,6 +317,11 @@
                     @forelse($batches as $idx => $b)
                         @php $s = $b->sheetSummary('department_copy'); @endphp
                         <tr>
+                            @if((Auth::user()?->isAdmin() || Auth::user()?->hasPermission('cheques.delete')) && $batches->count() > 0)
+                                <td class="erp-bulk-cell no-print" style="display:none;">
+                                    <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $b->id }}">
+                                </td>
+                            @endif
                             <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($batches->firstItem() + $idx), 2, '0', STR_PAD_LEFT) }}</td>
                             <td style="font-weight:800;">
                                 <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id]) }}" style="color:#0866d9;text-decoration:underline;">{{ $b->batch_no }}</a>
@@ -341,13 +365,13 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" style="padding:28px;color:#94a3b8;font-weight:600;">No cheque batch records found matching the active filters.</td>
+                            <td data-base-colspan="11" colspan="11" style="padding:28px;color:#94a3b8;font-weight:600;">No cheque batch records found matching the active filters.</td>
                         </tr>
                     @endforelse
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="5">Grand Total</td>
+                        <td data-base-colspan="5" colspan="5">Grand Total</td>
                         <td>{{ number_format($kpis['total_cheques']) }}</td>
                         <td>Rs. {{ number_format(round($kpis['total_bill'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                         <td style="color:#be123c;">Rs. {{ number_format(round($kpis['total_deduction'], 0, PHP_ROUND_HALF_UP), 0) }}</td>

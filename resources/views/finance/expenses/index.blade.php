@@ -142,15 +142,34 @@
 
             <!-- 3. Expenses Table -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <h3 class="text-sm font-black text-slate-900 tracking-wider">Expense Vouchers Registry</h3>
-                    <span class="text-xs font-bold text-slate-500 font-mono">{{ $expenses->total() }} Records Found</span>
+                    <div class="flex items-center gap-2.5">
+                        @if($expenses->count() > 0 && (Auth::user()?->isAdmin() || Auth::user()?->hasPermission('finance.expenses')))
+                            <button type="button"
+                                    class="erp-bulk-del-btn"
+                                    style="height:32px;padding:0 12px;font-size:12px;"
+                                    data-erp-bulk-btn
+                                    data-target="#financeExpensesTable"
+                                    data-action="{{ route('expenses.bulk-destroy') }}"
+                                    data-label="voucher(s)">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span class="erp-bulk-btn-label">Bulk Delete</span>
+                            </button>
+                        @endif
+                        <span class="text-xs font-bold text-slate-500 font-mono">{{ $expenses->total() }} Records Found</span>
+                    </div>
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs border-collapse">
+                    <table id="financeExpensesTable" class="w-full text-left text-xs border-collapse">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-bold tracking-wider border-b border-slate-200 text-[10px]">
+                                @if($expenses->count() > 0 && (Auth::user()?->isAdmin() || Auth::user()?->hasPermission('finance.expenses')))
+                                    <th class="erp-bulk-cell p-3 text-center" style="display:none;width:40px;">
+                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                    </th>
+                                @endif
                                 <th class="p-3 text-center">#</th>
                                 <th class="p-3">Voucher #</th>
                                 <th class="p-3">Date</th>
@@ -167,6 +186,11 @@
                             @forelse($expenses as $index => $exp)
                                 @php $st = $exp->getStatusBadge(); @endphp
                                 <tr class="hover:bg-slate-50/70 transition">
+                                    @if($expenses->count() > 0 && (Auth::user()?->isAdmin() || Auth::user()?->hasPermission('finance.expenses')))
+                                        <td class="erp-bulk-cell p-3 text-center" style="display:none;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $exp->id }}">
+                                        </td>
+                                    @endif
                                     <td class="p-3 text-center font-bold text-slate-400">
                                         {{ $expenses->firstItem() + $index }}
                                     </td>
@@ -230,7 +254,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="10" class="p-8 text-center text-slate-400">
+                                    <td data-base-colspan="10" colspan="10" class="p-8 text-center text-slate-400">
                                         No expenses found matching the criteria. Click "+ Record New Expense" above.
                                     </td>
                                 </tr>

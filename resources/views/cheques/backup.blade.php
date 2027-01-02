@@ -47,12 +47,12 @@
         </a>
 
         <a href="#auto-settings-section"
-           style="text-decoration:none;padding:14px 16px;border-radius:14px;border:2px solid #5900B8;background:linear-gradient(180deg,#FFFFFF 0%,#F3E8FF 100%);display:flex;align-items:center;gap:12px;box-shadow:0 4px 10px rgba(15,23,42,0.06);">
-            <div style="width:44px;height:44px;border-radius:12px;background:#7C3AED;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
+           style="text-decoration:none;padding:14px 16px;border-radius:14px;border:2px solid #0866D9;background:linear-gradient(180deg,#FFFFFF 0%,#EFF6FF 100%);display:flex;align-items:center;gap:12px;box-shadow:0 4px 10px rgba(15,23,42,0.06);">
+            <div style="width:44px;height:44px;border-radius:12px;background:#0866D9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
                 <i class="fa-solid fa-gear"></i>
             </div>
             <div>
-                <div style="font-size:14px;font-weight:800;color:#4C1D95;">Backup Settings</div>
+                <div style="font-size:14px;font-weight:800;color:#0B2863;">Backup Settings</div>
                 <div style="font-size:11px;font-weight:600;color:#475569;">Configure automatic backup</div>
             </div>
         </a>
@@ -186,8 +186,8 @@
                             <div style="font-size:12px;font-weight:700;color:#B94E00;">Latest Size</div>
                             <div style="font-size:16px;font-weight:900;color:#0b2863;margin-top:4px;">{{ $summary['latest_size'] }}</div>
                         </div>
-                        <div class="chq-kpi-box" style="background:linear-gradient(180deg,#fff 0%,#F3E8FF 100%);border-color:#5900B8;text-align:center;">
-                            <div style="font-size:12px;font-weight:700;color:#5900B8;">Total Size</div>
+                        <div class="chq-kpi-box" style="background:linear-gradient(180deg,#fff 0%,#E8F6FE 100%);border-color:#0284C7;text-align:center;">
+                            <div style="font-size:12px;font-weight:700;color:#0369A1;">Total Size</div>
                             <div style="font-size:16px;font-weight:900;color:#0b2863;margin-top:4px;">{{ $summary['total_size'] }}</div>
                         </div>
                     </div>

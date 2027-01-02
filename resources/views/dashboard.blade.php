@@ -1,11 +1,21 @@
 @php
     $hour = (int) now('Asia/Karachi')->format('H');
-    $serverGreetingState = match (true) {
-        $hour >= 5 && $hour < 12 => ['key' => 'morning', 'text' => 'Good Morning', 'period' => 'Morning', 'temp' => '28°C', 'cond' => 'Sunny'],
-        $hour >= 12 && $hour < 17 => ['key' => 'afternoon', 'text' => 'Good Afternoon', 'period' => 'Afternoon', 'temp' => '32°C', 'cond' => 'Partly Cloudy'],
-        $hour >= 17 && $hour < 21 => ['key' => 'evening', 'text' => 'Good Evening', 'period' => 'Evening', 'temp' => '26°C', 'cond' => 'Partly Cloudy'],
-        default => ['key' => 'night', 'text' => 'Good Night', 'period' => 'Night', 'temp' => '24°C', 'cond' => 'Clear Night'],
+    $liveWeather = is_array($liveWeather ?? null) ? $liveWeather : [];
+    $fallbackWeather = match (true) {
+        $hour >= 5 && $hour < 12 => ['key' => 'morning', 'text' => 'Good Morning', 'period' => 'Morning', 'temp' => '28°C', 'cond' => 'Sunny', 'icon_key' => 'clear_day'],
+        $hour >= 12 && $hour < 17 => ['key' => 'afternoon', 'text' => 'Good Afternoon', 'period' => 'Afternoon', 'temp' => '32°C', 'cond' => 'Partly Cloudy', 'icon_key' => 'partly_cloudy_day'],
+        $hour >= 17 && $hour < 21 => ['key' => 'evening', 'text' => 'Good Evening', 'period' => 'Evening', 'temp' => '26°C', 'cond' => 'Partly Cloudy', 'icon_key' => 'partly_cloudy_night'],
+        default => ['key' => 'night', 'text' => 'Good Night', 'period' => 'Night', 'temp' => '24°C', 'cond' => 'Clear Night', 'icon_key' => 'clear_night'],
     };
+    $serverGreetingState = [
+        'key' => $fallbackWeather['key'],
+        'text' => $fallbackWeather['text'],
+        'period' => $fallbackWeather['period'],
+        'temp' => $liveWeather['temp'] ?? $fallbackWeather['temp'],
+        'cond' => $liveWeather['cond'] ?? $fallbackWeather['cond'],
+        'icon_key' => $liveWeather['icon_key'] ?? $fallbackWeather['icon_key'],
+        'is_live' => (bool) ($liveWeather['is_live'] ?? false),
+    ];
     $serverGreeting = $serverGreetingState['text'];
     $rawClientName = trim((string) ($user->name ?? ''));
     $clientDisplayName = $rawClientName !== '' ? $rawClientName : 'Mr. Rizwanullah Khan';
@@ -554,19 +564,22 @@
             left: 2px;
         }
 
-        /* Right Welcome Stage: Centered Under Top Pills + Fixed Icon Tiles with Login-Style Hover */
+        /* Right Welcome Stage: Centered Under Top Pills + Curved Concentric Orbit Tiles Around Circle Ring */
         .dash-welcome-stage {
+            --sw: clamp(216px, 17.2vw, 256px);
+            --orb-d: calc(var(--sw) * 0.56);
+            --badge-s: calc(var(--sw) * 0.152);
             position: relative;
             z-index: 4;
-            width: clamp(190px, 15.6vw, 234px);
-            height: clamp(158px, 13.5vw, 186px);
+            width: var(--sw);
+            height: clamp(172px, 13.8vw, 192px);
             flex-shrink: 0;
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            margin-top: 55px;
-            margin-right: clamp(16px, 2vw, 30px);
-            }
+            margin-top: 52px;
+            margin-right: clamp(6px, 0.9vw, 18px);
+        }
         @media (max-width: 680px) {
             .dash-welcome-stage {
                 display: none;
@@ -576,9 +589,9 @@
             position: absolute;
             top: 50%;
             left: 50%;
-            transform: translate(-50%, -49%);
-            width: clamp(128px, 10.8vw, 156px);
-            height: clamp(128px, 10.8vw, 156px);
+            transform: translate(-50%, -50%);
+            width: var(--orb-d);
+            height: var(--orb-d);
             border-radius: 999px;
             background: radial-gradient(circle, rgba(56, 189, 248, 0.44) 0%, rgba(14, 118, 255, 0.36) 56%, rgba(5, 36, 108, 0.08) 100%);
             border: 1.5px solid rgba(147, 197, 253, 0.72);
@@ -592,8 +605,10 @@
         }
         .dash-float-badge {
             position: absolute;
-            width: clamp(36px, 2.9vw, 43px);
-            height: clamp(36px, 2.9vw, 43px);
+            width: var(--badge-s);
+            height: var(--badge-s);
+            margin-left: calc(var(--badge-s) / -2);
+            margin-top: calc(var(--badge-s) / -2);
             border-radius: 11px;
             background: linear-gradient(155deg, rgba(27, 98, 224, 0.90) 0%, rgba(5, 31, 96, 0.96) 100%);
             border: 1.6px solid rgba(147, 197, 253, 0.94);
@@ -607,6 +622,12 @@
             transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, color 0.35s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
             z-index: 5;
         }
+        .dash-float-badge--tl { left: calc(50% - var(--sw) * 0.352); top: calc(50% - var(--sw) * 0.278); }
+        .dash-float-badge--ml { left: calc(50% - var(--sw) * 0.424); top: 50%; }
+        .dash-float-badge--bl { left: calc(50% - var(--sw) * 0.352); top: calc(50% + var(--sw) * 0.278); }
+        .dash-float-badge--tr { left: calc(50% + var(--sw) * 0.352); top: calc(50% - var(--sw) * 0.278); }
+        .dash-float-badge--mr { left: calc(50% + var(--sw) * 0.424); top: 50%; }
+        .dash-float-badge--br { left: calc(50% + var(--sw) * 0.352); top: calc(50% + var(--sw) * 0.278); }
         .dash-float-badge::before {
             content: '';
             position: absolute;
@@ -626,18 +647,12 @@
                 0 14px 26px rgba(0, 10, 35, 0.72),
                 inset 0 2px 3px rgba(255, 255, 255, 0.80);
         }
-        .dash-float-badge.is-mid {
-            transform: translateY(-50%);
-        }
-        .dash-float-badge.is-mid:hover {
-            transform: translateY(calc(-50% - 4px)) scale(1.06);
-        }
         .dash-float-badge svg {
-            width: clamp(18px, 1.5vw, 21px);
-            height: clamp(18px, 1.5vw, 21px);
+            width: clamp(17px, 1.4vw, 20px);
+            height: clamp(17px, 1.4vw, 20px);
         }
         .dash-lamp-svg {
-            width: clamp(134px, 11.4vw, 160px);
+            width: clamp(124px, 10.1vw, 146px);
             height: auto;
             position: relative;
             z-index: 3;
@@ -1327,8 +1342,8 @@
 
                     <!-- Top-Right Weather Pill + Light On/Off Switch -->
                     <div class="dash-top-pills">
-                        <div class="dash-weather-tag">
-                            <svg x-show="greetingKey === 'morning'" width="26" height="26" viewBox="0 0 48 48" fill="none">
+                        <div class="dash-weather-tag" :title="weatherLiveLoaded ? 'Live Karachi Weather' : 'Karachi Weather'">
+                            <svg x-show="weatherIconKey === 'clear_day'" @if($serverGreetingState['icon_key'] !== 'clear_day') style="display:none;" @endif width="26" height="26" viewBox="0 0 48 48" fill="none">
                                 <defs>
                                     <radialGradient id="dwSunMorn" cx="42%" cy="38%" r="60%">
                                         <stop offset="0%" stop-color="#FFFDE7"/>
@@ -1348,7 +1363,7 @@
                                 </g>
                                 <circle cx="24" cy="24" r="10.2" fill="url(#dwSunMorn)"/>
                             </svg>
-                            <svg x-show="greetingKey === 'afternoon'" style="display:none;" width="27" height="27" viewBox="0 0 48 48" fill="none">
+                            <svg x-show="weatherIconKey === 'partly_cloudy_day'" @if($serverGreetingState['icon_key'] !== 'partly_cloudy_day') style="display:none;" @endif width="27" height="27" viewBox="0 0 48 48" fill="none">
                                 <defs>
                                     <radialGradient id="dwSunAfter" cx="40%" cy="35%" r="65%">
                                         <stop offset="0%" stop-color="#FFFDE7"/>
@@ -1369,7 +1384,36 @@
                                 <circle cx="31" cy="16" r="8.2" fill="url(#dwSunAfter)"/>
                                 <path d="M12.5 40H32.5C37.0 40 40.6 36.6 40.6 32.2C40.6 28.2 37.6 24.9 33.7 24.5C32.4 19.7 28.0 16.2 22.8 16.2C17.1 16.2 12.5 20.4 12.0 25.9C8.6 26.5 6.0 29.3 6.0 32.8C6.0 36.8 8.9 40 12.5 40Z" fill="url(#dwCloudAfter)"/>
                             </svg>
-                            <svg x-show="greetingKey === 'evening'" style="display:none;" width="27" height="27" viewBox="0 0 48 48" fill="none">
+                            <svg x-show="weatherIconKey === 'cloudy'" @if($serverGreetingState['icon_key'] !== 'cloudy') style="display:none;" @endif width="27" height="27" viewBox="0 0 48 48" fill="none">
+                                <defs>
+                                    <linearGradient id="dwCloudOnlyG" x1="15%" y1="0%" x2="85%" y2="100%">
+                                        <stop offset="0%" stop-color="#FFFFFF"/>
+                                        <stop offset="65%" stop-color="#E2E8F0"/>
+                                        <stop offset="100%" stop-color="#CBD5E1"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M12.5 35.5H35.5C38.8 35.5 41.5 32.8 41.5 29.5C41.5 26.5 39.2 24.0 36.2 23.6C35.2 18.7 30.9 15.0 25.7 15.0C19.8 15.0 15.0 19.6 14.5 25.4C10.8 25.9 8.0 29.0 8.0 32.7C8.0 34.3 9.7 35.5 12.5 35.5Z" fill="url(#dwCloudOnlyG)"/>
+                            </svg>
+                            <svg x-show="weatherIconKey === 'fog'" @if($serverGreetingState['icon_key'] !== 'fog') style="display:none;" @endif width="27" height="27" viewBox="0 0 48 48" fill="none">
+                                <path d="M13 28.5H35C37.8 28.5 40 26.4 40 23.8C40 21.4 38.1 19.4 35.7 19.0C34.8 14.8 31.1 11.8 26.6 11.8C21.5 11.8 17.4 15.7 17.0 20.7C13.7 21.1 11.2 23.8 11.2 27.0C11.2 27.9 12.0 28.5 13 28.5Z" fill="#E2E8F0"/>
+                                <g stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round">
+                                    <line x1="11" y1="33.5" x2="37" y2="33.5"/>
+                                    <line x1="14.5" y1="38.5" x2="33.5" y2="38.5"/>
+                                </g>
+                            </svg>
+                            <svg x-show="weatherIconKey === 'rain'" @if($serverGreetingState['icon_key'] !== 'rain') style="display:none;" @endif width="27" height="27" viewBox="0 0 48 48" fill="none">
+                                <path d="M12.5 31.5H35.5C38.5 31.5 41 29.0 41 26.0C41 23.3 38.9 21.1 36.2 20.7C35.2 16.0 31.0 12.5 26.0 12.5C20.4 12.5 15.8 16.8 15.3 22.3C11.7 22.8 9.0 25.7 9.0 29.2C9.0 30.6 10.4 31.5 12.5 31.5Z" fill="#E2E8F0"/>
+                                <g stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round">
+                                    <line x1="17" y1="35" x2="14.8" y2="41"/>
+                                    <line x1="25" y1="35" x2="22.8" y2="41"/>
+                                    <line x1="33" y1="35" x2="30.8" y2="41"/>
+                                </g>
+                            </svg>
+                            <svg x-show="weatherIconKey === 'thunder'" @if($serverGreetingState['icon_key'] !== 'thunder') style="display:none;" @endif width="27" height="27" viewBox="0 0 48 48" fill="none">
+                                <path d="M12.5 30.5H35.5C38.5 30.5 41 28.0 41 25.0C41 22.3 38.9 20.1 36.2 19.7C35.2 15.0 31.0 11.5 26.0 11.5C20.4 11.5 15.8 15.8 15.3 21.3C11.7 21.8 9.0 24.7 9.0 28.2C9.0 29.6 10.4 30.5 12.5 30.5Z" fill="#CBD5E1"/>
+                                <path d="M26 30L20.5 37.5H25L22.5 43.5L30.5 35H25.5L26 30Z" fill="#FDE047"/>
+                            </svg>
+                            <svg x-show="weatherIconKey === 'partly_cloudy_night'" @if($serverGreetingState['icon_key'] !== 'partly_cloudy_night') style="display:none;" @endif width="27" height="27" viewBox="0 0 48 48" fill="none">
                                 <defs>
                                     <linearGradient id="dwMoonEve" x1="15%" y1="10%" x2="85%" y2="90%">
                                         <stop offset="0%" stop-color="#FFFDE7"/>
@@ -1385,7 +1429,7 @@
                                 <path d="M38.2 6.8L39.1 9.1L41.4 10.0L39.1 10.9L38.2 13.2L37.3 10.9L35.0 10.0L37.3 9.1L38.2 6.8Z" fill="#FEF08A"/>
                                 <path d="M12.0 40H32.0C36.6 40 40.2 36.6 40.2 32.2C40.2 28.2 37.2 24.9 33.3 24.5C32.0 19.7 27.6 16.2 22.4 16.2C16.7 16.2 12.1 20.4 11.6 25.9C8.2 26.5 5.6 29.3 5.6 32.8C5.6 36.8 8.5 40 12.0 40Z" fill="url(#dwCloudEve)"/>
                             </svg>
-                            <svg x-show="greetingKey === 'night'" style="display:none;" width="27" height="27" viewBox="0 0 48 48" fill="none">
+                            <svg x-show="weatherIconKey === 'clear_night'" @if($serverGreetingState['icon_key'] !== 'clear_night') style="display:none;" @endif width="27" height="27" viewBox="0 0 48 48" fill="none">
                                 <defs>
                                     <linearGradient id="dwMoonNight" x1="15%" y1="10%" x2="85%" y2="90%">
                                         <stop offset="0%" stop-color="#FFFDE7"/>
@@ -1598,11 +1642,11 @@
                     <div class="dash-welcome-stage" aria-hidden="true">
                         <div class="dash-lamp-backdrop-orb"></div>
 
-                        <!-- 6 Fixed Non-Animating Glossy Icon Tiles Along the Lamp Ring -->
-                        <span class="dash-float-badge" style="top:4px;left:10px;" title="Procurement">
+                        <!-- 6 Fixed Non-Animating Glossy Icon Tiles Along Concentric Outer Arc -->
+                        <span class="dash-float-badge dash-float-badge--tl" title="Procurement">
                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zM7.16 14.26l.04-.12L8.1 12h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 3H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.45C4.52 14.37 5.48 16 7 16h12v-2H7.42c-.14 0-.25-.11-.26-.24z"/></svg>
                         </span>
-                        <span class="dash-float-badge is-mid" style="top:50%;left:0px;" title="Inventory & Supply">
+                        <span class="dash-float-badge dash-float-badge--ml" title="Inventory & Supply">
                             <svg viewBox="0 0 24 24" fill="none">
                                 <polygon points="12,2 16.5,4.4 12,6.8 7.5,4.4" fill="#FFFFFF"/>
                                 <polygon points="7.5,4.4 12,6.8 12,11.6 7.5,9.2" fill="#E2E8F0"/>
@@ -1615,7 +1659,7 @@
                                 <polygon points="22,13.6 17.5,16 17.5,20.8 22,18.4" fill="#CBD5E1"/>
                             </svg>
                         </span>
-                        <span class="dash-float-badge" style="bottom:8px;left:10px;" title="Analytics">
+                        <span class="dash-float-badge dash-float-badge--bl" title="Analytics">
                             <svg viewBox="0 0 24 24" fill="none">
                                 <rect x="3" y="15" width="3.5" height="6" rx="1" fill="#FFFFFF"/>
                                 <rect x="9.5" y="12" width="3.5" height="9" rx="1" fill="#FFFFFF"/>
@@ -1623,13 +1667,13 @@
                                 <path d="M3 12L9.5 7.5L13.5 9.5L20 3.5M20 3.5H15.5M20 3.5V8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </span>
-                        <span class="dash-float-badge" style="top:4px;right:10px;" title="System Settings">
+                        <span class="dash-float-badge dash-float-badge--tr" title="System Settings">
                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
                         </span>
-                        <span class="dash-float-badge is-mid" style="top:50%;right:0px;" title="Departments & Staff">
+                        <span class="dash-float-badge dash-float-badge--mr" title="Departments & Staff">
                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
                         </span>
-                        <span class="dash-float-badge" style="bottom:8px;right:10px;" title="Accounts & Finance">
+                        <span class="dash-float-badge dash-float-badge--br" title="Accounts & Finance">
                             <svg viewBox="0 0 24 24" fill="currentColor">
                                 <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/>
                                 <path d="M4.5 9.2v2.9c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V9.2c-1.6 1.1-4.35 1.75-7.5 1.75S6.1 10.3 4.5 9.2z"/>
@@ -1944,6 +1988,9 @@
                 greetingKey: @json($serverGreetingState['key']),
                 weatherTemp: @json($serverGreetingState['temp']),
                 weatherCond: @json($serverGreetingState['cond']),
+                weatherIconKey: @json($serverGreetingState['icon_key']),
+                weatherLiveLoaded: @json($serverGreetingState['is_live']),
+                weatherEndpoint: @json(route('dashboard.weather')),
                 greetingIcon: 'fa-sun',
                 buttons: (cfg.buttons || []).map(b => ({ ...b, _uid: 'b-' + (uidSeq++) })),
                 draftButtons: [],
@@ -1957,8 +2004,56 @@
 
                 init() {
                     this.updateGreetingAndLightByPkt(true);
+                    this.fetchLiveWeather();
                     setInterval(() => this.updateGreetingAndLightByPkt(false), 60000);
+                    setInterval(() => this.fetchLiveWeather(), 300000);
                     this.animateCounters();
+                },
+
+                async fetchLiveWeather() {
+                    try {
+                        const res = await fetch(this.weatherEndpoint, {
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                            credentials: 'same-origin'
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data && data.temp) {
+                                this.weatherTemp = data.temp;
+                                if (data.cond) this.weatherCond = data.cond;
+                                if (data.icon_key) this.weatherIconKey = data.icon_key;
+                                if (data.is_live) {
+                                    this.weatherLiveLoaded = true;
+                                    return;
+                                }
+                            }
+                        }
+                    } catch (_) {}
+
+                    try {
+                        const direct = await fetch('https://api.open-meteo.com/v1/forecast?latitude=24.8607&longitude=67.0011&current=temperature_2m,weather_code,is_day&timezone=Asia%2FKarachi');
+                        if (!direct.ok) return;
+                        const json = await direct.json();
+                        const cur = json && json.current;
+                        if (!cur || typeof cur.temperature_2m === 'undefined') return;
+                        const tempC = Math.round(Number(cur.temperature_2m));
+                        const code = Number(cur.weather_code || 0);
+                        const isDay = Number(cur.is_day || 0) === 1;
+                        let cond = isDay ? 'Partly Cloudy' : 'Clear Night';
+                        let iconKey = isDay ? 'partly_cloudy_day' : 'clear_night';
+                        if (code === 0) { cond = isDay ? 'Sunny' : 'Clear Night'; iconKey = isDay ? 'clear_day' : 'clear_night'; }
+                        else if (code === 1) { cond = isDay ? 'Mainly Clear' : 'Mostly Clear'; iconKey = isDay ? 'partly_cloudy_day' : 'partly_cloudy_night'; }
+                        else if (code === 2) { cond = 'Partly Cloudy'; iconKey = isDay ? 'partly_cloudy_day' : 'partly_cloudy_night'; }
+                        else if (code === 3) { cond = 'Cloudy'; iconKey = 'cloudy'; }
+                        else if (code === 45 || code === 48) { cond = 'Foggy'; iconKey = 'fog'; }
+                        else if ([51,53,55,56,57].includes(code)) { cond = 'Light Drizzle'; iconKey = 'rain'; }
+                        else if ([61,63,65,66,67,80,81,82].includes(code)) { cond = 'Rainy'; iconKey = 'rain'; }
+                        else if ([95,96,99].includes(code)) { cond = 'Thunderstorm'; iconKey = 'thunder'; }
+                        this.weatherTemp = `${tempC}°C`;
+                        this.weatherCond = cond;
+                        this.weatherIconKey = iconKey;
+                        this.weatherLiveLoaded = true;
+                    } catch (_) { /* keep cached/fallback weather */ }
                 },
 
                 get visibleButtons() {
@@ -2021,29 +2116,41 @@
                         this.greeting = 'Good Morning';
                         this.greetingPeriod = 'Morning';
                         this.greetingKey = 'morning';
-                        this.weatherTemp = '28°C';
-                        this.weatherCond = 'Sunny';
+                        if (!this.weatherLiveLoaded) {
+                            this.weatherTemp = '28°C';
+                            this.weatherCond = 'Sunny';
+                            this.weatherIconKey = 'clear_day';
+                        }
                         this.greetingIcon = 'fa-sun';
                     } else if (hr >= 12 && hr < 17) {
                         this.greeting = 'Good Afternoon';
                         this.greetingPeriod = 'Afternoon';
                         this.greetingKey = 'afternoon';
-                        this.weatherTemp = '32°C';
-                        this.weatherCond = 'Partly Cloudy';
+                        if (!this.weatherLiveLoaded) {
+                            this.weatherTemp = '32°C';
+                            this.weatherCond = 'Partly Cloudy';
+                            this.weatherIconKey = 'partly_cloudy_day';
+                        }
                         this.greetingIcon = 'fa-sun';
                     } else if (hr >= 17 && hr < 21) {
                         this.greeting = 'Good Evening';
                         this.greetingPeriod = 'Evening';
                         this.greetingKey = 'evening';
-                        this.weatherTemp = '26°C';
-                        this.weatherCond = 'Partly Cloudy';
+                        if (!this.weatherLiveLoaded) {
+                            this.weatherTemp = '26°C';
+                            this.weatherCond = 'Partly Cloudy';
+                            this.weatherIconKey = 'partly_cloudy_night';
+                        }
                         this.greetingIcon = 'fa-moon';
                     } else {
                         this.greeting = 'Good Night';
                         this.greetingPeriod = 'Night';
                         this.greetingKey = 'night';
-                        this.weatherTemp = '24°C';
-                        this.weatherCond = 'Clear Night';
+                        if (!this.weatherLiveLoaded) {
+                            this.weatherTemp = '24°C';
+                            this.weatherCond = 'Clear Night';
+                            this.weatherIconKey = 'clear_night';
+                        }
                         this.greetingIcon = 'fa-moon';
                     }
 

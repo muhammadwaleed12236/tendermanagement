@@ -1,5 +1,7 @@
 @php
     $erpAutoFlashPopup = $erpAutoFlashPopup ?? true;
+    $erpPopupLanguage = \App\Services\PopupLanguageService::currentLanguage();
+    $erpPopupDict = \App\Services\PopupLanguageService::dictionaryPayload();
     $erpFlashQueue = [];
 
     if ($erpAutoFlashPopup) {
@@ -496,6 +498,99 @@
             reminder: { title: 'Reminder', confirmText: 'View Task', cancelText: 'Snooze', showCancel: true, heading: 'Upcoming Task', secondaryIcon: 'fa-solid fa-clock' }
         };
 
+        let activePopupLang = @json($erpPopupLanguage);
+        const POPUP_DICT = @json($erpPopupDict);
+        const COMPILED_REGEX_RULES = (Array.isArray(POPUP_DICT.regexRules) ? POPUP_DICT.regexRules : []).map(pair => {
+            try {
+                return { re: new RegExp(pair[0], 'i'), rep: pair[1] };
+            } catch (e) {
+                return null;
+            }
+        }).filter(Boolean);
+
+        function lookupDict(map, text) {
+            if (!text) return text;
+            const raw = String(text).trim();
+            if (!raw || !map) return raw;
+            if (Object.prototype.hasOwnProperty.call(map, raw)) return map[raw];
+            const lower = raw.toLowerCase();
+            for (const k of Object.keys(map)) {
+                if (k.toLowerCase() === lower) return map[k];
+            }
+            return raw;
+        }
+
+        function translateMessageText(rawText) {
+            if (rawText === null || rawText === undefined) return '';
+            const txt = String(rawText).trim();
+            if (!txt) return '';
+
+            if (POPUP_DICT.exactMessages) {
+                if (Object.prototype.hasOwnProperty.call(POPUP_DICT.exactMessages, txt)) {
+                    return POPUP_DICT.exactMessages[txt];
+                }
+                const lower = txt.toLowerCase();
+                for (const k of Object.keys(POPUP_DICT.exactMessages)) {
+                    if (k.toLowerCase() === lower) return POPUP_DICT.exactMessages[k];
+                }
+            }
+
+            for (let i = 0; i < COMPILED_REGEX_RULES.length; i++) {
+                const rule = COMPILED_REGEX_RULES[i];
+                if (rule.re.test(txt)) {
+                    return txt.replace(rule.re, rule.rep);
+                }
+            }
+
+            if (txt.includes('\n')) {
+                return txt.split('\n').map(line => translateMessageText(line)).join('\n');
+            }
+
+            let out = txt;
+            const subs = Array.isArray(POPUP_DICT.phraseSubstitutions) ? POPUP_DICT.phraseSubstitutions : [];
+            for (let i = 0; i < subs.length; i++) {
+                const src = subs[i][0];
+                const dst = subs[i][1];
+                if (!src) continue;
+                const esc = src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                out = out.replace(new RegExp(esc, 'gi'), dst);
+            }
+            return out;
+        }
+
+        function translateDueText(rawDue) {
+            if (!rawDue) return '';
+            const str = String(rawDue).trim();
+            if (!str) return '';
+            const prefix = POPUP_DICT.duePrefix || 'Akhri Tareekh:';
+            if (/^Due Date\s*:/i.test(str)) {
+                return str.replace(/^Due Date\s*:/i, prefix);
+            }
+            if (/^Due\s*:/i.test(str)) {
+                return str.replace(/^Due\s*:/i, prefix);
+            }
+            if (/^Akhri Tareekh\s*:/i.test(str)) {
+                return str;
+            }
+            return prefix + ' ' + str;
+        }
+
+        function translatePayload(payload, overrideLang) {
+            const p = Object.assign({}, payload || {});
+            const lang = overrideLang || activePopupLang;
+            if (lang !== 'roman_ur') {
+                return p;
+            }
+            p.title = lookupDict(POPUP_DICT.titles, p.title || '');
+            p.heading = p.heading ? lookupDict(POPUP_DICT.headings, p.heading) : '';
+            p.message = translateMessageText(p.message || '');
+            p.details = Array.isArray(p.details) ? p.details.map(item => translateMessageText(item)) : [];
+            p.dueDate = p.dueDate ? translateDueText(p.dueDate) : '';
+            p.confirmText = lookupDict(POPUP_DICT.buttons, p.confirmText || '');
+            p.cancelText = lookupDict(POPUP_DICT.buttons, p.cancelText || '');
+            return p;
+        }
+
         const popupQueue = [];
         let activeState = null;
         let lastFocusEl = null;
@@ -567,13 +662,33 @@
                 lastFocusEl = document.activeElement;
             }
 
-            const title = (opts.title && String(opts.title).trim()) || def.title;
-            const message = (opts.message && String(opts.message).trim()) || '';
-            const details = Array.isArray(opts.details) ? opts.details.filter(Boolean) : [];
-            const heading = opts.heading !== undefined ? opts.heading : (def.heading || '');
-            const dueDate = opts.dueDate || '';
-            const confirmText = opts.confirmText || def.confirmText;
-            const cancelText = opts.cancelText || opts.secondaryText || def.cancelText;
+            const rawTitle = (opts.title && String(opts.title).trim()) || def.title;
+            const rawMessage = (opts.message && String(opts.message).trim()) || (variant === 'delete' ? 'Are you sure you want to delete this record?' : '');
+            const rawDetails = Array.isArray(opts.details) ? opts.details.filter(Boolean) : [];
+            const rawHeading = opts.heading !== undefined ? opts.heading : (def.heading || '');
+            const rawDueDate = opts.dueDate || '';
+            const rawConfirmText = opts.confirmText || def.confirmText;
+            const rawCancelText = opts.cancelText || opts.secondaryText || def.cancelText;
+
+            const localized = translatePayload({
+                variant,
+                title: rawTitle,
+                message: rawMessage,
+                details: rawDetails,
+                heading: rawHeading,
+                dueDate: rawDueDate,
+                confirmText: rawConfirmText,
+                cancelText: rawCancelText
+            });
+
+            const title = localized.title;
+            const message = localized.message;
+            const details = localized.details;
+            const heading = localized.heading;
+            const dueDate = localized.dueDate;
+            const confirmText = localized.confirmText;
+            const cancelText = localized.cancelText;
+
             const hasSecondaryUrl = Boolean(opts.secondaryUrl);
             const hasSecondaryCb = typeof opts.onSecondary === 'function';
             const showSecondary = opts.showCancel !== undefined
@@ -597,7 +712,7 @@
             }
 
             if (msgEl) {
-                msgEl.innerHTML = formatMessageHtml(message || (variant === 'delete' ? 'Are you sure you want to delete this record?' : ''));
+                msgEl.innerHTML = formatMessageHtml(message);
             }
 
             if (detailsEl) {
@@ -612,7 +727,9 @@
 
             if (remPillEl && remDueEl) {
                 if (variant === 'reminder' && dueDate) {
-                    remDueEl.textContent = String(dueDate).startsWith('Due') ? dueDate : ('Due Date: ' + dueDate);
+                    remDueEl.textContent = (activePopupLang === 'roman_ur')
+                        ? dueDate
+                        : (String(dueDate).startsWith('Due') ? dueDate : ('Due Date: ' + dueDate));
                     remPillEl.classList.add('is-visible');
                 } else {
                     remDueEl.textContent = '';
@@ -707,6 +824,12 @@
                 return showPopup(Object.assign({ variant, message: String(message ?? '') }, opts));
             },
             close: () => finishActive({ confirmed: false, action: 'close' }),
+            getLanguage: () => activePopupLang,
+            setLanguage: (lang) => {
+                activePopupLang = (lang === 'roman_ur' ? 'roman_ur' : 'en');
+                return activePopupLang;
+            },
+            translatePayload: (payload, lang) => translatePayload(payload, lang),
         };
 
         window.openConfirmDeleteModal = function (message, onConfirm) {

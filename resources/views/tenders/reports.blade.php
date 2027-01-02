@@ -1810,7 +1810,7 @@
 
             {{-- 5. CONTRACT & TENDER REGISTER (14-COLUMN TABLE) --}}
             <div class="tcm-section-card">
-                <div class="tcm-section-strip">
+                <div class="tcm-section-strip" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-right:14px;">
                     <div class="tcm-tab-group">
                         <div class="tcm-section-tab">
                             <span class="tcm-section-tab-icon" aria-hidden="true">
@@ -1822,6 +1822,18 @@
                             <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
                         </svg>
                     </div>
+                    @if(Auth::check() && Auth::user()->isAdmin() && $tenders->count() > 0)
+                        <button type="button"
+                                class="erp-bulk-del-btn tcm-no-print"
+                                style="height:33px;padding:0 13px;font-size:12px;"
+                                data-erp-bulk-btn
+                                data-target="#tcmRegisterTable"
+                                data-action="{{ route('tenders.bulk-destroy') }}"
+                                data-label="tender(s)">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span class="erp-bulk-btn-label">Bulk Delete</span>
+                        </button>
+                    @endif
                 </div>
 
                 <div class="tcm-table-outer">
@@ -1829,6 +1841,11 @@
                         <table class="tcm-table" id="tcmRegisterTable">
                             <thead>
                                 <tr>
+                                    @if(Auth::check() && Auth::user()->isAdmin() && $tenders->count() > 0)
+                                        <th class="erp-bulk-cell tcm-no-print" style="display:none;width:40px;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                        </th>
+                                    @endif
                                     <th style="white-space:nowrap;">Sr. No.</th>
                                     <th style="white-space:nowrap;">Vendor Name</th>
                                     <th style="white-space:nowrap;">Department<br>Name</th>
@@ -1991,6 +2008,11 @@
                                         ];
                                     @endphp
                                     <tr data-record-kind="{{ $isWon ? 'contract' : 'tender' }}">
+                                        @if(Auth::check() && Auth::user()->isAdmin() && $tenders->count() > 0)
+                                            <td class="erp-bulk-cell tcm-no-print" style="display:none;">
+                                                <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $tender->id }}">
+                                            </td>
+                                        @endif
                                         <td style="font-weight:500; color:#0B2863;">
                                             {{ str_pad((string) $serialNo, 2, '0', STR_PAD_LEFT) }}</td>
 
@@ -2176,7 +2198,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="13" style="padding: 36px 16px; color: #0B2863; font-weight: 700;">
+                                        <td data-base-colspan="13" colspan="13" style="padding: 36px 16px; color: #0B2863; font-weight: 700;">
                                             No tender or contract records matched your current filters.
                                         </td>
                                     </tr>

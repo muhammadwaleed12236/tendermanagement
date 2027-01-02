@@ -12,8 +12,8 @@
                             <i class="fa-solid fa-file-import"></i>
                         </span>
                         <div>
-                            <div style="font-size:15px;font-weight:800;line-height:1.2;">Bulk Import AGPR Cheques (Data From AGPR)</div>
-                            <div style="font-size:11.5px;color:#dbeafe;margin-top:2px;">Paste Excel rows or upload spreadsheet &mdash; auto-extracts 9 AGPR columns &amp; separates cheques by Department</div>
+                            <div style="font-size:15px;font-weight:800;line-height:1.2;">Bulk Import Cheques (Excel / Paste)</div>
+                            <div style="font-size:11.5px;color:#dbeafe;margin-top:2px;">Paste Excel rows or upload spreadsheet &mdash; auto-extracts 9 columns &amp; separates cheques by Department</div>
                         </div>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
@@ -46,7 +46,7 @@
                     <div style="background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:12px;padding:12px;width:100%;">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
                             <label style="font-size:12.5px;font-weight:800;color:#0B2863;">
-                                <i class="fa-solid fa-paste text-blue-600 mr-1"></i> Paste AGPR Rows Directly From Excel (Ctrl+V)
+                                <i class="fa-solid fa-paste text-blue-600 mr-1"></i> Paste Cheque Rows Directly From Excel (Ctrl+V)
                             </label>
                             <div style="display:flex;gap:6px;">
                                 <button type="button" @click="parseRawText()" :disabled="parsing" class="chq-btn chq-btn-blue" style="padding:4px 10px;font-size:11px;">
@@ -58,7 +58,7 @@
                         <textarea x-model="rawText"
                                   @paste="setTimeout(() => parseRawText(), 60)"
                                   rows="6"
-                                  placeholder="Copy rows from Excel sheet 'Data from AGPR' and paste here (Ctrl+V)...&#10;Columns: Company Name | Token Number | Document #. | Cheque Date | Cheque Amount | Bill Amount | Cost Ctr | Department Name | STATUS"
+                                  placeholder="Copy rows from Excel sheet and paste here (Ctrl+V)...&#10;Columns: Company Name | Token Number | Document #. | Cheque Date | Cheque Amount | Bill Amount | Cost Ctr | Department Name | STATUS"
                                   style="width:100%;border:1.5px solid #93C5FD;border-radius:9px;padding:10px;font-size:12px;font-family:'Inter',system-ui,sans-serif;line-height:1.45;background:#F8FBFF;color:#0F172A;resize:vertical;"></textarea>
                         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:8px;padding-top:8px;border-top:1px solid #E2E8F0;font-size:11.5px;font-weight:700;color:#0F172A;">
                             <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
@@ -96,7 +96,7 @@
                     <div style="background:#FFFFFF;border:1.5px solid #93C5FD;border-radius:12px;overflow:hidden;">
                         <div style="background:#F1F5F9;border-bottom:1.5px solid #CBD5E1;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;">
                             <span style="font-size:12.5px;font-weight:800;color:#0B2863;">
-                                Parsed AGPR Preview Table (<span x-text="rows.length"></span> Rows)
+                                Parsed Cheque Preview Table (<span x-text="rows.length"></span> Rows)
                             </span>
                             <span style="font-size:11.5px;font-weight:700;color:#475569;" x-show="rows.length > 0">
                                 Total Cheque Amount: <strong style="color:#0866D9;">Rs. <span x-text="fmt(totalChequeAmt)"></span></strong>
@@ -156,7 +156,7 @@
                                     <template x-if="rows.length === 0">
                                         <tr>
                                             <td colspan="12" style="padding:24px;color:#64748b;font-weight:600;">
-                                                Paste rows copied from AGPR Excel above or upload a spreadsheet to preview &amp; group cheques by Department.
+                                                Paste rows copied from Excel above or upload a spreadsheet to preview &amp; group cheques by Department.
                                             </td>
                                         </tr>
                                     </template>
@@ -327,7 +327,7 @@
                     });
                     const data = await res.json();
                     if (!res.ok || !data.ok) {
-                        throw new Error(data.message || 'Unable to parse pasted AGPR data.');
+                        throw new Error(data.message || 'Unable to parse pasted cheque data.');
                     }
                     this.rows = this.annotateInitialRowFlags(data.rows || []);
                     this.rebuildGroups();
@@ -407,10 +407,10 @@
                             await this.notifyDuplicateTokens(data.duplicates || [], data.message);
                             return;
                         }
-                        throw new Error(data.message || 'Failed to save AGPR cheques.');
+                        throw new Error(data.message || 'Failed to save imported cheques.');
                     }
                     this.noticeMsg = data.message;
-                    await window.erpPopup.success(data.message || 'AGPR cheques imported successfully.');
+                    await window.erpPopup.success(data.message || 'Cheques imported successfully.');
                     window.location.href = `{{ route('cheques.list') }}`;
                 } catch (e) {
                     this.errorMsg = e.message || 'Save error.';

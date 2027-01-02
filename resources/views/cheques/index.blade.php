@@ -76,9 +76,9 @@
         .chq-qa-icon {
             position: relative;
             z-index: 1;
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
+            width: 50px;
+            height: 50px;
+            border-radius: 13px;
             color: #FFFFFF !important;
             border: 1px solid rgba(255, 255, 255, 0.35);
             border-bottom-width: 3px;
@@ -99,11 +99,20 @@
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 100%);
             pointer-events: none;
         }
-        .chq-qa-icon i {
+        .chq-qa-icon i,
+        .chq-qa-icon svg {
             position: relative;
             z-index: 1;
+        }
+        .chq-qa-icon i {
             color: #FFFFFF !important;
             filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.20));
+        }
+        .chq-qa-icon svg {
+            width: 34px !important;
+            height: 34px !important;
+            display: block;
+            overflow: visible;
         }
         .chq-qa-tile:hover .chq-qa-icon {
             transform: translateY(-3px) scale(1.10);
@@ -250,28 +259,28 @@
                 <div class="chq-qa-grid" style="width:100%;flex:1 1 auto;">
                     <a href="{{ route('cheques.list', ['open_agpr' => 1]) }}" class="chq-qa-tile">
                         <span class="chq-qa-icon" style="background:linear-gradient(180deg,#1D7BF2 0%,#0866D9 100%);border-bottom-color:#053A99;box-shadow:0 7px 15px rgba(8,102,217,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
-                            <i class="fa-solid fa-file-excel"></i>
+                            <x-master-icon type="budget_import" :size="34" />
                         </span>
-                        <span class="chq-qa-label">Import AGPR Excel ({{ $kpis['agpr_pending_cheques'] ?? 0 }})</span>
+                        <span class="chq-qa-label">Import Excel ({{ $kpis['agpr_pending_cheques'] ?? 0 }})</span>
                     </a>
 
                     <a href="{{ route('cheques.create') }}" class="chq-qa-tile">
                         <span class="chq-qa-icon" style="background:linear-gradient(180deg,#22C55E 0%,#16A34A 100%);border-bottom-color:#15803D;box-shadow:0 7px 15px rgba(22,163,74,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
-                            <i class="fa-solid fa-code-compare"></i>
+                            <x-master-icon type="cheques" :size="34" />
                         </span>
                         <span class="chq-qa-label">Dept Cheque Entry &amp; Match</span>
                     </a>
 
                     <a href="{{ route('cheques.list') }}" class="chq-qa-tile">
-                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#8B5CF6 0%,#7C3AED 100%);border-bottom-color:#5B21B6;box-shadow:0 7px 15px rgba(124,58,237,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
-                            <i class="fa-solid fa-building-columns"></i>
+                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#1E40AF 0%,#0B2863 100%);border-bottom-color:#06173D;box-shadow:0 7px 15px rgba(11,40,99,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
+                            <x-master-icon type="departments" :size="34" />
                         </span>
                         <span class="chq-qa-label">Department Records</span>
                     </a>
 
                     <a href="{{ route('cheques.reports.details') }}" class="chq-qa-tile">
-                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#FFB020 0%,#F59E0B 100%);border-bottom-color:#D97706;box-shadow:0 7px 15px rgba(245,158,11,0.36),inset 0 1px 0 rgba(255,255,255,0.45);">
-                            <i class="fa-solid fa-layer-group"></i>
+                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#0EA5E9 0%,#0369A1 100%);border-bottom-color:#075985;box-shadow:0 7px 15px rgba(3,105,161,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
+                            <x-master-icon type="contract_reports" :size="34" />
                         </span>
                         <span class="chq-qa-label">Reports &amp; Profit Export</span>
                     </a>
@@ -439,16 +448,16 @@
             </div>
         </div>
 
-        <!-- Advance Payment Summary (Purple Curved Tab) -->
-        <div class="chq-section-card is-purple" style="display:flex;flex-direction:column;">
-            <div class="chq-section-bar-purple">
+        <!-- Advance Payment Summary (Master Blue Curved Tab) -->
+        <div class="chq-section-card" style="display:flex;flex-direction:column;">
+            <div class="chq-section-bar">
                 <div class="chq-tab-wrap">
-                    <div class="chq-tab-pill is-purple">
+                    <div class="chq-tab-pill is-blue">
                         <span class="chq-tab-ico"><i class="fa-solid fa-wallet"></i></span>
                         <span>Advance Payment Summary</span>
                     </div>
                     <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#7C3AED" />
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                     </svg>
                 </div>
             </div>

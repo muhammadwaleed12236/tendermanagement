@@ -112,20 +112,23 @@
         .act-strip-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0; }
 
         .act-filter-row {
-            padding: 12px 16px; background: #F8FBFF; border-bottom: 1.5px solid #D5E5F7;
-            display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
+            padding: 12px 14px; background: #F8FBFF; border-bottom: 1.5px solid #D5E5F7;
+            display: flex; flex-wrap: wrap; align-items: flex-end; gap: 7px; width: 100%;
         }
-        .act-field { display: flex; flex-direction: column; gap: 4px; }
+        .act-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .act-field-search { flex: 1 1 180px; min-width: 155px; }
+        .act-field-grow { flex: 0 1 118px; min-width: 98px; }
+        .act-field-date { flex: 0 0 122px; min-width: 116px; }
         .act-field-label { font-size: 11.5px; font-weight: 800; color: #0B2863; }
-        .act-search-wrap { position: relative; width: 220px; }
+        .act-search-wrap { position: relative; width: 100%; }
         .act-search-input, .act-select, .act-date-input {
-            height: 36px; padding: 0 11px; background: #FFFFFF; border: 1.5px solid #9DC0EC; border-radius: 8px;
-            font-size: 12.5px; font-weight: 600; color: #0B2863; outline: none;
+            width: 100%; height: 36px; padding: 0 8px; background: #FFFFFF; border: 1.5px solid #9DC0EC; border-radius: 8px;
+            font-size: 12px; font-weight: 600; color: #0B2863; outline: none;
         }
-        .act-search-input { width: 100%; padding-left: 33px; }
+        .act-search-input { width: 100%; padding-left: 31px; }
         .act-select {
-            padding-right: 28px !important; -webkit-appearance: none !important; appearance: none !important;
-            background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 24 24' stroke='%230B2863' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") no-repeat right 9px center !important;
+            padding-right: 24px !important; -webkit-appearance: none !important; appearance: none !important;
+            background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 24 24' stroke='%230B2863' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") no-repeat right 7px center !important;
         }
         .act-search-input:focus, .act-select:focus, .act-date-input:focus { border-color: #1565C0; box-shadow: 0 0 0 3px rgba(21,101,192,0.14); }
 
@@ -316,7 +319,7 @@
 
                 <!-- Filters -->
                 <form action="{{ route('activity-logs.index') }}" method="GET" class="act-filter-row print:hidden">
-                    <div class="act-field">
+                    <div class="act-field act-field-search">
                         <label for="act-search" class="act-field-label">Search</label>
                         <div class="act-search-wrap">
                             <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#64748B;font-size:12px;pointer-events:none;"></i>
@@ -324,7 +327,7 @@
                         </div>
                     </div>
 
-                    <div class="act-field">
+                    <div class="act-field act-field-grow">
                         <label for="act-user" class="act-field-label">User</label>
                         <select id="act-user" name="user_id" class="act-select">
                             <option value="">All Users</option>
@@ -334,7 +337,7 @@
                         </select>
                     </div>
 
-                    <div class="act-field">
+                    <div class="act-field act-field-grow">
                         <label for="act-module" class="act-field-label">Module</label>
                         <select id="act-module" name="module" class="act-select">
                             <option value="">All Modules</option>
@@ -344,7 +347,7 @@
                         </select>
                     </div>
 
-                    <div class="act-field">
+                    <div class="act-field act-field-grow">
                         <label for="act-action" class="act-field-label">Action</label>
                         <select id="act-action" name="action" class="act-select">
                             <option value="">All Actions</option>
@@ -354,7 +357,7 @@
                         </select>
                     </div>
 
-                    <div class="act-field">
+                    <div class="act-field act-field-grow">
                         <label for="act-category" class="act-field-label">Category</label>
                         <select id="act-category" name="category" class="act-select">
                             <option value="">All Categories</option>
@@ -364,12 +367,12 @@
                         </select>
                     </div>
 
-                    <div class="act-field">
+                    <div class="act-field act-field-date">
                         <label for="act-date-from" class="act-field-label">Date From</label>
                         <input id="act-date-from" type="date" name="date_from" value="{{ request('date_from') }}" class="act-date-input">
                     </div>
 
-                    <div class="act-field">
+                    <div class="act-field act-field-date">
                         <label for="act-date-to" class="act-field-label">Date To</label>
                         <input id="act-date-to" type="date" name="date_to" value="{{ request('date_to') }}" class="act-date-input">
                     </div>

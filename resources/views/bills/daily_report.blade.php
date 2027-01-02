@@ -285,7 +285,7 @@
         }
 
         .tr-kpi-label {
-            font-size: 14px;
+            font-size: 16.5px;
             font-weight: 700;
             line-height: 1.2;
         }
@@ -405,25 +405,68 @@
             box-shadow: 0 2px 8px rgba(15, 41, 74, 0.05);
         }
 
-        .tr-table {
+        .dbr-main-table {
             width: 100%;
+            min-width: 0;
+            table-layout: fixed;
             border-collapse: separate;
-            border-spacing: 3px 3px;
+            border-spacing: 2px 3px;
             text-align: center;
             background: #FFFFFF;
-            min-width: 1240px;
         }
 
-        .tr-table th {
+        .dbr-main-table th {
             background: #E3F2FD;
-            padding: 8px 6px;
-            font-size: 11.5px;
+            padding: 6px 3px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #111827;
             text-align: center;
             border: 1px solid #C5DDF7;
             border-radius: 7px;
-            line-height: 1.25;
+            line-height: 1.18;
+            vertical-align: middle;
+            overflow-wrap: break-word;
+        }
+
+        .dbr-main-table tbody tr:hover td {
+            background: #F5F9FF;
+        }
+
+        .dbr-main-table td {
+            background: #FFFFFF;
+            padding: 6px 3px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #111827;
+            text-align: center;
+            border: 1px solid #E3F2FD;
+            border-radius: 6px;
+            vertical-align: middle;
+            line-height: 1.24;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .tr-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 2px 3px;
+            text-align: center;
+            background: #FFFFFF;
+            min-width: 0;
+        }
+
+        .tr-table th {
+            background: #E3F2FD;
+            padding: 7px 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+            border: 1px solid #C5DDF7;
+            border-radius: 7px;
+            line-height: 1.2;
             vertical-align: middle;
         }
 
@@ -433,20 +476,21 @@
 
         .tr-table td {
             background: #FFFFFF;
-            padding: 7px 6px;
-            font-size: 12px;
+            padding: 6px 4px;
+            font-size: 11.5px;
             font-weight: 500;
             color: #111827;
             text-align: center;
             border: 1px solid #E3F2FD;
             border-radius: 6px;
             vertical-align: middle;
+            line-height: 1.28;
         }
 
-        /* Circular Pastel Action Buttons & Dispatch Toggle */
+        /* Circular Pastel Action Buttons & Round Truck Dispatch Toggle */
         .tr-act-btn {
-            width: 33px;
-            height: 33px;
+            width: 26px;
+            height: 26px;
             border-radius: 50%;
             display: inline-flex;
             align-items: center;
@@ -454,55 +498,90 @@
             border: none;
             cursor: pointer;
             text-decoration: none;
-            font-size: 14px;
+            font-size: 11.5px;
+            flex-shrink: 0;
             transition: transform 0.12s ease, filter 0.12s ease;
         }
 
         .tr-act-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
         .tr-act-edit { background: #FEF9C3; color: #B45309; border: 1px solid #FDE047; }
         .tr-act-print { background: #DBEAFE; color: #1D4ED8; border: 1px solid #93C5FD; }
-        .tr-act-del { background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; }
-
-        .dbr-dispatch-pending {
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            border: 2px solid #16A34A;
-            background: #FFFFFF;
+        .tr-act-dispatch-pending {
+            background: #ECFDF5;
             color: #16A34A;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13.5px;
-            cursor: pointer;
+            border: 1.5px solid #22C55E;
         }
-
-        .dbr-dispatch-done {
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            border: 2px solid #15803D;
+        .tr-act-dispatch-done {
             background: #16A34A;
             color: #FFFFFF;
+            border: 1px solid #15803D;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28);
+        }
+        .tr-act-del { background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; }
+
+        /* Rounded Bulk Delete Checkbox */
+        .dbr-chk {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 5px;
+            border: 1.75px solid #93B8E8;
+            background-color: #FFFFFF;
+            cursor: pointer;
+            display: inline-block;
+            vertical-align: middle;
+            transition: all 0.14s ease;
+            margin: 0;
+        }
+        .dbr-chk:hover {
+            border-color: #0866D9;
+            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.12);
+        }
+        .dbr-chk:checked {
+            background-color: #0866D9;
+            border-color: #0866D9;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.4 8.2L6.6 11.4L12.6 4.7' stroke='%23FFFFFF' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: 12px 12px;
+        }
+        .dbr-bulk-del-btn {
+            height: 36px;
+            padding: 0 16px;
+            border-radius: 9px;
+            background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%);
+            border: 1px solid #B91C1C;
+            color: #FFFFFF;
+            font-size: 12.5px;
+            font-weight: 800;
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-size: 13.5px;
+            gap: 7px;
             cursor: pointer;
-            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.24);
+            transition: transform 0.12s ease, filter 0.12s ease;
+            white-space: nowrap;
         }
+        .dbr-bulk-del-btn:hover { filter: brightness(0.95); transform: translateY(-1px); }
 
         /* Total Summary Strip & Pagination (Master PDF Standard) */
         .dbr-summary-strip {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: space-between;
             gap: 10px 14px;
             padding: 10px 16px;
             background: linear-gradient(90deg, #EFF6FF 0%, #E3F0FE 100%);
             border: 1.5px solid #B6D4F6;
             border-radius: 12px;
+        }
+        .dbr-summary-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 14px;
         }
 
         .tr-table-footer {
@@ -613,34 +692,11 @@
         }
     </style>
 
-    <div class="dbr-page" x-data="{
-        editModalOpen: false,
-        modalBillId: null,
-        modalBillNo: '',
-        modalCreateDate: '',
-        modalDispatchDate: '',
-        modalRemarks: '',
-        modalQuarter: '1st Qtr',
-        modalHeadCode: '',
-        modalHeadDesc: '',
-        reviewModalOpen: false,
-        reviewBill: null,
-        openDispatchModal(bill) {
-            this.modalBillId = bill.id;
-            this.modalBillNo = bill.bill_number;
-            this.modalCreateDate = bill.create_date || '';
-            this.modalDispatchDate = bill.dispatch_date || '{{ date('Y-m-d') }}';
-            this.modalRemarks = bill.remarks || '';
-            this.modalQuarter = bill.quarter || '1st Qtr';
-            this.modalHeadCode = bill.head_code || '';
-            this.modalHeadDesc = bill.head_description || '';
-            this.editModalOpen = true;
-        },
-        openReviewModal(billPayload) {
-            this.reviewBill = billPayload;
-            this.reviewModalOpen = true;
-        }
-    }">
+    @php
+        $dbrPageBillIds = $bills->pluck('id')->map(fn($id) => (int) $id)->values()->all();
+        $dbrCanBulkDelete = Auth::user()?->isAdmin() || Auth::user()?->hasPermission('bills.delete');
+    @endphp
+    <div class="dbr-page" x-data="dbrPageApp()">
         <div class="dbr-shell no-print">
             @if (session('success'))
                 <div class="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-sm flex items-center gap-2">
@@ -872,25 +928,32 @@
 
             <!-- 4. Report Table Card -->
             <div class="bg-white border-2 border-[#1565C0] rounded-2xl p-3 shadow-md space-y-3">
-                <div class="tr-table-wrap">
-                    <table class="tr-table">
+                <div class="tr-table-wrap" style="overflow-x:hidden;">
+                    <table id="dbrMainTable" class="dbr-main-table">
                         <thead>
                             <tr>
-                                <th style="white-space:nowrap;width:62px;">Sr. No.</th>
-                                <th style="white-space:nowrap;">Quarter</th>
-                                <th style="white-space:nowrap;min-width:92px;">Bill Create<br>Date</th>
-                                <th style="white-space:nowrap;">Bill No.</th>
-                                <th style="white-space:nowrap;min-width:110px;">Vendor Name</th>
-                                <th style="white-space:nowrap;min-width:74px;">Cost<br>Centre</th>
-                                <th style="white-space:nowrap;min-width:128px;">Department<br>Name</th>
-                                <th style="white-space:nowrap;min-width:84px;">Head of<br>Account</th>
-                                <th style="white-space:nowrap;min-width:118px;">Head<br>Description</th>
-                                <th style="white-space:nowrap;">GST/SST</th>
-                                <th style="white-space:nowrap;min-width:92px;">Bill<br>Amount</th>
-                                <th style="white-space:nowrap;min-width:126px;">Action<br>(Edit, Print &amp; Delete)</th>
-                                <th style="white-space:nowrap;min-width:104px;">Bill Dispatch<br>Date</th>
-                                <th style="white-space:nowrap;min-width:95px;">Remarks</th>
-                                <th style="white-space:nowrap;">Dispatch</th>
+                                @if($dbrCanBulkDelete)
+                                    <th x-show="selectionMode" style="display:none;width:30px;">
+                                        <input type="checkbox"
+                                               class="dbr-chk"
+                                               title="Select All Bills"
+                                               :checked="allRowsSelected"
+                                               @change="toggleAllRows($event.target.checked)">
+                                    </th>
+                                @endif
+                                <th style="width:36px;">Sr.<br>No.</th>
+                                <th style="width:52px;">Quarter</th>
+                                <th style="width:72px;">Bill Create<br>Date</th>
+                                <th style="width:66px;">Bill No.</th>
+                                <th style="width:92px;">Vendor<br>Name</th>
+                                <th style="width:68px;">Cost<br>Centre</th>
+                                <th style="width:96px;">Department<br>Name</th>
+                                <th style="width:64px;">Head of<br>Account</th>
+                                <th style="width:102px;">Head<br>Description</th>
+                                <th style="width:50px;">GST/<br>SST</th>
+                                <th style="width:74px;">Bill<br>Amount</th>
+                                <th style="width:74px;">Bill Dispatch<br>Date</th>
+                                <th style="width:124px;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -936,32 +999,63 @@
                                     ];
                                 @endphp
                                 <tr>
+                                    @if($dbrCanBulkDelete)
+                                        <td x-show="selectionMode" style="display:none;">
+                                            <input type="checkbox"
+                                                   class="dbr-chk"
+                                                   value="{{ $bill->id }}"
+                                                   :checked="selectedIds.includes({{ (int) $bill->id }})"
+                                                   @change="toggleRow({{ (int) $bill->id }}, $event.target.checked)">
+                                        </td>
+                                    @endif
                                     <td class="font-semibold text-slate-700">{{ str_pad((string) $srNum, 2, '0', STR_PAD_LEFT) }}</td>
                                     <td class="whitespace-nowrap">{{ $bill->quarter_display }}</td>
                                     <td class="whitespace-nowrap">{{ $bill->formatted_create_date }}</td>
-                                    <td class="whitespace-nowrap">
+                                    <td>
                                         <button type="button"
                                                 onclick='Alpine.$data(this.closest(".dbr-page")).openReviewModal(@json($billReviewPayload))'
-                                                class="font-extrabold text-[#0866D9] underline hover:text-[#0B2863] bg-transparent border-0 p-0 cursor-pointer">
+                                                class="font-extrabold text-[#0866D9] underline hover:text-[#0B2863] bg-transparent border-0 p-0 cursor-pointer break-all">
                                             {{ $bill->bill_number }}
                                         </button>
                                     </td>
                                     <td>{{ $bill->vendor_name_display }}</td>
-                                    <td class="whitespace-nowrap font-semibold">{{ $bill->cost_center_code_display }}</td>
+                                    <td class="font-semibold">{{ $bill->cost_center_code_display }}</td>
                                     <td>{{ $bill->department_name_display }}</td>
-                                    <td class="whitespace-nowrap font-semibold">{{ $bill->head_code_display }}</td>
+                                    <td class="font-semibold">{{ $bill->head_code_display }}</td>
                                     <td>{{ $bill->head_description_display }}</td>
-                                    <td class="whitespace-nowrap">{{ $bill->gst_display }}</td>
-                                    <td class="whitespace-nowrap font-extrabold text-[#0B2863]" style="font-weight:800 !important;color:#0B2863 !important;font-size:13px;">PKR {{ number_format($amount, 0) }}</td>
+                                    <td>{{ $bill->gst_display }}</td>
+                                    <td class="whitespace-nowrap font-extrabold text-[#0B2863]" style="font-weight:800 !important;color:#0B2863 !important;font-size:11px;">PKR {{ number_format($amount, 0) }}</td>
                                     <td class="whitespace-nowrap">
-                                        <div class="inline-flex items-center justify-center gap-2">
+                                        @if($isDispatched)
+                                            <span class="font-bold text-emerald-700">{{ $bill->formatted_dispatch_date }}</span>
+                                        @else
+                                            <span class="text-slate-400 font-bold">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-center gap-1">
                                             <a href="{{ $editDbrUrl }}" class="tr-act-btn tr-act-edit" title="Edit Bill">
-                                                <i class="fa-solid fa-pen text-[14px]"></i>
+                                                <i class="fa-solid fa-pen"></i>
                                             </a>
                                             <a href="{{ route('bills.invoice-design', $bill) }}" class="tr-act-btn tr-act-print" title="Open Print Preview Studio">
-                                                <i class="fa-solid fa-print text-[14px]"></i>
+                                                <i class="fa-solid fa-print"></i>
                                             </a>
-                                            @if(Auth::user()?->isAdmin() || Auth::user()?->hasPermission('bills.delete'))
+                                            <button type="button"
+                                                    @click="openDispatchModal({
+                                                        id: {{ $bill->id }},
+                                                        bill_number: @js($bill->bill_number),
+                                                        create_date: @js($bill->invoice_date ? $bill->invoice_date->format('Y-m-d') : ''),
+                                                        dispatch_date: @js($bill->dispatch_date ? $bill->dispatch_date->format('Y-m-d') : ''),
+                                                        remarks: @js($bill->remarks ?? ''),
+                                                        quarter: @js($bill->quarter_display),
+                                                        head_code: @js($bill->head_code_display),
+                                                        head_description: @js($bill->head_description_display)
+                                                    })"
+                                                    class="tr-act-btn {{ $isDispatched ? 'tr-act-dispatch-done' : 'tr-act-dispatch-pending' }}"
+                                                    title="{{ $isDispatched ? 'Dispatched (Click to Edit)' : 'Mark as Dispatched' }}">
+                                                <i class="fa-solid fa-truck-fast"></i>
+                                            </button>
+                                            @if($dbrCanBulkDelete)
                                                 <form id="del-dbr-bill-{{ $bill->id }}" action="{{ route('bills.destroy', $bill) }}" method="POST" style="display:inline;margin:0;">
                                                     @csrf
                                                     @method('DELETE')
@@ -970,41 +1064,16 @@
                                                             class="tr-act-btn tr-act-del"
                                                             title="Delete Bill"
                                                             onclick="const f=document.getElementById('del-dbr-bill-{{ $bill->id }}'); window.openConfirmDeleteModal('Are you sure you want to delete Bill #{{ addslashes($bill->bill_number) }}?', ()=>f.submit());">
-                                                        <i class="fa-solid fa-trash-can text-[13.5px]"></i>
+                                                        <i class="fa-solid fa-trash-can"></i>
                                                     </button>
                                                 </form>
                                             @endif
                                         </div>
                                     </td>
-                                    <td class="whitespace-nowrap">
-                                        @if($isDispatched)
-                                            <span class="font-bold text-emerald-700">{{ $bill->formatted_dispatch_date }}</span>
-                                        @else
-                                            <span class="text-slate-400 font-bold">-</span>
-                                        @endif
-                                    </td>
-                                    <td>{{ $bill->remarks ?: '-' }}</td>
-                                    <td>
-                                        <button type="button"
-                                                @click="openDispatchModal({
-                                                    id: {{ $bill->id }},
-                                                    bill_number: @js($bill->bill_number),
-                                                    create_date: @js($bill->invoice_date ? $bill->invoice_date->format('Y-m-d') : ''),
-                                                    dispatch_date: @js($bill->dispatch_date ? $bill->dispatch_date->format('Y-m-d') : ''),
-                                                    remarks: @js($bill->remarks ?? ''),
-                                                    quarter: @js($bill->quarter_display),
-                                                    head_code: @js($bill->head_code_display),
-                                                    head_description: @js($bill->head_description_display)
-                                                })"
-                                                class="{{ $isDispatched ? 'dbr-dispatch-done' : 'dbr-dispatch-pending' }}"
-                                                title="{{ $isDispatched ? 'Dispatched (Click to Edit)' : 'Mark as Dispatched' }}">
-                                            <i class="fa-solid fa-check text-xs"></i>
-                                        </button>
-                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="15" class="py-10 text-center text-slate-500 font-semibold">
+                                    <td :colspan="selectionMode ? 14 : 13" colspan="13" class="py-10 text-center text-slate-500 font-semibold">
                                         No billing records match the selected filters.
                                     </td>
                                 </tr>
@@ -1015,20 +1084,41 @@
 
                 <!-- Filtered Full Total Strip (Spec 3.6) -->
                 <div class="dbr-summary-strip">
-                    <span class="text-sm font-extrabold text-[#0B2863]">
-                        Total Billing Amount ({{ str_pad((string) ($stats['total_count'] ?? 0), 2, '0', STR_PAD_LEFT) }} Bills):
-                    </span>
-                    <span style="padding:5px 16px;border-radius:9px;background:linear-gradient(180deg,#1E7BE5 0%,#0866D9 100%);color:#FFFFFF;font-size:14px;font-weight:800;box-shadow:0 2px 6px rgba(8,102,217,0.25);">
-                        PKR {{ number_format($stats['total_amount'] ?? 0, 0) }}
-                    </span>
-                    <span style="padding:5px 12px;border-radius:9px;background:#FFFFFF;border:1.5px solid #A7F3D0;color:#15803D;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
-                        <i class="fa-solid fa-square-check text-emerald-600"></i>
-                        <span>Dispatched ({{ str_pad((string) ($stats['dispatched_count'] ?? 0), 2, '0', STR_PAD_LEFT) }})</span>
-                    </span>
-                    <span style="padding:5px 12px;border-radius:9px;background:#FFFFFF;border:1.5px solid #FDE68A;color:#B45309;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
-                        <i class="fa-solid fa-hourglass-half text-amber-600"></i>
-                        <span>Pending Dispatch ({{ str_pad((string) ($stats['pending_dispatch_count'] ?? 0), 2, '0', STR_PAD_LEFT) }})</span>
-                    </span>
+                    <div class="dbr-summary-left">
+                        <span class="text-sm font-extrabold text-[#0B2863]">
+                            Total Billing Amount ({{ str_pad((string) ($stats['total_count'] ?? 0), 2, '0', STR_PAD_LEFT) }} Bills):
+                        </span>
+                        <span style="padding:5px 16px;border-radius:9px;background:linear-gradient(180deg,#1E7BE5 0%,#0866D9 100%);color:#FFFFFF;font-size:14px;font-weight:800;box-shadow:0 2px 6px rgba(8,102,217,0.25);">
+                            PKR {{ number_format($stats['total_amount'] ?? 0, 0) }}
+                        </span>
+                        <span style="padding:5px 12px;border-radius:9px;background:#FFFFFF;border:1.5px solid #A7F3D0;color:#15803D;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+                            <i class="fa-solid fa-square-check text-emerald-600"></i>
+                            <span>Dispatched ({{ str_pad((string) ($stats['dispatched_count'] ?? 0), 2, '0', STR_PAD_LEFT) }})</span>
+                        </span>
+                        <span style="padding:5px 12px;border-radius:9px;background:#FFFFFF;border:1.5px solid #FDE68A;color:#B45309;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+                            <i class="fa-solid fa-hourglass-half text-amber-600"></i>
+                            <span>Pending Dispatch ({{ str_pad((string) ($stats['pending_dispatch_count'] ?? 0), 2, '0', STR_PAD_LEFT) }})</span>
+                        </span>
+                    </div>
+
+                    @if($dbrCanBulkDelete && count($dbrPageBillIds) > 0)
+                        <div class="flex items-center gap-2 ml-auto">
+                            <form id="dbr-bulk-delete-form" action="{{ route('bills.bulk-destroy') }}" method="POST" style="margin:0;">
+                                @csrf
+                                <input type="hidden" name="redirect_to" value="{{ request()->fullUrl() }}">
+                                <template x-for="bid in selectedIds" :key="bid">
+                                    <input type="hidden" name="bill_ids[]" :value="bid">
+                                </template>
+                                <button type="button"
+                                        id="dbrBulkDeleteBtn"
+                                        @click="handleBulkDeleteClick()"
+                                        class="dbr-bulk-del-btn">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span x-text="selectionMode && selectedIds.length > 0 ? ('Delete (' + selectedIds.length + ')') : 'Bulk Delete'">Bulk Delete</span>
+                                </button>
+                            </form>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Lock PDF Pagination Footer (Exact Tender Register Match) -->
@@ -1250,6 +1340,73 @@
     </div>
 
     <script>
+        function dbrPageApp() {
+            const allPageIds = @json($dbrPageBillIds);
+            return {
+                editModalOpen: false,
+                modalBillId: null,
+                modalBillNo: '',
+                modalCreateDate: '',
+                modalDispatchDate: '',
+                modalRemarks: '',
+                modalQuarter: '1st Qtr',
+                modalHeadCode: '',
+                modalHeadDesc: '',
+                reviewModalOpen: false,
+                reviewBill: null,
+                selectionMode: false,
+                selectedIds: [],
+                get allRowsSelected() {
+                    return allPageIds.length > 0 && allPageIds.every(id => this.selectedIds.includes(id));
+                },
+                toggleRow(id, checked) {
+                    const numId = Number(id);
+                    if (checked) {
+                        if (!this.selectedIds.includes(numId)) this.selectedIds = [...this.selectedIds, numId];
+                    } else {
+                        this.selectedIds = this.selectedIds.filter(x => x !== numId);
+                    }
+                },
+                toggleAllRows(checked) {
+                    this.selectedIds = checked ? [...allPageIds] : [];
+                },
+                handleBulkDeleteClick() {
+                    if (!this.selectionMode) {
+                        this.selectionMode = true;
+                        this.selectedIds = [];
+                        return;
+                    }
+                    if (this.selectedIds.length === 0) {
+                        this.selectionMode = false;
+                        return;
+                    }
+                    const count = this.selectedIds.length;
+                    const form = document.getElementById('dbr-bulk-delete-form');
+                    if (window.openConfirmDeleteModal && form) {
+                        window.openConfirmDeleteModal(
+                            'Are you sure you want to delete ' + count + ' selected bill(s)?',
+                            () => form.submit()
+                        );
+                    }
+                },
+                openDispatchModal(bill) {
+                    this.modalBillId = bill.id;
+                    this.modalBillNo = bill.bill_number;
+                    this.modalCreateDate = bill.create_date || '';
+                    this.modalDispatchDate = bill.dispatch_date || '{{ date('Y-m-d') }}';
+                    this.modalRemarks = bill.remarks || '';
+                    this.modalQuarter = bill.quarter || '1st Qtr';
+                    this.modalHeadCode = bill.head_code || '';
+                    this.modalHeadDesc = bill.head_description || '';
+                    this.editModalOpen = true;
+                },
+                openReviewModal(billPayload) {
+                    this.reviewBill = billPayload;
+                    this.reviewModalOpen = true;
+                }
+            };
+        }
+
         function validateDateRangeFilter(e) {
             const f = document.getElementById('filter_date_from')?.value;
             const t = document.getElementById('filter_date_to')?.value;

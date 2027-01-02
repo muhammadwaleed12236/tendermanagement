@@ -295,6 +295,15 @@
         <text x="16" y="21.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0B2863" font-family="Inter, Arial, sans-serif">Aa</text>
         @break
 
+    @case('popup_language')
+        <ellipse cx="16" cy="28.2" rx="10" ry="1.8" fill="#021236" opacity="0.28"/>
+        <rect x="3.8" y="4.5" width="16.5" height="14.5" rx="3.8" fill="url(#qa3dWhite)" stroke="#FFFFFF" stroke-width="0.9"/>
+        <path d="M7.5 18.8l-.6 3.5 3.6-2.4z" fill="url(#qa3dWhite)"/>
+        <text x="12" y="14.4" text-anchor="middle" font-size="8.2" font-weight="900" fill="#0B2863" font-family="Inter, Arial, sans-serif">EN</text>
+        <rect x="11.8" y="12.2" width="16.5" height="14.2" rx="3.8" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="0.9"/>
+        <text x="20" y="21.8" text-anchor="middle" font-size="7.8" font-weight="900" fill="#0B2863" font-family="Inter, Arial, sans-serif">UR</text>
+        @break
+
     @case('data_backup')
         <ellipse cx="16" cy="28" rx="9.8" ry="1.9" fill="#021236" opacity="0.28"/>
         <path d="M6 18.5v5c0 2 4.5 3.6 10 3.6s10-1.6 10-3.6v-5" fill="url(#qa3dSky)" stroke="#FFFFFF" stroke-width="0.6"/>

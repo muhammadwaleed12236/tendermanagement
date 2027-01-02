@@ -187,10 +187,31 @@
 
             <!-- Bills Registry Table -->
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                @if((Auth::user()?->isAdmin() || Auth::user()?->hasPermission('bills.delete')) && $bills->count() > 0)
+                    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-600">{{ number_format($bills->total()) }} Total Bills</span>
+                        <button type="button"
+                                class="erp-bulk-del-btn"
+                                style="height:32px;padding:0 12px;font-size:12px;"
+                                data-erp-bulk-btn
+                                data-target="#billsRegistryTable"
+                                data-action="{{ route('bills.bulk-destroy') }}"
+                                data-param="bill_ids[]"
+                                data-label="bill(s)">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span class="erp-bulk-btn-label">Bulk Delete</span>
+                        </button>
+                    </div>
+                @endif
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table id="billsRegistryTable" class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 tracking-wider">
+                                @if((Auth::user()?->isAdmin() || Auth::user()?->hasPermission('bills.delete')) && $bills->count() > 0)
+                                    <th class="erp-bulk-cell p-4 text-center" style="display:none;width:42px;">
+                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                    </th>
+                                @endif
                                 <th class="p-4">Bill #</th>
                                 <th class="p-4">Head of Account</th>
                                 <th class="p-4">Head of Account Description</th>
@@ -205,6 +226,11 @@
                         <tbody class="divide-y divide-slate-100 text-sm">
                             @forelse($bills as $bill)
                                 <tr class="hover:bg-slate-50/50 transition">
+                                    @if((Auth::user()?->isAdmin() || Auth::user()?->hasPermission('bills.delete')) && $bills->count() > 0)
+                                        <td class="erp-bulk-cell p-4 text-center" style="display:none;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $bill->id }}">
+                                        </td>
+                                    @endif
                                     <td class="p-4 font-mono font-bold text-slate-800">
                                         <a href="{{ route('bills.show', $bill) }}" class="text-indigo-600 hover:underline">
                                             {{ $bill->bill_number }}
@@ -402,7 +428,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="9" class="p-12 text-center text-slate-500">
+                                    <td data-base-colspan="9" colspan="9" class="p-12 text-center text-slate-500">
                                         No bills or invoices match the selected criteria.
                                     </td>
                                 </tr>

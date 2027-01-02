@@ -207,6 +207,9 @@
                                             @endif
                                         </a>
                                     @endif
+                                    @if($navUser->isAdmin() || $navUser->hasPermission('settings.popup_language'))
+                                        <a href="{{ route('settings.popup-language') }}" class="block px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#0B2863] hover:bg-blue-50 no-underline">Popup Language Setting</a>
+                                    @endif
                                     @if($navUser->isAdmin() || $navUser->hasPermission('settings.dashboard_widgets'))
                                         <a href="{{ route('settings.dashboard-widgets') }}" class="block px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#0B2863] hover:bg-blue-50 no-underline">Dashboard Widgets Setup</a>
                                     @endif

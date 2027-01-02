@@ -13,6 +13,8 @@ use App\Models\Tender;
 use App\Models\Todo;
 use App\Services\DashboardWidgetService;
 use App\Services\ErpThemeService;
+use App\Services\KarachiWeatherService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -149,6 +151,8 @@ class DashboardController extends Controller
             'recentAdvances' => $recentAdvances,
         ]);
 
+        $liveWeather = app(KarachiWeatherService::class)->current();
+
         return view('dashboard', compact(
             'user',
             'todosStats',
@@ -159,7 +163,14 @@ class DashboardController extends Controller
             'quickAccessButtons',
             'quickAccessCatalog',
             'canCustomizeQuickAccess',
-            'bottomWidgets'
+            'bottomWidgets',
+            'liveWeather'
         ));
+    }
+
+    public function liveWeather(Request $request, KarachiWeatherService $weatherService)
+    {
+        $forceRefresh = $request->boolean('refresh');
+        return response()->json($weatherService->current($forceRefresh));
     }
 }

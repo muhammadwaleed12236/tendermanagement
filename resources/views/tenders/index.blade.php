@@ -1,10 +1,9 @@
 <x-app-layout>
     @php
         $kpiTotalTenders = $totalCount ?? ($totalTenderCreated ?? 0);
-        $kpiWon = $wonCount ?? 0;
+        $kpiInterested = $totalInterested ?? 0;
+        $kpiNotInterested = $totalNotInterested ?? 0;
         $kpiInProcess = $inProgressCount ?? ($totalActiveTender ?? 0);
-        $kpiNotAwarded = $lostCount ?? 0;
-        $kpiContracts = $contractsCount ?? $kpiWon;
 
         $eventSource = isset($calendarTenders) ? $calendarTenders : collect($tenders->items());
         $calendarEvents = $eventSource->flatMap(function ($tender) {
@@ -274,23 +273,23 @@
 
         @media (min-width: 900px) {
             .tr-kpi-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
-        @media (min-width: 1160px) {
+        @media (min-width: 1024px) {
             .tr-kpi-grid {
-                grid-template-columns: repeat(5, minmax(0, 1fr));
+                grid-template-columns: repeat(4, minmax(0, 1fr));
             }
         }
-        @media (min-width: 1160px) and (max-width: 1480px) {
+        @media (min-width: 1024px) and (max-width: 1480px) {
             .tr-kpi-grid {
-                gap: 10px;
+                gap: 12px;
             }
             .tr-kpi-card {
-                padding: 11px 11px 18px !important;
-                gap: 9px !important;
-                border-radius: 16px !important;
+                padding: 13px 13px 20px !important;
+                gap: 11px !important;
+                border-radius: 18px !important;
             }
         }
 
@@ -443,7 +442,7 @@
         .tr-filter-bar {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 10px;
+            gap: 8px;
             align-items: center;
         }
 
@@ -455,7 +454,7 @@
 
         @media (min-width: 1120px) {
             .tr-filter-bar {
-                grid-template-columns: 2.15fr 1.1fr 0.95fr 1.3fr auto auto;
+                grid-template-columns: minmax(150px, 1.45fr) minmax(110px, 0.9fr) minmax(100px, 0.85fr) minmax(190px, 1.15fr) auto auto auto;
             }
         }
 
@@ -1467,7 +1466,7 @@
 
 
 
-                <!-- 2. Five KPI Summary Cards (Locked Master PDF Curved Wave Design) -->
+                <!-- 2. Four KPI Summary Cards (Locked Master PDF Curved Wave Design) -->
                 <div class="tr-kpi-grid">
                     <!-- Total Tenders (07. Midnight Navy) -->
                     <div class="tr-kpi-card tr-kpi-blue">
@@ -1485,19 +1484,35 @@
                         </svg>
                     </div>
 
-                    <!-- Awarded / Won (10. Forest Green) -->
+                    <!-- Interested (10. Forest Green) -->
                     <div class="tr-kpi-card tr-kpi-green">
                         <div class="tr-kpi-icon-box" aria-hidden="true">
-                            <i class="fa-solid fa-trophy"></i>
+                            <i class="fa-solid fa-thumbs-up"></i>
                         </div>
                         <div class="tr-kpi-content">
-                            <div class="tr-kpi-label">Awarded / Won</div>
-                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiWon ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                            <div class="tr-kpi-desc">Approved Bids</div>
+                            <div class="tr-kpi-label">Interested</div>
+                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiInterested ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                            <div class="tr-kpi-desc">Marked Interested</div>
                         </div>
                         <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/>
                             <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>
+                        </svg>
+                    </div>
+
+                    <!-- Not Interested (05. Burgundy) -->
+                    <div class="tr-kpi-card tr-kpi-red">
+                        <div class="tr-kpi-icon-box" aria-hidden="true">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </div>
+                        <div class="tr-kpi-content">
+                            <div class="tr-kpi-label">Not Interested</div>
+                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiNotInterested ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                            <div class="tr-kpi-desc">Skipped / Declined</div>
+                        </div>
+                        <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F3C5D2" fill-opacity="0.65"/>
+                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F3C5D2" fill-opacity="0.95"/>
                         </svg>
                     </div>
 
@@ -1514,38 +1529,6 @@
                         <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.65"/>
                             <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.95"/>
-                        </svg>
-                    </div>
-
-                    <!-- Not Awarded (05. Burgundy) -->
-                    <div class="tr-kpi-card tr-kpi-red">
-                        <div class="tr-kpi-icon-box" aria-hidden="true">
-                            <i class="fa-solid fa-circle-xmark"></i>
-                        </div>
-                        <div class="tr-kpi-content">
-                            <div class="tr-kpi-label">Not Awarded</div>
-                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiNotAwarded ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                            <div class="tr-kpi-desc">Closed / Missed</div>
-                        </div>
-                        <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F3C5D2" fill-opacity="0.65"/>
-                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F3C5D2" fill-opacity="0.95"/>
-                        </svg>
-                    </div>
-
-                    <!-- Contracts (01. Royal Purple) -->
-                    <div class="tr-kpi-card tr-kpi-purple">
-                        <div class="tr-kpi-icon-box" aria-hidden="true">
-                            <i class="fa-solid fa-handshake"></i>
-                        </div>
-                        <div class="tr-kpi-content">
-                            <div class="tr-kpi-label">Contracts</div>
-                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiContracts ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                            <div class="tr-kpi-desc">Signed Contracts</div>
-                        </div>
-                        <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#E2CCFA" fill-opacity="0.65"/>
-                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#E2CCFA" fill-opacity="0.95"/>
                         </svg>
                     </div>
                 </div>
@@ -1647,13 +1630,31 @@
                         <i class="fa-solid fa-rotate-left" style="font-size:13.5px;" aria-hidden="true"></i>
                         <span>Reset</span>
                     </a>
+
+                    @if(Auth::check() && Auth::user()->isAdmin() && $tenders->count() > 0)
+                        <button type="button"
+                                class="erp-bulk-del-btn"
+                                style="height:40px;"
+                                data-erp-bulk-btn
+                                data-target="#tendersRegisterTable"
+                                data-action="{{ route('tenders.bulk-destroy') }}"
+                                data-label="tender(s)">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span class="erp-bulk-btn-label">Bulk Delete</span>
+                        </button>
+                    @endif
                 </form>
 
                 <!-- 4. Desktop 9-Column Register Table (Locked Master PDF Styling) -->
                 <div class="tr-table-wrap">
-                    <table class="tr-table">
+                    <table id="tendersRegisterTable" class="tr-table">
                         <thead>
                             <tr>
+                                @if(Auth::check() && Auth::user()->isAdmin() && $tenders->count() > 0)
+                                    <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                    </th>
+                                @endif
                                 <th style="white-space: nowrap;">Sr. No.</th>
                                 <th style="white-space: nowrap;">Tender No.</th>
                                 <th style="white-space: nowrap;">Reference Code</th>
@@ -1801,6 +1802,11 @@
                                     ];
                                 @endphp
                                 <tr>
+                                    @if(Auth::check() && Auth::user()->isAdmin() && $tenders->count() > 0)
+                                        <td class="erp-bulk-cell" style="display:none;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $tender->id }}">
+                                        </td>
+                                    @endif
                                     <!-- 1. S. No. (01, 02, 03) -->
                                     <td style="text-align: center; font-weight: 500;">
                                         {{ $rowNum }}
@@ -1920,7 +1926,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="9" style="padding: 40px 16px; text-align: center; color: #4f6b95;">
+                                    <td data-base-colspan="9" colspan="9" style="padding: 40px 16px; text-align: center; color: #4f6b95;">
                                         <div style="font-size: 14px; font-weight: 700; color: #0b2863;">No tenders found
                                         </div>
                                         <div style="font-size: 12px; margin-top: 4px;">Click "Create New Tender" to register

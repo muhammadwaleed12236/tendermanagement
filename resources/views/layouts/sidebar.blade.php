@@ -34,6 +34,7 @@
     $sbPendingTodosCount = $sbTodos ? \App\Models\Todo::pending()->count() : 0;
     $sbCanColorTheme = $sbUser && $sbUser->hasPermission('settings.color_theme');
     $sbCanFontSystem = $sbUser && $sbUser->hasPermission('settings.font_system');
+    $sbCanPopupLanguage = $sbUser && ($sbUser->isAdmin() || $sbUser->hasPermission('settings.popup_language'));
     $sbCanBackup = $sbUser && $sbUser->hasPermission('settings.backup');
     $sbCanCompanyProfile = $sbUser && $sbUser->hasPermission('company.profile');
 
@@ -214,7 +215,7 @@
                         </span>
                         <span class="erp-flyout-head-title">Tender Management</span>
                     </div>
-                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu">&times;</button>
+                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                 </div>
                 <div class="erp-flyout-body">
                     @if($sbTendersCreate)
@@ -273,7 +274,7 @@
                         </span>
                         <span class="erp-flyout-head-title">e-PADS 2.0 Management</span>
                     </div>
-                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu">&times;</button>
+                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                 </div>
                 <div class="erp-flyout-body">
                     @if($sbEpadsManage)
@@ -314,7 +315,7 @@
                         </span>
                         <span class="erp-flyout-head-title">Billing &amp; Cheques</span>
                     </div>
-                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu">&times;</button>
+                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                 </div>
                 <div class="erp-flyout-body is-compact">
                     @if($sbBillsCreate)
@@ -418,7 +419,7 @@
                         </span>
                         <span class="erp-flyout-head-title">Budget &amp; Finance</span>
                     </div>
-                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu">&times;</button>
+                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                 </div>
                 <div class="erp-flyout-body">
                     @if($sbDepts)
@@ -470,7 +471,7 @@
                         </span>
                         <span class="erp-flyout-head-title">Master Data Management</span>
                     </div>
-                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu">&times;</button>
+                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                 </div>
                 <div class="erp-flyout-body">
                     @if($sbCompanies)
@@ -540,7 +541,7 @@
                         </span>
                         <span class="erp-flyout-head-title">Advance Payment</span>
                     </div>
-                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu">&times;</button>
+                    <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
                 </div>
                 <div class="erp-flyout-body">
                     <a href="{{ route('advance-payments.dashboard') }}" class="erp-flyout-item {{ request()->routeIs('advance-payments.dashboard') ? 'is-sub-active' : '' }}">
@@ -599,7 +600,7 @@
                     </span>
                     <span class="erp-flyout-head-title">System Settings</span>
                 </div>
-                <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu">&times;</button>
+                <button type="button" @click="closeFlyout()" class="erp-flyout-close" aria-label="Close menu"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
             </div>
             <div class="erp-flyout-body">
                 @if($sbCanColorTheme || ($sbUser && $sbUser->isAdmin()))
@@ -628,6 +629,15 @@
                         @if(!$sbCanFontSystem)
                             <i class="fa-solid fa-lock text-xs text-amber-600 ml-auto shrink-0"></i>
                         @endif
+                    </a>
+                @endif
+                @if($sbCanPopupLanguage)
+                    <a href="{{ route('settings.popup-language') }}" class="erp-flyout-item {{ request()->routeIs('settings.popup-language*') ? 'is-sub-active' : '' }}">
+                        <span class="erp-flyout-ico">
+                            <i class="fa-solid fa-language" aria-hidden="true"></i>
+                        </span>
+                        <span class="erp-flyout-sep"></span>
+                        <span class="erp-flyout-label">Popup Language Setting</span>
                     </a>
                 @endif
                 @if(($sbUser && ($sbUser->isAdmin() || $sbUser->hasPermission('settings.dashboard_widgets'))))

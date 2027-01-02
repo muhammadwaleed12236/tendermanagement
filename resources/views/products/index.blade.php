@@ -340,13 +340,24 @@
         }
         .pic-search-wrap {
             position: relative;
-            flex: 1;
-            min-width: 240px;
+            flex: 1 1 240px;
+            min-width: 220px;
+        }
+        .pic-search-ico {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94A3B8;
+            font-size: 13px;
+            pointer-events: none;
+            line-height: 1;
+            z-index: 2;
         }
         .pic-search-input {
             width: 100%;
             height: 38px;
-            padding: 0 12px 0 36px;
+            padding: 0 12px 0 38px !important;
             border: 1.5px solid #9DC0EC;
             border-radius: 9px;
             font-size: 12.5px;
@@ -947,7 +958,7 @@
                     </template>
 
                     <div class="pic-search-wrap">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <i class="fa-solid fa-magnifying-glass pic-search-ico" aria-hidden="true"></i>
                         <input type="text"
                                name="search"
                                value="{{ $search }}"
@@ -983,6 +994,19 @@
                         <span>Search</span>
                     </button>
 
+                    @if((Auth::user()?->isAdmin() || Auth::user()?->hasPermission('products.manage')) && $products->count() > 0)
+                        <button type="button"
+                                class="erp-bulk-del-btn"
+                                style="height:38px;"
+                                data-erp-bulk-btn
+                                data-target="#picCatalogTable"
+                                data-action="{{ route('products.bulk-destroy') }}"
+                                data-label="product(s)">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span class="erp-bulk-btn-label">Bulk Delete</span>
+                        </button>
+                    @endif
+
                     @if($search !== '' || $selectedHead !== '' || $selectedCategory !== '' || $selectedUnit !== '' || !empty($colFilters) || $sortBy !== '')
                         <a href="{{ route('products.index') }}" class="pic-btn-reset-top">
                             <i class="fa-solid fa-rotate-left text-xs"></i>
@@ -994,9 +1018,14 @@
                 <!-- Separated Rounded Catalog Table -->
                 <div class="pic-table-outer">
                     <div class="tr-table-wrap">
-                        <table class="pic-table">
+                        <table id="picCatalogTable" class="pic-table">
                             <thead>
                                 <tr>
+                                    @if((Auth::user()?->isAdmin() || Auth::user()?->hasPermission('products.manage')) && $products->count() > 0)
+                                        <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                        </th>
+                                    @endif
                                     <th style="width: 72px; white-space: nowrap;">Sr. No.</th>
                                     @php
                                         $catCols = [
@@ -1042,6 +1071,11 @@
                                         $unitFormatted = $prod->unit ?: 'Nos';
                                     @endphp
                                     <tr>
+                                        @if((Auth::user()?->isAdmin() || Auth::user()?->hasPermission('products.manage')) && $products->count() > 0)
+                                            <td class="erp-bulk-cell" style="display:none;">
+                                                <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $prod->id }}">
+                                            </td>
+                                        @endif
                                         <td class="font-bold text-slate-600 whitespace-nowrap">{{ str_pad((string) $sno, 2, '0', STR_PAD_LEFT) }}</td>
 
                                         <td>
@@ -1113,7 +1147,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" style="padding: 36px 16px; color: #64748b;">
+                                        <td data-base-colspan="8" colspan="8" style="padding: 36px 16px; color: #64748b;">
                                             <i class="fa-solid fa-box-open text-2xl text-slate-300 mb-2 block"></i>
                                             <div class="font-bold text-slate-600">No catalog products found.</div>
                                             <div class="text-xs text-slate-500 mt-1">Click "+ Add Product" or "Bulk Import" above to populate the catalog.</div>
@@ -1423,7 +1457,7 @@
                 <form method="POST"
                       action="{{ route('products.import') }}"
                       enctype="multipart/form-data"
-                      @submit="return validateBulkSubmit($event)">
+                      @submit="validateBulkSubmit($event)">
                     @csrf
 
                     <div class="p-5">

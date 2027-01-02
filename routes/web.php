@@ -24,6 +24,7 @@ Route::get('/', function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/auth/session-status', fn () => response()->json(['active' => true]))->name('auth.session-status');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/weather', [DashboardController::class, 'liveWeather'])->name('dashboard.weather');
 
     // Departments & Budget Management
     Route::middleware(['permission:departments.view|departments.manage'])->group(function () {
@@ -46,6 +47,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/department-budget-allocations/{department}', [DepartmentBudgetAllocationController::class, 'update'])->name('department-budgets.update');
         Route::post('/budget-releases', [\App\Http\Controllers\BudgetReleaseController::class, 'store'])->name('releases.store');
         Route::post('/departments/{department}/releases', [\App\Http\Controllers\BudgetReleaseController::class, 'store'])->name('departments.releases.store');
+        Route::post('/releases/bulk-delete', [\App\Http\Controllers\BudgetReleaseController::class, 'bulkDestroy'])->name('releases.bulk-destroy');
         Route::delete('/releases/{release}', [\App\Http\Controllers\BudgetReleaseController::class, 'destroy'])->name('releases.destroy');
         Route::post('/departments/{department}/budget-heads', [\App\Http\Controllers\DepartmentBudgetHeadController::class, 'store'])->name('departments.budget-heads.store');
         Route::put('/budget-heads/{budgetHead}', [\App\Http\Controllers\DepartmentBudgetHeadController::class, 'update'])->name('budget-heads.update');
@@ -81,6 +83,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/tenders/{tender}/release-bid-security', [TenderController::class, 'releaseBidSecurity'])->name('tenders.release-bid-security');
         Route::post('/tenders/{tender}/performance-security', [TenderController::class, 'updatePerformanceSecurity'])->name('tenders.performance-security');
         Route::post('/tenders/{tender}/descriptions', [TenderController::class, 'updateDescriptions'])->name('tenders.descriptions.update');
+        Route::post('/tenders/bulk-delete', [TenderController::class, 'bulkDestroy'])->name('tenders.bulk-destroy');
         Route::delete('/tenders/{tender}', [TenderController::class, 'destroy'])->name('tenders.destroy');
     });
     Route::prefix('tender-sales-purchase')->name('tsp.')->middleware(['auth', 'permission:tsp.manage'])->group(function () {
@@ -129,6 +132,7 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/epads/{epad}/ref', [EpadController::class, 'updateRef'])->name('epads.update-ref');
         Route::patch('/epads/{epad}/status', [EpadController::class, 'updateStatus'])->name('epads.update-status');
         Route::delete('/epads/{epad}/attachments/{attachment}', [EpadController::class, 'destroyAttachment'])->name('epads.attachments.destroy');
+        Route::post('/epads/bulk-delete', [EpadController::class, 'bulkDestroy'])->name('epads.bulk-destroy');
         Route::delete('/epads/{epad}', [EpadController::class, 'destroy'])->name('epads.destroy');
     });
     Route::middleware(['permission:epads.view|epads.manage'])->group(function () {
@@ -169,6 +173,7 @@ Route::middleware(['auth'])->group(function () {
     });
     Route::patch('/bills/{bill}/status', [BillController::class, 'updateStatus'])->middleware(['permission:bills.status|bills.edit'])->name('bills.status');
     Route::delete('/bills/{bill}', [BillController::class, 'destroy'])->middleware(['permission:bills.delete'])->name('bills.destroy');
+    Route::post('/bills/bulk-delete', [BillController::class, 'bulkDestroy'])->middleware(['permission:bills.delete'])->name('bills.bulk-destroy');
     Route::middleware(['permission:bills.view|bills.create|bills.edit'])->group(function () {
         Route::get('/bills', [BillController::class, 'index'])->name('bills.index');
         Route::get('/bills/ready-to-print', [BillController::class, 'readyToPrint'])->name('bills.ready-to-print');
@@ -249,6 +254,7 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/cheques/backup/{filename}', [\App\Http\Controllers\ChequeController::class, 'deleteBackup'])->name('cheques.backup.destroy');
         Route::delete('/cheques/agpr-group', [\App\Http\Controllers\ChequeController::class, 'destroyAgprGroup'])->name('cheques.agpr.destroy-group');
         Route::delete('/cheques/agpr/{entry}', [\App\Http\Controllers\ChequeController::class, 'destroyAgprEntry'])->name('cheques.agpr.destroy');
+        Route::post('/cheques/batches/bulk-delete', [\App\Http\Controllers\ChequeController::class, 'bulkDestroyBatches'])->name('cheques.batches.bulk-destroy');
         Route::delete('/cheques/batches/{batch}', [\App\Http\Controllers\ChequeController::class, 'destroyBatch'])->name('cheques.batch.destroy');
         Route::delete('/cheques/{cheque}', [\App\Http\Controllers\ChequeController::class, 'destroy'])->name('cheques.destroy');
     });
@@ -266,6 +272,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['permission:products.manage'])->group(function () {
         Route::post('/products', [\App\Http\Controllers\ProductController::class, 'store'])->name('products.store');
         Route::put('/products/{product}', [\App\Http\Controllers\ProductController::class, 'update'])->name('products.update');
+        Route::post('/products/bulk-delete', [\App\Http\Controllers\ProductController::class, 'bulkDestroy'])->name('products.bulk-destroy');
         Route::delete('/products/{product}', [\App\Http\Controllers\ProductController::class, 'destroy'])->name('products.destroy');
         Route::post('/product-categories', [\App\Http\Controllers\ProductController::class, 'storeCategory'])->name('product-categories.store');
     });
@@ -372,6 +379,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/expenses/categories', [\App\Http\Controllers\ExpenseController::class, 'categories'])->name('expenses.categories');
     Route::post('/expenses/categories', [\App\Http\Controllers\ExpenseController::class, 'storeCategory'])->name('expenses.categories.store');
     Route::delete('/expenses/categories/{category}', [\App\Http\Controllers\ExpenseController::class, 'destroyCategory'])->name('expenses.categories.destroy');
+    Route::post('/expenses/bulk-delete', [\App\Http\Controllers\ExpenseController::class, 'bulkDestroy'])->name('expenses.bulk-destroy');
     Route::resource('expenses', \App\Http\Controllers\ExpenseController::class);
 
     // Expenses Module (Integrated 5-category Expense Management, Reminders, Cost Center & Cash Flow)
@@ -407,6 +415,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/{category}/{expense}/freeze', [\App\Http\Controllers\ExpenseModuleController::class, 'toggleFreeze'])->name('freeze');
         Route::post('/{category}/{expense}/cancel', [\App\Http\Controllers\ExpenseModuleController::class, 'cancelRecord'])->name('cancel');
         Route::put('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'update'])->name('update');
+        Route::post('/{category}/bulk-delete', [\App\Http\Controllers\ExpenseModuleController::class, 'bulkDestroy'])->name('bulk-destroy');
         Route::delete('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'destroy'])->name('destroy');
     });
 
@@ -446,6 +455,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/register/sample-template', [AdvancePaymentController::class, 'downloadImportTemplate'])->name('bulk-import.template');
             Route::get('/transactions/{transaction}/edit', [AdvancePaymentController::class, 'editTransaction'])->name('transactions.edit');
             Route::put('/transactions/{transaction}', [AdvancePaymentController::class, 'update'])->name('transactions.update');
+            Route::post('/transactions/bulk-delete', [AdvancePaymentController::class, 'bulkDestroyTransactions'])->name('transactions.bulk-destroy');
             Route::delete('/transactions/{transaction}', [AdvancePaymentController::class, 'destroy'])->name('transactions.destroy');
             Route::post('/ledger', [AdvancePaymentController::class, 'storeLedger'])->name('ledger.store');
             Route::get('/receive-payment/create', [AdvancePaymentController::class, 'createPayment'])->name('receive-payment.create');
@@ -497,6 +507,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/settings/font-system/restore', [\App\Http\Controllers\FontSettingsController::class, 'restoreDefault'])->name('settings.font-system.restore');
     Route::post('/settings/font-system/upload-font', [\App\Http\Controllers\FontSettingsController::class, 'uploadFont'])->name('settings.font-system.upload');
     Route::delete('/settings/font-system/delete-font/{slug}', [\App\Http\Controllers\FontSettingsController::class, 'deleteUploadedFont'])->name('settings.font-system.delete-font');
+
+    // Popup Language Setting (English <-> Roman Urdu)
+    Route::get('/settings/popup-language', [\App\Http\Controllers\PopupLanguageSettingsController::class, 'index'])->name('settings.popup-language');
+    Route::post('/settings/popup-language/save', [\App\Http\Controllers\PopupLanguageSettingsController::class, 'save'])->name('settings.popup-language.save');
 
     // Dashboard 4-Box Widgets Customization Setup
     Route::get('/settings/dashboard-widgets', [\App\Http\Controllers\DashboardWidgetController::class, 'index'])->name('settings.dashboard-widgets');

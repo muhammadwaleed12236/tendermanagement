@@ -104,9 +104,14 @@
 
                             {{-- Register Table (Zero horizontal scrollbar, dynamic column sizing) --}}
                             <div class="adv-table-wrap">
-                                <table class="adv-table adv-table-compact">
+                                <table id="advRegisterTable" class="adv-table adv-table-compact">
                                     <thead>
                                         <tr>
+                                            @if($canDelete && $transactions->count() > 0)
+                                                <th class="erp-bulk-cell" style="display:none;width:36px;">
+                                                    <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                                </th>
+                                            @endif
                                             <th style="width:44px;white-space:nowrap;">Sr. No.</th>
                                             <th style="width:76px;">Date</th>
                                             <th>Contact Person</th>
@@ -128,6 +133,11 @@
                                                 $regRefLink = \App\Models\AdvanceTransaction::resolveReferenceLink($tx);
                                             @endphp
                                             <tr>
+                                                @if($canDelete && $transactions->count() > 0)
+                                                    <td class="erp-bulk-cell" style="display:none;">
+                                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $tx->id }}">
+                                                    </td>
+                                                @endif
                                                 <td style="font-weight:700;white-space:nowrap;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
                                                 <td style="white-space:nowrap;">{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}</td>
                                                 <td style="font-weight:700;color:#0B2863;">{{ $tx->display_contact_person }}</td>
@@ -184,17 +194,31 @@
                                                 </td>
                                             </tr>
                                         @empty
-                                            <tr><td colspan="12" style="text-align:center;padding:34px;color:#64748b;">No matching advance register records found.</td></tr>
+                                            <tr><td data-base-colspan="12" colspan="12" style="text-align:center;padding:34px;color:#64748b;">No matching advance register records found.</td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>
                             </div>
 
                             {{-- Footer Totals & Lock PDF Pagination --}}
-                            <div class="adv-totals-pills" style="justify-content:flex-end;">
-                                <span class="adv-tot-chip adv-tot-debit">Total Debit: PKR {{ number_format($filteredDebit, 2) }}</span>
-                                <span class="adv-tot-chip adv-tot-credit">Total Credit: PKR {{ number_format($filteredCredit, 2) }}</span>
-                                <span class="adv-tot-chip adv-tot-out">Outstanding: PKR {{ number_format($filteredOutstanding, 2) }}</span>
+                            <div class="adv-totals-pills" style="justify-content:space-between;align-items:center;">
+                                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                                    <span class="adv-tot-chip adv-tot-debit">Total Debit: PKR {{ number_format($filteredDebit, 2) }}</span>
+                                    <span class="adv-tot-chip adv-tot-credit">Total Credit: PKR {{ number_format($filteredCredit, 2) }}</span>
+                                    <span class="adv-tot-chip adv-tot-out">Outstanding: PKR {{ number_format($filteredOutstanding, 2) }}</span>
+                                </div>
+                                @if($canDelete && $transactions->count() > 0)
+                                    <button type="button"
+                                            class="erp-bulk-del-btn"
+                                            style="height:34px;padding:0 13px;font-size:12px;"
+                                            data-erp-bulk-btn
+                                            data-target="#advRegisterTable"
+                                            data-action="{{ route('advance-payments.transactions.bulk-destroy') }}"
+                                            data-label="entry(s)">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        <span class="erp-bulk-btn-label">Bulk Delete</span>
+                                    </button>
+                                @endif
                             </div>
 
                             <x-erp-pagination :paginator="$transactions" label="entries" />

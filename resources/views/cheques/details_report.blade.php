@@ -71,7 +71,7 @@
             flex: 1 1 auto;
             display: flex;
             flex-direction: column;
-            border: 1.5px solid #DDD6FE;
+            border: 1.5px solid #BFDBFE;
             border-radius: 10px;
             overflow: hidden;
             background: #FFFFFF;
@@ -179,7 +179,7 @@
                                 <input type="radio" name="report_type" value="department_copy" x-model="activeTab" {{ $reportType === 'department_copy' ? 'checked' : '' }}>
                                 <span>Department Copy (Sheet-1)</span>
                             </label>
-                            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#6D28D9;">
+                            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#0B2863;">
                                 <input type="radio" name="report_type" value="office_record" x-model="activeTab" {{ $reportType === 'office_record' ? 'checked' : '' }}>
                                 <span>Office Record (Sheet-2)</span>
                             </label>
@@ -327,11 +327,11 @@
                          SHEET 2 TABLE: OFFICE RECORD (EXACT EXCEL PROFIT LEDGER COLUMNS)
                          ========================================================= -->
                     <div x-show="activeTab === 'combined' || activeTab === 'office_record'" class="chq-sheet-subcard">
-                        <div class="chq-sheet-subbar" style="background:linear-gradient(90deg,#F5F3FF 0%,#F8FAFC 100%);">
-                            <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#5B21B6;">
+                        <div class="chq-sheet-subbar" style="background:linear-gradient(90deg,#EFF6FF 0%,#F8FAFC 100%);">
+                            <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#0B2863;">
                                 <i class="fa-solid fa-folder-open"></i>
                                 <span>Office Record (Sheet-2) &mdash; Cheque Details &amp; Vendor Profit</span>
-                                <span style="padding:1px 8px;border-radius:9999px;background:#EDE9FE;border:1px solid #C4B5FD;font-size:11px;">{{ $summaryS2['count'] }} Rows</span>
+                                <span style="padding:1px 8px;border-radius:9999px;background:#DBEAFE;border:1px solid #93C5FD;font-size:11px;">{{ $summaryS2['count'] }} Rows</span>
                             </div>
                         </div>
                         <div class="p-2.5">

@@ -163,8 +163,8 @@
             overflow: hidden;
         }
         .chq-section-card.is-purple {
-            border-color: #7C3AED;
-            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.10);
+            border-color: #1565C0;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
         }
         .chq-section-bar,
         .chq-section-bar-purple,
@@ -182,8 +182,8 @@
             min-height: 46px;
         }
         .chq-section-bar-purple {
-            background: #FAF5FF;
-            border-bottom-color: #7C3AED;
+            background: #F5F8FE;
+            border-bottom-color: #1565C0;
         }
         .chq-tab-wrap {
             display: flex;
@@ -223,8 +223,8 @@
             flex: 0 0 auto;
         }
         .chq-tab-pill.is-blue { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); }
-        .chq-tab-pill.is-purple { background: linear-gradient(90deg, #5900B8 0%, #7C3AED 100%); }
-        .chq-tab-pill.is-purple .chq-tab-ico { color: #7C3AED; }
+        .chq-tab-pill.is-purple { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); }
+        .chq-tab-pill.is-purple .chq-tab-ico { color: #0866D9; }
         .chq-tab-pill.is-navy { background: linear-gradient(90deg, #0B2863 0%, #1565C0 100%); }
         .chq-tab-pill.is-navy .chq-tab-ico { color: #0B2863; }
         .chq-section-bar > .chq-legacy-tab,
@@ -239,7 +239,7 @@
             clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
         }
         .chq-section-bar-purple > div:first-child:not(.chq-tab-wrap) {
-            background: linear-gradient(90deg, #5900B8 0%, #7C3AED 100%);
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #ffffff;
             padding: 8px 22px 8px 16px;
             display: inline-flex;
@@ -318,10 +318,10 @@
             box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
         }
         .chq-sheet-switch-btn.is-active-purple {
-            background: linear-gradient(90deg, #6D28D9 0%, #7C3AED 100%);
+            background: linear-gradient(90deg, #0B2863 0%, #1565C0 100%);
             color: #FFFFFF;
-            border-color: #6D28D9;
-            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.28);
+            border-color: #0B2863;
+            box-shadow: 0 4px 12px rgba(11, 40, 99, 0.28);
         }
         .chq-sheet-switch-badge {
             padding: 1px 7px;
@@ -590,7 +590,7 @@
         .chq-btn-emerald { background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%) !important; }
         .chq-btn-teal { background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%) !important; }
         .chq-btn-blue { background: linear-gradient(180deg, #1e7be5 0%, #0866d9 100%) !important; }
-        .chq-btn-purple { background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%) !important; }
+        .chq-btn-purple { background: linear-gradient(180deg, #1e7be5 0%, #0866d9 100%) !important; }
         .chq-btn-orange { background: linear-gradient(180deg, #ff9800 0%, #ea580c 100%) !important; }
         .chq-btn-amber { background: #f59e0b !important; color: #ffffff !important; }
         .chq-btn-navy { background: linear-gradient(180deg, #173870 0%, #0b2863 100%) !important; }

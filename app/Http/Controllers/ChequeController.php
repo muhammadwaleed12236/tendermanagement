@@ -615,6 +615,13 @@ class ChequeController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
+            $previousLinkedBillIds = Cheque::where('batch_id', $batch->id)
+                ->get(['id', 'bill_id', 'combined_bill_ids'])
+                ->flatMap(fn (Cheque $c) => $c->linkedBillIds())
+                ->unique()
+                ->values()
+                ->all();
+
             ChequeAgprEntry::where('cheque_batch_id', $batch->id)->update([
                 'cheque_batch_id' => null,
                 'reconciliation_status' => 'pending',
@@ -623,6 +630,14 @@ class ChequeController extends Controller
             $this->persistSheetItems($batch, 'department_copy', $sheet1Items);
             $this->persistSheetItems($batch, 'office_record', $sheet2Items);
             $this->syncBatchAdvanceSettlement($batch, $settleAdv, $dept);
+
+            if (!empty($previousLinkedBillIds)) {
+                $stillLinked = array_keys(ChequeReconciliationService::buildSettledBillChequeMap($previousLinkedBillIds));
+                $unlinked = array_diff($previousLinkedBillIds, $stillLinked);
+                if (!empty($unlinked)) {
+                    Bill::whereIn('id', $unlinked)->where('status', 'paid')->update(['status' => 'printed', 'paid_at' => null]);
+                }
+            }
         });
 
         ActivityLog::record(
@@ -692,7 +707,7 @@ class ChequeController extends Controller
     public function downloadAgprTemplate()
     {
         $path = ChequeSpreadsheetService::generateAgprTemplate();
-        return response()->download($path, 'data-from-agpr-template.xlsx', [
+        return response()->download($path, 'data-from-excel-template.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }
@@ -708,7 +723,7 @@ class ChequeController extends Controller
         } else {
             $rawText = (string) $request->input('raw_text', '');
             if (trim($rawText) === '') {
-                return response()->json(['ok' => false, 'message' => 'Paste Excel rows from Data from AGPR or upload a spreadsheet file.'], 422);
+                return response()->json(['ok' => false, 'message' => 'Paste Excel rows or upload a spreadsheet file.'], 422);
             }
             $parsed = ChequeSpreadsheetService::parseAgprRawText($rawText);
         }
@@ -780,7 +795,7 @@ class ChequeController extends Controller
 
         $rawRows = json_decode((string) $request->input('rows_json'), true);
         if (!is_array($rawRows) || empty($rawRows)) {
-            return response()->json(['ok' => false, 'message' => 'No valid AGPR cheque rows supplied.'], 422);
+            return response()->json(['ok' => false, 'message' => 'No valid cheque rows supplied.'], 422);
         }
 
         $dupTokenMap = ChequeReconciliationService::findDuplicateVendorTokens($rawRows);
@@ -867,7 +882,7 @@ class ChequeController extends Controller
         ActivityLog::record(
             action: 'imported',
             module: 'Cheques',
-            description: "Bulk imported {$savedCount} AGPR cheques ({$importBatchCode}), separated department-wise.",
+            description: "Bulk imported {$savedCount} cheques ({$importBatchCode}), separated department-wise.",
             properties: ['import_batch_code' => $importBatchCode, 'saved' => $savedCount, 'skipped' => $skippedCount, 'created_departments' => $createdDepts]
         );
 
@@ -876,7 +891,7 @@ class ChequeController extends Controller
             'saved_count' => $savedCount,
             'skipped_count' => $skippedCount,
             'created_departments' => $createdDepts,
-            'message' => "Imported {$savedCount} AGPR cheques cleanly & separated by Department" . ($skippedCount > 0 ? " ({$skippedCount} duplicate(s) skipped)" : '') . '.',
+            'message' => "Imported {$savedCount} cheques cleanly & separated by Department" . ($skippedCount > 0 ? " ({$skippedCount} duplicate(s) skipped)" : '') . '.',
         ]);
     }
 
@@ -971,7 +986,7 @@ class ChequeController extends Controller
         if (!$hit) {
             return response()->json([
                 'ok' => false,
-                'message' => "No pre-imported AGPR cheque found for Token #{$rawToken}. You can still enter Payment Date and Actual Payment Amount directly.",
+                'message' => "No pre-imported cheque found for Token #{$rawToken}. You can still enter Payment Date and Actual Payment Amount directly.",
             ]);
         }
 
@@ -1035,7 +1050,7 @@ class ChequeController extends Controller
             abort(403, 'Unauthorized.');
         }
         $entry->delete();
-        return back()->with('success', 'AGPR cheque entry removed from queue.');
+        return back()->with('success', 'Cheque entry removed from queue.');
     }
 
     public function destroyAgprGroup(Request $request)
@@ -1053,7 +1068,7 @@ class ChequeController extends Controller
             return back()->with('error', 'No department specified.');
         }
         $deleted = $q->delete();
-        return back()->with('success', "Removed {$deleted} pending AGPR cheque(s) from department queue.");
+        return back()->with('success', "Removed {$deleted} pending cheque(s) from department queue.");
     }
 
     /**
@@ -1871,13 +1886,9 @@ class ChequeController extends Controller
     /**
      * Delete an entire Cheque Batch (and its Sheet-1 + Sheet-2 rows).
      */
-    public function destroyBatch(ChequeBatch $batch)
+    protected function deleteSingleBatch(ChequeBatch $batch): string
     {
-        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('cheques.delete')) {
-            abort(403, 'Unauthorized.');
-        }
-
-        $batchNo = $batch->batch_no;
+        $batchNo = (string) $batch->batch_no;
         DB::transaction(function () use ($batch) {
             $batchCheques = Cheque::where('batch_id', $batch->id)->get(['id', 'bill_id', 'combined_bill_ids']);
             $linkedBillIds = [];
@@ -1905,6 +1916,17 @@ class ChequeController extends Controller
             $batch->delete();
         });
 
+        return $batchNo;
+    }
+
+    public function destroyBatch(ChequeBatch $batch)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('cheques.delete')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $batchNo = $this->deleteSingleBatch($batch);
+
         ActivityLog::record(
             action: 'deleted',
             module: 'Cheques',
@@ -1913,6 +1935,44 @@ class ChequeController extends Controller
         );
 
         return redirect()->route('cheques.list')->with('success', "Batch {$batchNo} deleted successfully.");
+    }
+
+    public function bulkDestroyBatches(Request $request)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('cheques.delete')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $batches = ChequeBatch::whereIn('id', $ids)->get();
+        if ($batches->isEmpty()) {
+            return redirect()->back()->with('error', 'No matching active records found to delete.');
+        }
+
+        $deletedNos = [];
+        foreach ($batches as $batch) {
+            $deletedNos[] = $this->deleteSingleBatch($batch);
+        }
+
+        $deletedCount = count($deletedNos);
+        ActivityLog::record(
+            action: 'deleted',
+            module: 'Cheques',
+            description: "Bulk deleted {$deletedCount} cheque batch(es): " . implode(', ', $deletedNos),
+            properties: ['count' => $deletedCount, 'batch_nos' => $deletedNos]
+        );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "{$deletedCount} selected cheque batch(es) deleted successfully.");
+        }
+
+        return redirect()->route('cheques.list')->with('success', "{$deletedCount} selected cheque batch(es) deleted successfully.");
     }
 
     /**

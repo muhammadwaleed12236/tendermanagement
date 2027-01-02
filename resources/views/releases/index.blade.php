@@ -791,7 +791,19 @@
                     </div>
 
                     @if(Auth::user()->isAdmin())
-                        <div class="rs-strip-right no-print">
+                        <div class="rs-strip-right no-print" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            @if($releases->count() > 0)
+                                <button type="button"
+                                        class="erp-bulk-del-btn"
+                                        style="height:33px;padding:0 13px;font-size:12px;"
+                                        data-erp-bulk-btn
+                                        data-target="#releasesTranchesTable"
+                                        data-action="{{ route('releases.bulk-destroy') }}"
+                                        data-label="release(s)">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span class="erp-bulk-btn-label">Bulk Delete</span>
+                                </button>
+                            @endif
                             <button type="button" onclick="openReleaseModal()" class="rs-btn rs-btn-primary">
                                 <i class="fa-solid fa-plus"></i>
                                 <span>Release New Funds</span>
@@ -802,9 +814,14 @@
 
                 <div class="rs-table-body">
                     <div class="rs-table-outer">
-                        <table class="rs-lock-table">
+                        <table id="releasesTranchesTable" class="rs-lock-table">
                             <thead>
                                 <tr>
+                                    @if(Auth::user()->isAdmin() && $releases->count() > 0)
+                                        <th class="erp-bulk-cell no-print" style="display:none;width:40px;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                        </th>
+                                    @endif
                                     <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th>Release Date</th>
                                     <th>Department</th>
@@ -818,6 +835,11 @@
                             <tbody>
                                 @forelse($releases as $rIdx => $rel)
                                     <tr>
+                                        @if(Auth::user()->isAdmin() && $releases->count() > 0)
+                                            <td class="erp-bulk-cell no-print" style="display:none;">
+                                                <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $rel->id }}">
+                                            </td>
+                                        @endif
                                         <td style="font-weight:700;">{{ str_pad((string) ($releases->firstItem() + $rIdx), 2, '0', STR_PAD_LEFT) }}</td>
                                         <td style="white-space:nowrap;font-weight:600;">{{ $rel->release_date->format('d M, Y') }}</td>
                                         <td>
@@ -847,7 +869,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" style="padding:26px;color:#64748B;">No release tranches recorded yet.</td>
+                                        <td data-base-colspan="8" colspan="8" style="padding:26px;color:#64748B;">No release tranches recorded yet.</td>
                                     </tr>
                                 @endforelse
                             </tbody>

@@ -496,13 +496,13 @@
             position: relative;
             overflow: hidden;
             border-radius: 16px;
-            padding: 9px 5px 12px;
+            padding: 11px 3px 17px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            min-height: 80px;
+            min-height: 98px;
             min-width: 0;
             box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
         }
@@ -513,7 +513,7 @@
             right: 0;
             bottom: 0;
             width: 100%;
-            height: 18px;
+            height: 20px;
             pointer-events: none;
             z-index: 1;
         }
@@ -521,16 +521,16 @@
         .bill-comp-icon {
             position: relative;
             z-index: 2;
-            width: 26px;
-            height: 26px;
-            border-radius: 9px;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
             border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             color: #FFFFFF;
-            font-size: 12px;
-            margin-bottom: 4px;
+            font-size: 16px;
+            margin-bottom: 6px;
             box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -565,20 +565,21 @@
         .bill-comp-k {
             position: relative;
             z-index: 2;
-            font-size: 9.5px;
+            font-size: 11.5px;
             font-weight: 800;
             line-height: 1.2;
-            letter-spacing: 0.005em;
-            white-space: normal;
+            letter-spacing: -0.015em;
+            white-space: nowrap;
+            max-width: 100%;
             text-align: center;
         }
 
         .bill-comp-v {
             position: relative;
             z-index: 2;
-            font-size: 11.5px;
-            font-weight: 800;
-            margin-top: 2px;
+            font-size: 14.5px;
+            font-weight: 900;
+            margin-top: 3px;
             white-space: nowrap;
             max-width: 100%;
             overflow: hidden;
@@ -697,7 +698,7 @@
                             <div class="pol-tab-left">
                                 <div class="pol-curved-tab">
                                     <span class="pol-tab-circle"><i class="fa-solid fa-building"></i></span>
-                                    <span>1 &nbsp;Department, Vendor &amp; Bill Context</span>
+                                    <span>Department, Vendor &amp; Bill Context</span>
                                 </div>
                                 <svg class="pol-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                     <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />

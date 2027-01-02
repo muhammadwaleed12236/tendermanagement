@@ -967,31 +967,51 @@
                             <svg class="ep-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
 
-                        <div class="ep-export-wrap" @click.outside="exportOpen = false">
-                            <button type="button" class="ep-btn-export" @click="exportOpen = !exportOpen">
-                                <i class="fa-solid fa-download" style="font-size:14.5px;" aria-hidden="true"></i>
-                                <span>Export</span>
-                                <i class="fa-solid fa-chevron-down" style="font-size:11.5px;" aria-hidden="true"></i>
-                            </button>
-                            <div class="ep-export-menu" x-show="exportOpen" x-cloak style="display:none;">
-                                <a href="{{ route('epads.export', array_merge(request()->query(), ['format' => 'xlsx'])) }}" class="ep-export-item">
-                                    <span>Excel (.xlsx)</span>
-                                </a>
-                                <a href="{{ route('epads.export', array_merge(request()->query(), ['format' => 'csv'])) }}" class="ep-export-item">
-                                    <span>CSV (.csv)</span>
-                                </a>
-                                <a href="{{ route('epads.export', array_merge(request()->query(), ['format' => 'pdf'])) }}" target="_blank" class="ep-export-item">
-                                    <span>PDF / Print (A4)</span>
-                                </a>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            @if($canDelete && $epads->count() > 0)
+                                <button type="button"
+                                        class="erp-bulk-del-btn"
+                                        style="height:34px;padding:0 13px;font-size:12px;"
+                                        data-erp-bulk-btn
+                                        data-target="#epadsRecordTable"
+                                        data-action="{{ route('epads.bulk-destroy') }}"
+                                        data-label="e-PADS record(s)">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span class="erp-bulk-btn-label">Bulk Delete</span>
+                                </button>
+                            @endif
+
+                            <div class="ep-export-wrap" @click.outside="exportOpen = false">
+                                <button type="button" class="ep-btn-export" @click="exportOpen = !exportOpen">
+                                    <i class="fa-solid fa-download" style="font-size:14.5px;" aria-hidden="true"></i>
+                                    <span>Export</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:11.5px;" aria-hidden="true"></i>
+                                </button>
+                                <div class="ep-export-menu" x-show="exportOpen" x-cloak style="display:none;">
+                                    <a href="{{ route('epads.export', array_merge(request()->query(), ['format' => 'xlsx'])) }}" class="ep-export-item">
+                                        <span>Excel (.xlsx)</span>
+                                    </a>
+                                    <a href="{{ route('epads.export', array_merge(request()->query(), ['format' => 'csv'])) }}" class="ep-export-item">
+                                        <span>CSV (.csv)</span>
+                                    </a>
+                                    <a href="{{ route('epads.export', array_merge(request()->query(), ['format' => 'pdf'])) }}" target="_blank" class="ep-export-item">
+                                        <span>PDF / Print (A4)</span>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="ep-table-wrap">
                         <div class="ep-table-scroll">
-                            <table class="ep-table">
+                            <table id="epadsRecordTable" class="ep-table">
                                 <thead>
                                     <tr>
+                                        @if($canDelete && $epads->count() > 0)
+                                            <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                                <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                            </th>
+                                        @endif
                                         <th style="white-space:nowrap;">Sr. No.</th>
                                         <th style="white-space:nowrap;">e-PADS Ref. /<br>Bid ID</th>
                                         <th style="white-space:nowrap;">Vendor Name</th>
@@ -1016,7 +1036,12 @@
                                             $badgeCls = $ext === 'ZIP' ? 'ep-doc-zip' : (in_array($ext, ['DOC', 'DOCX']) ? 'ep-doc-doc' : 'ep-doc-pdf');
                                         @endphp
                                         <tr>
-                                            <td style="text-align:center; font-weight:500;">{{ $rowNum }}</td>
+                                            @if($canDelete && $epads->count() > 0)
+                                                <td class="erp-bulk-cell" style="display:none;">
+                                                    <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $epad->id }}">
+                                                </td>
+                                            @endif
+                                            <td style="font-weight:800;color:#475569;">{{ str_pad((string) $rowNum, 2, '0', STR_PAD_LEFT) }}</td>
                                             <td style="text-align:center;">
                                                 <a href="{{ route('epads.show', $epad) }}" class="ep-ref-link">
                                                     {{ $epad->displayRefNo() }}
@@ -1148,7 +1173,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="11" style="text-align:center; padding:28px; color:#64748B; font-weight:600;">
+                                            <td data-base-colspan="11" colspan="11" style="text-align:center; padding:28px; color:#64748B; font-weight:600;">
                                                 No e-PADS procurement records match your filter criteria.
                                             </td>
                                         </tr>

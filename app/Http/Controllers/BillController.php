@@ -1572,13 +1572,8 @@ class BillController extends Controller
         ];
     }
 
-    public function destroy(Request $request, Bill $bill)
+    protected function deleteSingleBill(Bill $bill): string
     {
-        $user = Auth::user();
-        if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
-            abort(403, 'Unauthorized.');
-        }
-
         if ($bill->budget_head_id) {
             $head = \App\Models\DepartmentBudgetHead::find($bill->budget_head_id);
             if ($head) {
@@ -1586,9 +1581,21 @@ class BillController extends Controller
             }
         }
 
-        $billNo = $bill->bill_number;
+        $billNo = (string) $bill->bill_number;
         $bill->items()->delete();
         $bill->delete();
+
+        return $billNo;
+    }
+
+    public function destroy(Request $request, Bill $bill)
+    {
+        $user = Auth::user();
+        if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $billNo = $this->deleteSingleBill($bill);
 
         \App\Models\ActivityLog::record(
             action: 'deleted',
@@ -1603,6 +1610,49 @@ class BillController extends Controller
         }
 
         return redirect()->route('bills.ready-to-print')->with('success', "Bill #{$billNo} deleted successfully.");
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'bill_ids' => 'required|array|min:1',
+            'bill_ids.*' => 'integer',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['bill_ids'])));
+        $user = Auth::user();
+
+        $query = Bill::whereIn('id', $ids);
+        if ($user && $user->isVendor()) {
+            $query->where('vendor_id', $user->id);
+        }
+
+        $bills = $query->get();
+        if ($bills->isEmpty()) {
+            return back()->with('error', 'No matching active records found to delete.');
+        }
+
+        $deletedNos = [];
+        \Illuminate\Support\Facades\DB::transaction(function () use ($bills, &$deletedNos) {
+            foreach ($bills as $bill) {
+                $deletedNos[] = $this->deleteSingleBill($bill);
+            }
+        });
+
+        $deletedCount = count($deletedNos);
+        \App\Models\ActivityLog::record(
+            action: 'deleted',
+            module: 'Bills',
+            description: "Bulk deleted {$deletedCount} bill(s): " . implode(', ', $deletedNos),
+            properties: ['count' => $deletedCount, 'bill_numbers' => $deletedNos]
+        );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "{$deletedCount} selected bill(s) deleted successfully.");
+        }
+
+        return redirect()->route('bills.daily-report')->with('success', "{$deletedCount} selected bill(s) deleted successfully.");
     }
 
     /**

@@ -472,6 +472,45 @@ class AdvancePaymentController extends Controller
         return redirect()->route('advance-payments.register')->with('success', "Advance entry [{$voucher}] deleted successfully.");
     }
 
+    public function bulkDestroyTransactions(Request $request)
+    {
+        $this->authorizeModule(requireDelete: true);
+
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $records = AdvanceTransaction::whereIn('id', $ids)->get();
+        if ($records->isEmpty()) {
+            return redirect()->back()->with('error', 'No matching active records found to delete.');
+        }
+
+        $nos = [];
+        \Illuminate\Support\Facades\DB::transaction(function () use ($records, &$nos) {
+            foreach ($records as $tx) {
+                $nos[] = $tx->advance_no;
+                $tx->delete();
+            }
+        });
+
+        $deletedCount = count($nos);
+        ActivityLog::record(
+            action: 'deleted',
+            module: 'Advance Payment',
+            description: "Bulk soft-deleted {$deletedCount} advance/receipt record(s): " . implode(', ', $nos),
+            properties: ['count' => $deletedCount]
+        );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "{$deletedCount} selected entry(s) deleted successfully.");
+        }
+
+        return redirect()->back()->with('success', "{$deletedCount} selected entry(s) deleted successfully.");
+    }
+
     public function bulkImportForm()
     {
         $this->authorizeModule(requireWrite: true);

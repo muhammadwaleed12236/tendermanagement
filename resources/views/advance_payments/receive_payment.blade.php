@@ -145,9 +145,14 @@
 
                             {{-- Payment Register Data Grid (Fits cleanly with zero horizontal scrollbar) --}}
                             <div class="adv-table-wrap">
-                                <table class="adv-table adv-table-history">
+                                <table id="advReceivePaymentTable" class="adv-table adv-table-history">
                                     <thead>
                                         <tr>
+                                            @if($canDelete && $payments->count() > 0)
+                                                <th class="erp-bulk-cell" style="display:none;width:36px;">
+                                                    <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                                </th>
+                                            @endif
                                             <th style="width:42px;white-space:nowrap;">Sr. No.</th>
                                             <th style="width:76px;">Receipt No.</th>
                                             <th style="width:72px;">Payment Date</th>
@@ -166,6 +171,11 @@
                                         @forelse($payments as $i => $p)
                                             @php $sn = ($payments->currentPage() - 1) * $payments->perPage() + $i + 1; @endphp
                                             <tr>
+                                                @if($canDelete && $payments->count() > 0)
+                                                    <td class="erp-bulk-cell" style="display:none;">
+                                                        <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $p->id }}">
+                                                    </td>
+                                                @endif
                                                 <td style="font-weight:700;white-space:nowrap;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
                                                 <td style="font-weight:800;color:#0052B4;white-space:nowrap;">{{ $p->advance_no }}</td>
                                                 <td style="white-space:nowrap;">{{ $p->transaction_date?->format('d-M-Y') ?? '-' }}</td>
@@ -219,14 +229,26 @@
                                                 </td>
                                             </tr>
                                         @empty
-                                            <tr><td colspan="12" style="text-align:center;padding:34px;color:#64748b;">No received payment entries found. Click <strong>+ New Payment</strong> to record one.</td></tr>
+                                            <tr><td data-base-colspan="12" colspan="12" style="text-align:center;padding:34px;color:#64748b;">No received payment entries found. Click <strong>+ New Payment</strong> to record one.</td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>
                             </div>
 
-                            <div class="adv-totals-pills" style="justify-content:flex-end;">
+                            <div class="adv-totals-pills" style="justify-content:space-between;align-items:center;">
                                 <div class="adv-tot-chip adv-tot-credit">Total Received: &nbsp; PKR {{ number_format($totalAmountReceived, 2) }}</div>
+                                @if($canDelete && $payments->count() > 0)
+                                    <button type="button"
+                                            class="erp-bulk-del-btn"
+                                            style="height:34px;padding:0 13px;font-size:12px;"
+                                            data-erp-bulk-btn
+                                            data-target="#advReceivePaymentTable"
+                                            data-action="{{ route('advance-payments.transactions.bulk-destroy') }}"
+                                            data-label="entry(s)">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        <span class="erp-bulk-btn-label">Bulk Delete</span>
+                                    </button>
+                                @endif
                             </div>
 
                             <x-erp-pagination :paginator="$payments" label="entries" />

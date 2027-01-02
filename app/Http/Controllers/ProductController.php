@@ -673,6 +673,43 @@ class ProductController extends Controller
         return back()->with('success', "Product '{$desc}' removed from catalog.");
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $products = Product::whereIn('id', $ids)->get();
+        if ($products->isEmpty()) {
+            return back()->with('error', 'No matching active records found to delete.');
+        }
+
+        $deletedDescs = [];
+        \Illuminate\Support\Facades\DB::transaction(function () use ($products, &$deletedDescs) {
+            foreach ($products as $prod) {
+                $deletedDescs[] = $prod->description;
+                $prod->delete();
+            }
+        });
+
+        $deletedCount = count($deletedDescs);
+        ActivityLog::record(
+            action: 'deleted',
+            module: 'Products',
+            description: "Bulk deleted {$deletedCount} product(s) from catalog.",
+            properties: ['count' => $deletedCount]
+        );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "{$deletedCount} selected product(s) deleted successfully.");
+        }
+
+        return redirect()->route('products.index')->with('success', "{$deletedCount} selected product(s) deleted successfully.");
+    }
+
     private function applyFiltersAndSorting(Builder $query, Request $request): void
     {
         $search = trim((string) $request->query('search', ''));

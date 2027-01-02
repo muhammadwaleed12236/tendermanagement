@@ -385,7 +385,7 @@
                             </select>
                         </div>
 
-                        <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                             <button type="submit" class="exp-btn-primary">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                                 <span>Search</span>
@@ -394,6 +394,18 @@
                                 <i class="fa-solid fa-rotate-left"></i>
                                 <span>Reset</span>
                             </a>
+                            @if(!empty($canDelete) && $expenses->count() > 0)
+                                <button type="button"
+                                        class="erp-bulk-del-btn"
+                                        style="height:36px;"
+                                        data-erp-bulk-btn
+                                        data-target="#expModuleCategoryTable"
+                                        data-action="{{ route('expenses.module.bulk-destroy', $category) }}"
+                                        data-label="expense(s)">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span class="erp-bulk-btn-label">Bulk Delete</span>
+                                </button>
+                            @endif
                         </div>
                     </form>
                 </div>
@@ -401,9 +413,14 @@
                 {{-- Locked Category Ledger Table (Separated Rounded Cells, Center-Aligned) --}}
                 <div class="exp-lock-table-wrap">
                     <div class="exp-lock-table-outer">
-                        <table class="exp-lock-table">
+                        <table id="expModuleCategoryTable" class="exp-lock-table">
                             <thead>
                                 <tr>
+                                    @if(!empty($canDelete) && $expenses->count() > 0)
+                                        <th class="erp-bulk-cell" style="display:none;width:40px;">
+                                            <input type="checkbox" class="erp-bulk-chk erp-bulk-master" title="Select All">
+                                        </th>
+                                    @endif
                                     <th style="white-space:nowrap;">Form ID</th>
                                     @if($category === 'credit_card_payments')
                                         <th>Card Bank Name</th>
@@ -458,6 +475,16 @@
                                         $isOverdue = $e->due_date && $e->due_date->lt(\Carbon\Carbon::today()) && $e->status === 'pending';
                                     @endphp
                                     <tr>
+                                        @if(!empty($canDelete) && $expenses->count() > 0)
+                                            @php $canBulkRow = !empty($isAdmin) || ($e->status !== 'paid' && $e->paid_amount_value <= 0 && !$e->is_frozen && $e->status !== 'cancelled'); @endphp
+                                            <td class="erp-bulk-cell" style="display:none;">
+                                                @if($canBulkRow)
+                                                    <input type="checkbox" class="erp-bulk-chk erp-bulk-row" value="{{ $e->id }}">
+                                                @else
+                                                    <span class="text-slate-300">-</span>
+                                                @endif
+                                            </td>
+                                        @endif
                                         <td style="white-space:nowrap;">
                                             <a href="{{ $detailUrl }}" class="exp-form-id-link">
                                                 {{ $e->voucher_no }}
@@ -642,7 +669,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="12" class="exp-empty">
+                                        <td data-base-colspan="12" colspan="12" class="exp-empty">
                                             No {{ strtolower($meta['label']) }} entries found matching these criteria.
                                         </td>
                                     </tr>

@@ -610,6 +610,47 @@ class EpadController extends Controller
         return redirect()->route('epads.index')->with('success', "e-PADS record '{$ref}' moved to archive (soft-deleted) successfully.");
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $this->ensureCanDelete();
+
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $epads = Epad::whereIn('id', $ids)->get();
+        if ($epads->isEmpty()) {
+            return redirect()->back()->with('error', 'No matching active records found to delete.');
+        }
+
+        $refs = [];
+        \Illuminate\Support\Facades\DB::transaction(function () use ($epads, &$refs) {
+            foreach ($epads as $epad) {
+                $refs[] = $epad->displayRefNo();
+                $epad->updated_by = Auth::id();
+                $epad->save();
+                $epad->delete();
+            }
+        });
+
+        $deletedCount = count($refs);
+        ActivityLog::record(
+            'delete',
+            'Epad',
+            "Bulk archived {$deletedCount} e-PADS procurement record(s): " . implode(', ', $refs),
+            null
+        );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "{$deletedCount} selected e-PADS record(s) deleted successfully.");
+        }
+
+        return redirect()->route('epads.index')->with('success', "{$deletedCount} selected e-PADS record(s) deleted successfully.");
+    }
+
     /**
      * Legacy reports route redirect to index
      */

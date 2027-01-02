@@ -245,7 +245,7 @@
         .tr-kpi-icon-box i { font-size: 22px; color: #FFFFFF; }
 
         .tr-kpi-content { position: relative; z-index: 2; min-width: 0; flex: 1; text-align: center; }
-        .tr-kpi-label { font-size: 14px; font-weight: 700; line-height: 1.2; }
+        .tr-kpi-label { font-size: 16.5px; font-weight: 700; line-height: 1.2; }
         .tr-kpi-val { font-size: 23px; font-weight: 900; color: #0B2863; line-height: 1.2; margin-top: 3px; }
         .tr-kpi-sub { font-size: 11px; font-weight: 700; margin-top: 2px; }
 
