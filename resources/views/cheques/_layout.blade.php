@@ -702,6 +702,227 @@
         @media (min-width: 900px) {
             .chq-bottom-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         }
+
+        /* Combined Multi-Bill Payment Matching Modal */
+        .chq-combine-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9990;
+            background: rgba(10, 25, 60, 0.58);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 24px 20px;
+            overflow-y: auto;
+        }
+        .chq-combine-overlay::-webkit-scrollbar { width: 8px; height: 8px; }
+        .chq-combine-overlay::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.18); }
+        .chq-combine-overlay::-webkit-scrollbar-thumb {
+            background: rgba(147, 197, 253, 0.72);
+            border-radius: 9999px;
+        }
+        .chq-combine-dialog {
+            width: 100%;
+            max-width: 1160px;
+            margin: auto;
+            background: #FFFFFF;
+            border-radius: 16px;
+            border: 2px solid #93C5FD;
+            box-shadow: 0 26px 60px rgba(8, 36, 94, 0.34);
+            overflow: hidden;
+        }
+        .chq-combine-dialog .chq-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #0F172A;
+            margin-bottom: 5px;
+        }
+        .chq-combine-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+        .chq-combine-kpi-card {
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 12px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(8, 102, 217, 0.06);
+        }
+        .chq-combine-kpi-card.is-total {
+            border-color: #86EFAC;
+            box-shadow: 0 2px 8px rgba(21, 128, 61, 0.08);
+        }
+        .chq-combine-kpi-lbl {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: 0.01em;
+        }
+        .chq-combine-kpi-val {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #0B2863;
+            line-height: 1.3;
+            margin-top: 2px;
+            word-break: break-word;
+        }
+        .chq-combine-kpi-val.is-dept { color: #0866D9; }
+        .chq-combine-kpi-val.is-total { font-size: 14.5px; font-weight: 900; color: #15803D; }
+        .chq-combine-workspace {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            align-items: stretch;
+        }
+        @media (min-width: 940px) {
+            .chq-combine-workspace { grid-template-columns: 1.15fr 1fr; }
+        }
+        .chq-combine-tbl-wrap {
+            border: 1.5px solid #5B9BD5;
+            border-radius: 12px;
+            padding: 4px;
+            background: #FFFFFF;
+            max-height: 295px;
+            overflow: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #60A5FA #EFF6FF;
+        }
+        .chq-combine-tbl-wrap::-webkit-scrollbar { width: 7px; height: 7px; }
+        .chq-combine-tbl-wrap::-webkit-scrollbar-track { background: #EFF6FF; border-radius: 9999px; }
+        .chq-combine-tbl-wrap::-webkit-scrollbar-thumb {
+            background: #60A5FA;
+            border-radius: 9999px;
+            border: 1px solid #EFF6FF;
+        }
+        .chq-combine-tbl-wrap::-webkit-scrollbar-thumb:hover { background: #0866D9; }
+        .chq-combine-tbl thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        .chq-combine-tbl tbody tr.is-head-mismatch td {
+            background: #FEE2E2 !important;
+            border-color: #F87171 !important;
+            color: #991B1B !important;
+        }
+        .chq-combine-quick-box {
+            background: linear-gradient(180deg, #EFF6FF 0%, #F8FBFF 100%);
+            border: 1.5px dashed #60A5FA;
+            border-radius: 12px;
+            padding: 11px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .chq-combine-quick-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.25;
+        }
+        .chq-combine-quick-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: #DBEAFE;
+            border: 1px solid #93C5FD;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11.5px;
+            flex-shrink: 0;
+        }
+        .chq-combine-tok-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 11px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: #0F172A;
+            border: 1.5px solid #93C5FD;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(8, 102, 217, 0.08);
+            transition: all .15s ease;
+        }
+        .chq-combine-tok-btn:hover {
+            border-color: #0866D9;
+            background: #EFF6FF;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(8, 102, 217, 0.16);
+        }
+        .chq-combine-tok-btn.is-active {
+            background: linear-gradient(135deg, #00449E 0%, #0866D9 100%);
+            color: #FFFFFF;
+            border-color: #003E8A;
+            box-shadow: 0 4px 12px rgba(8, 102, 217, 0.28);
+        }
+        .chq-combine-tok-tag {
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #EFF6FF;
+            color: #0052B4;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+        }
+        .chq-combine-tok-btn.is-active .chq-combine-tok-tag {
+            background: rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
+        }
+        .chq-combine-tok-amt {
+            font-size: 12px;
+            font-weight: 800;
+            color: #0F172A;
+        }
+        .chq-combine-tok-btn.is-active .chq-combine-tok-amt {
+            color: #FFFFFF;
+        }
+        .chq-combine-diff-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 9999px;
+            font-size: 12.5px;
+            font-weight: 800;
+            border: 1.5px solid #93C5FD;
+            background: #EFF6FF;
+            color: #0B2863;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+        .chq-combine-diff-pill.is-matched {
+            background: #DCFCE7;
+            border-color: #4ADE80;
+            color: #14532D;
+        }
+        .chq-combine-diff-pill.is-mismatch {
+            background: #FEE2E2;
+            border-color: #F87171;
+            color: #991B1B;
+        }
+        .chq-combine-diff-pill.is-warn {
+            background: #FEF9C3;
+            border-color: #FACC15;
+            color: #713F12;
+        }
+        .chq-combine-submit-disabled {
+            opacity: 0.52 !important;
+            cursor: not-allowed !important;
+            filter: grayscale(0.35);
+        }
+
         @media print {
             .no-print, nav, header { display: none !important; }
             .chq-page-wrap { background: #ffffff !important; padding: 0 !important; }
